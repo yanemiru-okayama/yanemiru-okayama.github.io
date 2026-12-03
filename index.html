@@ -394,8 +394,8 @@ $('#areas').innerHTML=CITIES.map(c=>`<span class="${AUTO_C.includes(c)?'auto2':'
  $('#bgmap').setAttribute('viewBox','0 0 1120 560');$('#bgmap').innerHTML=s;})();
 
 // ===== 単価 =====
-const DEF={roof_si:2800,roof_fu:4200,roof_mu:5000,wall_si:3300,wall_fu:4500,wall_mu:5300,flat:6000,wash:250,seal:500,toi:900,hafu:1000,noki:1000,ashiba:800,keihi:8,eave:0.85,floorH:3.0,open:20,lo:65,hi:115};
-const LBL={roof_si:'屋根 シリコン（円/㎡）',roof_fu:'屋根 フッ素（円/㎡）',roof_mu:'屋根 無機（円/㎡）',wall_si:'外壁 シリコン（円/㎡）',wall_fu:'外壁 フッ素（円/㎡）',wall_mu:'外壁 無機（円/㎡）',flat:'ウレタン防水（円/㎡）',wash:'高圧洗浄（円/㎡）',seal:'シーリング・その他（円/外壁㎡）',toi:'雨樋（円/m）',hafu:'破風・鼻隠し（円/m）',noki:'軒天（円/㎡）',ashiba:'足場（円/㎡）',keihi:'諸経費（%）',eave:'軒の出を除く係数',floorH:'1階あたりの高さ（m）',open:'外壁のうち窓など開口部の割合（%）',lo:'目安の幅 下限（標準価格に対する%）',hi:'目安の幅 上限（標準価格に対する%）'};
+const DEF={roof_si:2800,roof_fu:4200,roof_mu:5000,wall_si:3300,wall_fu:4500,wall_mu:5300,wp_um:5000,wp_ut:6500,wp_sh:6500,wp_frp:7000,wp_as:7500,wp_tc:2000,wpRoof:'ut',wpBal:'frp',wp_prep:500,wp_end:800,drain:20000,dakki:20000,upR:0.4,upB:0.3,wash:250,seal:500,toi:900,hafu:1000,noki:1000,ashiba:800,keihi:8,eave:0.85,floorH:3.0,open:20,lo:65,hi:115};
+const LBL={roof_si:'屋根 シリコン（円/㎡）',roof_fu:'屋根 フッ素（円/㎡）',roof_mu:'屋根 無機（円/㎡）',wall_si:'外壁 シリコン（円/㎡）',wall_fu:'外壁 フッ素（円/㎡）',wall_mu:'外壁 無機（円/㎡）',wp_um:'防水 ウレタン密着（円/㎡）',wp_ut:'防水 ウレタン通気緩衝（円/㎡）',wp_sh:'防水 塩ビシート機械固定（円/㎡）',wp_frp:'防水 FRP（円/㎡）',wp_as:'防水 改質アスファルト（円/㎡）',wp_tc:'防水 トップコート塗り替えのみ（円/㎡）',wpRoof:'屋上（陸屋根）の標準工法',wpBal:'ベランダの標準工法',wp_prep:'防水 下地処理・清掃（円/㎡）',wp_end:'防水 端末処理・シーリング（円/m）',drain:'改修用ドレン（円/箇所）',dakki:'脱気筒（円/箇所）',upR:'屋上の立ち上がり高さ（m）',upB:'ベランダの立ち上がり高さ（m）',wash:'高圧洗浄（円/㎡）',seal:'シーリング・その他（円/外壁㎡）',toi:'雨樋（円/m）',hafu:'破風・鼻隠し（円/m）',noki:'軒天（円/㎡）',ashiba:'足場（円/㎡）',keihi:'諸経費（%）',eave:'軒の出を除く係数',floorH:'1階あたりの高さ（m）',open:'外壁のうち窓など開口部の割合（%）',lo:'目安の幅 下限（標準価格に対する%）',hi:'目安の幅 上限（標準価格に対する%）'};
 let P={...DEF,...store.get('yane_prices',{})};
 const GR={si:{n:'シリコン',y:'耐用 約10〜13年'},fu:{n:'フッ素',y:'耐用 約15〜20年'},mu:{n:'無機',y:'耐用 約20年〜'}};
 let grade='si';
@@ -406,6 +406,7 @@ const DEMO=[
  {pitch:21.8,az:90,ground:7,x:80,y:28,w:12,h:20},
  {pitch:21.8,az:270,ground:7,x:8,y:52,w:12,h:20},
  {pitch:0,az:180,ground:6,x:62,y:72,w:18,h:10}];
+const WP={um:'ウレタン密着',ut:'ウレタン通気緩衝',sh:'塩ビシート機械固定',frp:'FRP',as:'改質アスファルト',tc:'トップコート塗り替え'};
 let segs=[],map=null,rects=[],place='',mode='demo',lmap=null,pts=[],clickMode='trace',plCovered=false,pickSeq=0,bld=null,l2=null,autoFl=null,balUser=6,roofMat='slate';
 const toSeg=s=>{const area=s.area??s.ground/Math.cos(s.pitch*Math.PI/180);return{...s,area,flat:s.pitch<5}};
 
@@ -449,7 +450,16 @@ function compute(g){
     if(roofA>0){const pr=G.periR*Math.min(1,roofA/Math.max(1,roofA+flatA)); // 勾配屋根の部分に付く長さ
       L.push(['雨樋',pr,P.toi,'m']);L.push(['破風・鼻隠し',pr,P.hafu,'m']);L.push(['軒天',pr*0.45,P.noki])}}
   if(doR)L.push([`屋根塗装（${GR[g].n}）`,roofA,P['roof_'+g]]);
-  if(doF)L.push(['屋上・ベランダ防水（ウレタン）',flatA,P.flat]);
+  if(doF){ // 防水：勾配屋根がほぼ無い建物は屋上（陸屋根）、それ以外はベランダとして計算
+    const roofTop=roofA<10,m=roofTop?P.wpRoof:P.wpBal,nm=WP[m]||WP.ut,up=roofTop?P.upR:P.upB;
+    const per=roofTop?G.periR:2*(1.5+flatA/1.5); // 立ち上がり・端末の長さ（ベランダは奥行1.5mの長方形と仮定）
+    const where=roofTop?'屋上防水':'ベランダ防水',upA=per*up,unit=P['wp_'+m]??P.wp_ut;
+    if(m!=='tc')L.push(['防水 下地処理・清掃',flatA+upA,P.wp_prep]);
+    L.push([`${where} 平場（${nm}）`,flatA,unit]);
+    L.push([`${where} 立ち上がり（${nm}）`,upA,unit]);
+    if(m!=='tc'){L.push(['端末処理・シーリング',per,P.wp_end,'m']);
+      L.push(['改修用ドレン',roofTop?Math.max(2,Math.ceil(flatA/100)):1,P.drain,'箇所']);
+      if(m==='ut'||m==='sh')L.push(['脱気筒',Math.max(1,Math.ceil(flatA/100)),P.dakki,'箇所'])}}
   const sub=L.reduce((a,l)=>a+l[1]*l[2],0),kei=sub*P.keihi/100,tax=(sub+kei)*0.1;
   return{L,sub,kei,tax,tot:sub+kei+tax,roofA,wallA,flatA,G,kawara:roofMat==='kawara'&&roofA>0};
 }
@@ -460,14 +470,15 @@ function render(){
     ?`算出の根拠：屋根の勾配・面積と外壁の面積（約${m2(r.G.wall)}）は、3D都市モデルの詳細データから実測しました。`
     :`算出の根拠：外壁の面積は、外壁の周囲 約${r.G.periW.toFixed(1)}m × 軒の高さ 約${r.G.eaveH.toFixed(1)}m（${SRC[r.G.src]}）から算出しました。`)
     +`窓などの開口部として${P.open}%を差し引いています。足場は外周＋8m × 高さ＋1mで計算しています。雨樋・破風・軒天は建物の周囲の長さから算出しています。`
+    +($('#cFlat').checked&&r.flatA>0?`防水は、平らな部分の面積に加えて、周囲の立ち上がり・ドレン（排水口）・端末処理を含めています。${$('#cWall').checked||$('#cRoof').checked?'':'防水工事のみの場合、足場は含めていません（建物の状況により必要になる場合があります）。'}`:'')
     +(r.kawara?'日本瓦は塗装の必要がないため、屋根塗装は金額に含めていません。':(roofMat==='unknown'?'屋根の素材はスレートとして概算しています。':''));
   $('#sRoof').textContent=m2(r.roofA);$('#sWall').textContent=m2(r.wallA);$('#sFlat').textContent=m2(r.flatA);
   $('#segs').innerHTML=segs.map((s,i)=>`<tr><td>${i+1}${s.flat?'（陸屋根）':''}</td><td class="num">${s.pitch.toFixed(0)}°${s.flat?'':'（'+(Math.tan(s.pitch*Math.PI/180)*10).toFixed(1)+'寸）'}</td><td>${s.flat?'—':dir(s.az)+'向き'}</td><td class="num">${m2(s.ground)}</td><td class="num">${m2(s.area)}</td></tr>`).join('');
   if(!r.tot){$('#total').textContent='—';$('#range').textContent='工事内容を1つ以上お選びください';$('#lines').innerHTML='';$('#tiers').innerHTML='';return r}
   $('#total').textContent=man(r.tot);
-  $('#range').textContent=`業者による目安の幅：${man(r.tot*P.lo/100)}（地元の塗装店の安め）〜 ${man(r.tot*P.hi/100)}（専門店の高め）。岡山の施工事例と比べると、同じ家でも業者によって1.5倍ほど差があります。`;
+  $('#range').textContent=`業者による目安の幅：${man(r.tot*P.lo/100)}（安めの業者）〜 ${man(r.tot*P.hi/100)}（高めの専門店）。岡山の施工事例と比べると、同じ家でも業者によって1.5倍ほど差があります。`;
   $('#rTitle').textContent=(place?place+' の':'')+'概算金額（税込）';
-  $('#lines').innerHTML=r.L.map(l=>`<tr><td>${esc(l[0])}</td><td class="num">${l[3]==='m'?l[1].toFixed(1)+'m':m2(l[1])}</td><td class="num">${yen(l[2])}</td><td class="num">${yen(l[1]*l[2])}</td></tr>`).join('')+
+  $('#lines').innerHTML=r.L.map(l=>`<tr><td>${esc(l[0])}</td><td class="num">${l[3]==='m'?l[1].toFixed(1)+'m':l[3]==='箇所'?l[1]+'箇所':m2(l[1])}</td><td class="num">${yen(l[2])}</td><td class="num">${yen(l[1]*l[2])}</td></tr>`).join('')+
     `<tr><td>諸経費</td><td class="num">一式</td><td class="num">${P.keihi}%</td><td class="num">${yen(r.kei)}</td></tr><tr><td>消費税（10%）</td><td></td><td></td><td class="num">${yen(r.tax)}</td></tr><tr><td><b>合計</b></td><td></td><td></td><td class="num"><b>${yen(r.tot)}</b></td></tr>`;
   const anyPaint=$('#cWall').checked||$('#cRoof').checked;
   $('#tiers').innerHTML=anyPaint?Object.keys(GR).map(g=>{const t=compute(g).tot;return `<button class="tier${g===grade?' sel':''}" data-g="${g}">${g==='fu'?'<span class="badge">人気</span>':''}<h4>${GR[g].n}</h4><div class="p">${man(t)}</div><div class="y">${GR[g].y}</div></button>`}).join(''):'';
@@ -948,8 +959,8 @@ $('#toResult').addEventListener('click',()=>{
 });
 
 // ===== 業者向け設定 =====
-function renderPrices(){$('#prices').innerHTML=Object.keys(DEF).map(k=>`<label>${esc(LBL[k])}<input type="number" step="any" inputmode="decimal" data-k="${k}" value="${P[k]}"></label>`).join('')}
-$('#prices').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(isFinite(v)){P[k]=v;store.set('yane_prices',P);render()}});
+function renderPrices(){$('#prices').innerHTML=Object.keys(DEF).map(k=>typeof DEF[k]==='string'?`<label>${esc(LBL[k])}<select data-k="${k}">${Object.keys(WP).map(o=>`<option value="${o}"${P[k]===o?' selected':''}>${WP[o]}</option>`).join('')}</select></label>`:`<label>${esc(LBL[k])}<input type="number" step="any" inputmode="decimal" data-k="${k}" value="${P[k]}"></label>`).join('')}
+$('#prices').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(typeof DEF[k]==='string'){P[k]=e.target.value;store.set('yane_prices',P);render();return}const v=parseFloat(e.target.value);if(isFinite(v)){P[k]=v;store.set('yane_prices',P);render()}});
 $('#reset').addEventListener('click',()=>{P={...DEF};store.del('yane_prices');renderPrices();render()});
 $('#saveKey').addEventListener('click',()=>{const v=$('#key').value.trim();store.set('yane_key',v);$('#key').value='';alertLine(v?'APIキーを保存しました。ページ上部の住所欄からご利用いただけます。':'APIキーを削除しました')});
 function alertLine(t){$('#msg').textContent=t;window.scrollTo({top:0,behavior:'smooth'})}
