@@ -198,7 +198,7 @@ footer th{color:#9fb5ca}
       <button id="go">概算を確認する →</button>
     </div>
     <div class="msg" id="msg" role="status"></div>
-    <div class="under">岡山県内のご住所に対応しております ／ <button id="demoBtn">サンプル住宅でお試しいただけます</button><br><span style="font-size:12px;color:#9fb5ca">※ 屋根の自動計測は岡山市・倉敷市・津山市・備前市・早島町が対象です。その他の市町村では、航空写真上で屋根を手動で囲っていただきます。</span></div>
+    <div class="under">岡山県内のご住所に対応しております ／ <button id="demoBtn">サンプル住宅でお試しいただけます</button><br><span style="font-size:12px;color:#9fb5ca">※ 屋根の自動計測は、国の3D都市モデルが整備された地域（岡山市・備前市・早島町と、倉敷市・津山市の中心部）が対象です。その他の地域では、航空写真上で屋根を手動で囲っていただきます。</span></div>
   </div>
 </section>
 
@@ -363,7 +363,8 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 
 const CITIES=['岡山市','倉敷市','津山市','玉野市','笠岡市','井原市','総社市','高梁市','新見市','備前市','瀬戸内市','赤磐市','真庭市','美作市','浅口市','和気町','早島町','里庄町','矢掛町','新庄村','鏡野町','勝央町','奈義町','西粟倉村','久米南町','美咲町','吉備中央町'];
 const AUTO_C=['岡山市','倉敷市','津山市','備前市','早島町'];
-$('#areas').innerHTML=CITIES.map(c=>`<span class="${AUTO_C.includes(c)?'auto2':''}">${c}</span>`).join('');
+const PART_C=['倉敷市','津山市'];
+$('#areas').innerHTML=CITIES.map(c=>`<span class="${AUTO_C.includes(c)?'auto2':''}">${c}${PART_C.includes(c)?'（中心部）':''}</span>`).join('');
 
 // ヒーロー背景：上から見た住宅街っぽい模様
 (function(){let s='',seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
@@ -603,7 +604,9 @@ async function gsiRun(a){
     V={lat,lng,z:19};pin={lat,lng};pts=[];bld=null;l2=null;autoFl=null;
     $('#msg').textContent='';go(2);
     $('#where').textContent=place;$('#hint').textContent='※ 住所検索の精度は番地付近までとなります。ピンの位置がずれている場合は、地図をドラッグしてご自宅を探してください。';
-    plCovered=!!plateauSetFor(place);$('#flNote').textContent='';
+    $('#flNote').textContent='';
+    // 3D都市モデルは市町村の一部だけ整備されている場合があるため、地点ごとに確認する
+    {const u=plateauSetFor(place);plCovered=false;if(u){try{plCovered=(await plContentsAt(u,lng*Math.PI/180,lat*Math.PI/180,[])).length>0}catch(x){plCovered=false}}}
     if(plCovered){setClickMode('pick');pickAt(lat,lng,false)}
     else{setClickMode('trace');autoMsg('warn','この地域は屋根の自動計測の対象外です。お手数ですが、<b>航空写真上でご自宅の屋根の角を順番にクリック</b>して囲ってください。階数は下の欄でお選びください。');drawTrace()}
   }catch(e){$('#msg').textContent='エラー：'+e.message}
