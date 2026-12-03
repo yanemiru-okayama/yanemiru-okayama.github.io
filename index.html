@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ヤネミル岡山｜住所を入れるだけ、屋根・外壁の概算が30秒でわかる</title>
+<style>
+:root{--navy:#0f2a44;--navy2:#163a5c;--or:#f26b1d;--or2:#d95a10;--bg:#f5f7fa;--ink:#1d2733;--sub:#5b6775;--line:#dde3ea;--ok:#1f9d6b;--blue:#2f8fd8}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;color:var(--ink);background:#fff;line-height:1.6}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--navy);letter-spacing:.02em}
+.logo svg{width:30px;height:30px}
+.logo small{font-size:12px;font-weight:700;color:var(--or);border:1.5px solid var(--or);border-radius:4px;padding:0 6px;margin-left:2px}
+.gnav{display:flex;align-items:center;gap:18px;font-size:14px;font-weight:700}.gnav a{text-decoration:none;color:var(--navy)}.gnav a:hover{color:var(--or)}
+@media(max-width:640px){.gnav a{display:none}}
+.hbtn{background:var(--or);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:700;font-size:14px}
+/* hero */
+.hero{position:relative;color:#fff;overflow:hidden;background:#1b2a22}
+.hero .bgmap{position:absolute;inset:0;width:100%;height:100%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,42,68,.82),rgba(15,42,68,.9))}
+.hero .wrap{position:relative;z-index:1;padding:72px 20px 80px;text-align:center}
+.pill{display:inline-block;background:rgba(242,107,29,.18);border:1px solid rgba(242,107,29,.7);color:#ffd2b8;font-size:13px;font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:18px}
+.hero h1{font-size:clamp(28px,5.4vw,50px);line-height:1.25;margin:0 0 14px;font-weight:800;letter-spacing:.01em}
+.hero h1 em{font-style:normal;color:var(--or)}
+.hero p.lead{font-size:clamp(15px,2.2vw,19px);margin:0 auto 30px;max-width:640px;color:#dbe6f2}
+.search{display:flex;gap:8px;max-width:640px;margin:0 auto;background:#fff;border-radius:14px;padding:8px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.search input{flex:1;min-width:0;border:0;outline:0;font-size:17px;padding:12px 12px;color:var(--ink);border-radius:8px}
+.search button{background:var(--or);color:#fff;border:0;border-radius:10px;padding:0 22px;font-weight:800;font-size:16px;white-space:nowrap}
+.search button:hover,.hbtn:hover,.cta:hover{background:var(--or2)}
+.under{margin-top:14px;font-size:13px;color:#b9c9d9}
+.under button{background:none;border:0;color:#fff;text-decoration:underline;padding:0;font-size:13px}
+.msg{min-height:22px;margin-top:10px;font-size:14px;font-weight:700;color:#ffd2b8}
+/* trust strip */
+.trust{background:var(--navy);color:#fff}
+.trust .wrap{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:22px 20px}
+.trust b{display:block;font-size:clamp(22px,3.4vw,32px);color:var(--or);line-height:1.2}
+.trust span{font-size:13px;color:#c8d6e4}
+/* sections */
+section.blk{padding:64px 0}
+section.gray{background:var(--bg)}
+h2{font-size:clamp(22px,3.4vw,32px);text-align:center;margin:0 0 8px;color:var(--navy)}
+.sub{text-align:center;color:var(--sub);margin:0 0 36px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 18px;text-align:center}
+.step .n{width:36px;height:36px;border-radius:50%;background:var(--or);color:#fff;font-weight:800;display:grid;place-items:center;margin:0 auto 10px}
+.step h3{margin:0 0 6px;font-size:17px;color:var(--navy)}
+.step p{margin:0;font-size:14px;color:var(--sub)}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.why div{border-left:4px solid var(--or);background:#fff;padding:16px 18px;border-radius:0 12px 12px 0;box-shadow:0 1px 0 var(--line)}
+.why h3{margin:0 0 6px;font-size:16px;color:var(--navy)}
+.why p{margin:0;font-size:14px;color:var(--sub)}
+.areas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:820px;margin:0 auto}
+.areas span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+.areas span.hl{border-color:var(--or);color:var(--or2);font-weight:700}
+/* wizard */
+#wiz{display:none;padding:40px 0 70px;background:var(--bg);scroll-margin-top:60px}
+#wiz.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(15,42,68,.08);max-width:880px;margin:0 auto;overflow:hidden}
+.prog{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.prog div{padding:12px 6px;text-align:center;font-size:13px;color:#9aa6b2;font-weight:700;border-bottom:3px solid transparent}
+.prog div.cur{color:var(--navy);border-color:var(--or)}
+.prog div.done{color:var(--ok)}
+.pane{padding:26px clamp(18px,4vw,36px) 30px;display:none}
+.pane.on{display:block}
+.pane h2{text-align:left;font-size:clamp(20px,3vw,26px)}
+.pane .sub{text-align:left;margin-bottom:18px}
+.mapbox{position:relative;border-radius:12px;overflow:hidden;background:#3d4a3f;aspect-ratio:16/10}
+#map,#demo,#lmap{position:absolute;inset:0;width:100%;height:100%}
+#lmap{cursor:crosshair}
+.trace{background:#fff6f0;border:1px solid #ffc9a8;border-radius:12px;padding:12px 14px;margin-top:12px}
+.trace b.t{color:var(--or2)}
+.trace .row{margin:8px 0 0}
+.trace button.sm{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:700;font-size:14px}
+.trace input[type=number]{width:80px;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px}
+#lmap{touch-action:none;user-select:none}
+.auto{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.7}
+.auto.ok{background:#eefaf4;border:1px solid #bfe8d4;color:#16704d}
+.auto.info{background:#eef5fc;border:1px solid #c5dcf2;color:#1d4f80}
+.auto.warn{background:#fff8e6;border:1px solid #f3d48a;color:#7a5200}
+.auto b{font-weight:800}
+.fln{font-size:12px;color:var(--sub);margin-left:6px}
+.areas span.auto2{border-color:#1f9d6b;color:#16704d;font-weight:700}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:0 0 16px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#demo svg{width:100%;height:100%;display:block}
+.where{font-size:14px;margin:10px 0 0;color:var(--sub)}
+.tag{display:inline-block;font-size:11px;background:#fff3ea;color:var(--or2);border:1px solid #ffc9a8;border-radius:4px;padding:0 6px;margin-left:6px;font-weight:700}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.minis>div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.minis span{font-size:12px;color:var(--sub);display:block}
+.minis b{font-size:20px;color:var(--navy)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.row label{font-size:14px;font-weight:700}
+select,.f input[type=text],.f input[type=tel],.f input[type=email]{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:#fff;width:100%}
+.row select{width:auto}
+.btns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.cta{background:var(--or);color:#fff;border:0;border-radius:12px;padding:13px 26px;font-weight:800;font-size:16px}
+.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);border-radius:12px;padding:12px 20px;font-weight:700}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f label{font-size:14px;font-weight:700;display:block}
+.f label span{display:block;margin-bottom:4px}
+.f .full{grid-column:1/-1}
+.req{color:#c0392b;font-size:11px;margin-left:4px}
+.opt{color:var(--sub);font-size:11px;margin-left:4px;font-weight:400}
+.works{display:flex;gap:10px;flex-wrap:wrap}
+.works label{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
+.works label:has(input:checked){border-color:var(--or);background:#fff6f0}
+.free{background:#eefaf4;border:1px solid #bfe8d4;color:#16704d;border-radius:10px;padding:10px 14px;font-size:14px;margin:16px 0 0}
+.note{font-size:12px;color:var(--sub)}
+.soon{margin:18px 0;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.soon h4{margin:0 0 6px;color:var(--navy)}.soon p{margin:0;font-size:14px}.soon a{color:var(--or2);font-weight:700}
+/* result */
+.big{text-align:center;padding:10px 0 4px}
+.big .lbl{color:var(--sub);font-size:14px}
+.big .yen{font-size:clamp(34px,7vw,54px);font-weight:800;color:var(--navy);line-height:1.15}
+.big .rng{color:var(--sub);font-size:14px}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.tier{border:2px solid var(--line);border-radius:14px;padding:14px;text-align:left;background:#fff;position:relative}
+.tier.sel{border-color:var(--or);box-shadow:0 6px 18px rgba(242,107,29,.15)}
+.tier h4{margin:0;font-size:16px;color:var(--navy)}
+.tier .p{font-size:22px;font-weight:800;margin:4px 0;color:var(--ink)}
+.tier .y{font-size:12px;color:var(--sub)}
+.tier .badge{position:absolute;top:-11px;right:12px;background:var(--or);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--sub);font-weight:700}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
+summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.local{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.local div{background:var(--bg);border-radius:12px;padding:14px}
+.local h4{margin:0 0 4px;font-size:15px;color:var(--navy)}
+.local p{margin:0;font-size:13px;color:var(--sub)}
+/* safety */
+.safe{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.safe>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.safe .ic{font-size:26px;line-height:1}
+.safe h3{margin:8px 0 6px;font-size:16px;color:var(--navy)}
+.safe p{margin:0;font-size:14px;color:var(--sub)}
+.warn{max-width:820px;margin:26px auto 0;background:#fff8e6;border:1px solid #f3d48a;border-radius:14px;padding:16px 20px;font-size:14px}
+.warn h3{margin:0 0 6px;font-size:16px;color:#8a5a00}
+.warn ul{margin:6px 0 0;padding-left:20px}
+.code{font-size:34px;font-weight:800;letter-spacing:.25em;color:var(--navy);background:var(--bg);border-radius:12px;padding:8px 18px;display:inline-block;margin:6px 0}
+#visitBox{display:none;margin-top:16px;border:2px solid var(--ok);border-radius:14px;padding:16px 18px;background:#f3fbf7}
+#visitBox.on{display:block}
+#visitBox h4{margin:0 0 6px;color:#16704d;font-size:16px}
+#visitBox ol{margin:8px 0 0;padding-left:20px;font-size:14px}
+.shield{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--sub);margin-top:10px}
+/* footer admin */
+footer{background:var(--navy);color:#c8d6e4;padding:30px 0 40px;font-size:13px}
+.flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px}.flinks a{color:#fff;text-decoration:none;font-weight:700}.flinks a:hover{text-decoration:underline}
+footer details{background:var(--navy2);border-color:#2a4d70;color:#fff}
+footer summary{color:#fff}
+.prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.prices label{font-size:12px;display:flex;flex-direction:column;gap:3px}
+.prices input,footer input{border:1px solid #2a4d70;border-radius:8px;padding:7px 9px;background:#0c2236;color:#fff}
+footer button{background:#2a4d70;color:#fff;border:0;border-radius:8px;padding:7px 12px;margin-top:8px}
+footer table{color:#fff}
+footer th,footer td{border-color:#2a4d70}
+footer th{color:#9fb5ca}
+@media (max-width:760px){
+ .trust .wrap{grid-template-columns:repeat(2,1fr);gap:14px}
+ .steps{grid-template-columns:1fr 1fr}
+ .why{grid-template-columns:1fr}
+ .tiers{grid-template-columns:1fr}
+ .f{grid-template-columns:1fr}
+ .local{grid-template-columns:1fr}
+ .safe{grid-template-columns:1fr}
+ .search{flex-direction:column}
+ .search button{padding:12px}
+ .prog div{font-size:11px}
+ .hbtn{display:none}
+ .hero p.lead br{display:none}
+}
+</style>
+</head>
+<body><noscript><div style="background:#fff3cd;color:#5c4400;padding:14px 18px;font-size:15px;line-height:1.7;text-align:center;border-bottom:1px solid #e6d28a">このページを表示するには、ファイルをいったんパソコンに保存（ダウンロード）してから、Google Chrome・Microsoft Edge・Safari のいずれかで開いてください。メールソフトのプレビュー画面では動作しません。また、インターネットへの接続が必要です。</div></noscript>
+
+<header><div class="wrap">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16 16 5l13 11" fill="none" stroke="#f26b1d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 14v13h18V14" fill="none" stroke="#0f2a44" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="19" r="3.2" fill="none" stroke="#0f2a44" stroke-width="2.4"/></svg>ヤネミル<small>岡山</small></div>
+  <nav class="gnav"><a href="for-business.html">業者の方へ</a><a href="about.html">運営者情報</a><button class="hbtn" onclick="document.getElementById('addr').focus()">無料で概算を確認する</button></nav>
+</div></header>
+
+<section class="hero">
+  <svg class="bgmap" id="bgmap" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div class="pill">岡山県専用 ・ 完全無料 ・ ご訪問なしでお見積もり</div>
+    <h1>ご自宅の屋根・外壁塗装、<br><em>費用の目安をすぐに。</em></h1>
+    <p class="lead">ご住所を入力いただくだけで、航空写真から屋根の面積を算出し、<br>約30秒で塗装・防水工事の概算金額をご確認いただけます。</p>
+    <div class="search">
+      <input id="addr" type="text" placeholder="例）岡山県倉敷市玉島中央町1-2-3" autocomplete="street-address" aria-label="住所">
+      <button id="go">概算を確認する →</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="under">岡山県内のご住所に対応しております ／ <button id="demoBtn">サンプル住宅でお試しいただけます</button><br><span style="font-size:12px;color:#9fb5ca">※ 屋根の自動計測は岡山市・倉敷市・津山市・備前市・早島町が対象です。その他の市町村では、航空写真上で屋根を手動で囲っていただきます。</span></div>
+  </div>
+</section>
+
+<div class="trust"><div class="wrap">
+  <div><b>約30秒</b><span>ご住所の入力から概算表示まで</span></div>
+  <div><b>0円</b><span>概算のご確認は無料</span></div>
+  <div><b>27市町村</b><span>岡山県内全域に対応</span></div>
+  <div><b>訪問不要</b><span>航空写真と3D都市データで算出</span></div>
+</div></div>
+
+<!-- ===== 見積もりウィザード ===== -->
+<section id="wiz"><div class="wrap">
+ <div class="card">
+  <div class="prog" id="prog"><div>1 住所</div><div>2 屋根の確認</div><div>3 お客様情報</div><div>4 概算</div></div>
+
+  <!-- step 2 -->
+  <div class="pane" id="p2">
+    <h2>こちらの屋根でお間違いないでしょうか</h2>
+    <p class="sub" id="p2sub">航空写真から該当する屋根を特定しました。色付きの部分が計測対象の屋根です（<span style="color:var(--or)">■</span>傾斜屋根 <span style="color:var(--blue)">■</span>陸屋根・ベランダ）。</p>
+    <div class="mapbox"><div id="map" hidden></div><div id="lmap" hidden></div><div id="demo"></div></div>
+    <div class="auto" id="autoBox" hidden></div>
+    <div class="trace" id="trace" hidden>
+      <div id="tGuide"></div>
+      <div class="row"><span id="tBtns"><button class="sm" id="tUndo">1つ前に戻す</button><button class="sm" id="tClear">最初からやり直す</button></span><button class="sm" id="tMode"></button><span id="tArea" class="note"></span></div>
+      <div class="row">
+        <label for="tShape">屋根の形</label><select id="tShape"><option value="pitch" selected>勾配屋根（切妻・寄棟など）</option><option value="flat">陸屋根（平らな屋根）</option></select>
+        <label for="tPitch">勾配</label><select id="tPitch"><option value="3">3寸（緩勾配）</option><option value="4" selected>4寸（標準）</option><option value="5">5寸</option><option value="6">6寸（急勾配）</option></select>
+        <label for="tBal">ベランダ面積</label><input type="number" id="tBal" min="0" step="1" value="6"> ㎡
+      </div>
+    </div>
+    <p class="where" id="where"></p>
+    <p class="note" id="hint"></p>
+    <div class="minis">
+      <div><span>屋根の面積</span><b id="sRoof">—</b></div>
+      <div><span>外壁の面積（推定）</span><b id="sWall">—</b></div>
+      <div><span>屋上・ベランダ</span><b id="sFlat">—</b></div>
+    </div>
+    <div class="row"><label for="floors">建物の階数</label>
+      <select id="floors" aria-describedby="flNote"><option value="1">平屋</option><option value="2" selected>2階建て</option><option value="3">3階建て</option><option value="4">4階建て</option><option value="5">5階建て</option><option value="6">6階建て</option><option value="7">7階建て</option><option value="8">8階建て</option><option value="9">9階建て</option><option value="10">10階建て</option><option value="11">11階建て</option><option value="12">12階建て</option><option value="13">13階建て</option><option value="14">14階建て</option><option value="15">15階建て</option><option value="16">16階建て</option><option value="17">17階建て</option><option value="18">18階建て</option><option value="19">19階建て</option><option value="20">20階建て</option></select><span class="fln" id="flNote"></span></div>
+    <div class="btns"><button class="ghost" data-go="1">← ご住所を変更する</button><button class="cta" data-go="3">はい、この建物です →</button></div>
+  </div>
+
+  <!-- step 3 -->
+  <div class="pane" id="p3">
+    <h2>ご検討中の工事内容をお選びください</h2>
+    <p class="sub">該当する工事をお選びください。</p>
+    <div class="works">
+      <label><input type="checkbox" id="cWall" checked> 外壁塗装</label>
+      <label><input type="checkbox" id="cRoof" checked> 屋根塗装</label>
+      <label><input type="checkbox" id="cFlat" checked> 屋上・ベランダ防水</label>
+    </div>
+    <div class="free">✓ 試作版のため、お名前やご連絡先のご入力は不要です。</div>
+    <div class="shield">🔒 <span>ご入力いただいたご住所は、地図の表示（国土地理院の住所検索）にのみ使用し、当サイトで保存することはございません。</span></div>
+    <p class="note" id="err3" style="color:#c0392b;font-weight:700"></p>
+    <div class="btns"><button class="ghost" data-go="2">← 戻る</button><button class="cta" id="toResult">概算を確認する →</button></div>
+  </div>
+
+  <!-- step 4 -->
+  <div class="pane" id="p4">
+    <div class="big">
+      <div class="lbl" id="rTitle">概算金額（税込）</div>
+      <div class="yen" id="total">—</div>
+      <div class="rng" id="range"></div>
+    </div>
+    <h3 style="margin:22px 0 0;color:var(--navy);font-size:17px">塗料のグレードをお選びいただけます</h3>
+    <div class="tiers" id="tiers"></div>
+    <details open><summary>内訳を表示する</summary>
+      <table><thead><tr><th>項目</th><th class="num">数量</th><th class="num">単価</th><th class="num">金額</th></tr></thead><tbody id="lines"></tbody></table>
+      <p class="note" id="basis"></p>
+    </details>
+    <details><summary>計測した屋根の詳細</summary>
+      <table><thead><tr><th>面</th><th class="num">勾配</th><th>向き</th><th class="num">水平投影面積</th><th class="num">実面積（勾配考慮）</th></tr></thead><tbody id="segs"></tbody></table>
+    </details>
+    <div class="local">
+      <div><h4>☀ 「晴れの国おかやま」の住宅について</h4><p>岡山県は晴天の日が多く、屋根や外壁が日差しを受ける時間も長くなります。塗り替えの周期を延ばしたい場合は、耐候性の高いフッ素・無機塗料もあわせてご検討ください。</p></div>
+      <div><h4>🏛 補助金のご案内</h4><p>市町村によっては、住宅リフォームや省エネ改修を対象とした補助制度を設けている場合がございます。内容や受付期間は年度ごとに異なりますので、お住まいの市町村窓口にてご確認ください。</p></div>
+    </div>
+    <div class="btns"><button class="ghost" data-go="2">← 条件を変更する</button></div>
+    <div class="soon"><h4>無料の現地調査について</h4><p>現在、岡山県内の施工業者との提携を準備しております。提携開始後は、この画面から無料の現地調査をお申し込みいただけるようになります。施工業者の方は<a href="for-business.html">業者の方へ</a>をご覧ください。</p></div>
+    <p class="note">※ 表示金額は、航空写真と一般的な単価をもとに算出した概算です。実際の金額は、建物の劣化状況・足場の設置条件・下地補修の範囲などにより変動いたします。正式なお見積もりは、現地調査のうえでご提示いたします。</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="blk gray" id="how"><div class="wrap">
+  <h2>ご利用の流れ</h2>
+  <p class="sub">業者に依頼する前に、費用の目安をご自身でご確認いただけます。</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>ご住所の入力</h3><p>岡山県内のご住所をご入力ください。</p></div>
+    <div class="step"><div class="n">2</div><h3>屋根のご確認</h3><p>航空写真でご自宅の屋根をご確認いただきます。</p></div>
+    <div class="step"><div class="n">3</div><h3>工事内容の選択</h3><p>外壁・屋根・防水の中からお選びください。</p></div>
+    <div class="step"><div class="n">4</div><h3>概算のご提示</h3><p>グレード別の金額と内訳を表示いたします。</p></div>
+  </div>
+</div></section>
+
+<section class="blk"><div class="wrap">
+  <h2>ヤネミル岡山の特長</h2>
+  <p class="sub">「まずは費用の目安を知りたい」というご要望に、最短でお応えします。</p>
+  <div class="why">
+    <div><h3>業者と会わずに費用の目安を確認</h3><p>お見積もりのために業者がご自宅へ伺う必要はございません。まずは費用の目安を把握していただけます。</p></div>
+    <div><h3>屋根・外壁・防水を一括でお見積もり</h3><p>足場・高圧洗浄・付帯部まで含めた、国内の塗装工事の実態に即した内訳をご提示します。</p></div>
+    <div><h3>岡山県専用の設計</h3><p>県内27市町村に対応し、国の3D都市モデルが整備された地域では、屋根の形や建物の高さを自動で読み込みます。</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="safety"><div class="wrap">
+  <h2>防犯への取り組み</h2>
+  <p class="sub">近年、リフォーム業者を装った「強盗の下見」が社会問題となっております。ヤネミル岡山は、ご自宅に人を招き入れることなく費用の目安をご確認いただける仕組みです。</p>
+  <div class="safe">
+    <div><div class="ic">🛰</div><h3>概算は航空写真のみで算出</h3><p>屋根の面積は航空写真をもとに計測いたします。概算のためにご自宅へお伺いすることはございません。</p></div>
+    <div><div class="ic">🚪</div><h3>予告のない訪問・お電話はいたしません</h3><p>ヤネミル岡山から予告なくご自宅を訪問したり、お電話を差し上げたりすることはございません。突然「ヤネミル」を名乗って訪れる者は、当サイトとは無関係です。</p></div>
+    <div><div class="ic">🔑</div><h3>確認コードによる本人確認</h3><p>現地調査をお申し込みのお客様にのみ確認コードを発行いたします。担当者がコードをお伝えできない場合は、ドアを開けないでください。</p></div>
+    <div><div class="ic">📇</div><h3>担当者の事前通知</h3><p>担当者の氏名・顔写真・会社名・使用車両を、ご訪問前にメールでお知らせいたします。</p></div>
+    <div><div class="ic">🏠</div><h3>室内への立ち入りはいたしません</h3><p>塗装・防水の調査は建物の外部のみで行います。室内の様子、ご家族構成、ご在宅の時間帯を伺うことはございません。</p></div>
+    <div><div class="ic">🤝</div><h3>その場でのご契約は求めません</h3><p>「すぐに工事しないと危険」などと不安をあおり、ご契約を迫ることは一切いたしません。</p></div>
+  </div>
+  <p class="note" style="text-align:center;margin:-8px 0 22px">※ 確認コードの発行と担当者の事前通知は、提携業者による現地調査の受付開始後に運用いたします。</p>
+  <div class="warn">
+    <h3>⚠ 次のような業者にご注意ください</h3>
+    <ul>
+      <li>事前の連絡なく訪問し、「無料で屋根を点検します」と申し出る</li>
+      <li>「このままでは雨漏りする」「本日ご契約いただければ値引きする」などと契約を急がせる</li>
+      <li>ご家族構成、ご不在の時間帯、金品の保管場所などを尋ねる</li>
+    </ul>
+    <div style="margin-top:8px">不審に感じた場合は、ドアを開けずにインターホン越しにお断りください。立ち去らない場合は <b>110番</b>、ご相談は警察相談専用電話 <b>#9110</b>、契約に関するトラブルは消費者ホットライン <b>188</b> へご連絡ください。</div>
+  </div>
+</div></section>
+
+<section class="blk gray"><div class="wrap">
+  <h2>対応エリア</h2>
+  <p class="sub">岡山県内全27市町村に対応しております。</p>
+  <div class="legend"><span><i style="background:#1f9d6b"></i>屋根の形・階数を自動計測</span><span><i style="background:#dde3ea"></i>航空写真上で手動計測</span></div>
+  <div class="areas" id="areas"></div>
+  <p class="note" style="text-align:center;margin-top:14px">自動計測には国土交通省「Project PLATEAU」の3D都市モデル（建物データ）を使用しています。整備地域の拡大に合わせて対象を広げてまいります。</p>
+</div></section>
+
+<footer><div class="wrap">
+  <p class="flinks"><a href="for-business.html">業者の方へ</a><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a></p>
+  <p>© ヤネミル岡山（試作版）　表示金額はすべて概算です。<br>出典：国土地理院（航空写真・住所検索）、国土交通省 Project PLATEAU 3D都市モデル（CC BY 4.0）を加工して作成</p>
+  <details id="admin" hidden><summary>業者向け設定（単価・APIキー）</summary>
+    <p style="margin:10px 0 4px">単価（円/㎡）。変更はこの端末に保存されます。</p>
+    <div class="prices" id="prices"></div>
+    <button id="reset">単価を初期値に戻す</button>
+    <p style="margin:18px 0 4px">Google Maps Platform のAPIキー（Maps JavaScript API・Geocoding API・Solar API を有効にしたもの）。この端末にだけ保存されます。</p>
+    <input id="key" type="password" placeholder="AIza..." style="width:min(420px,100%)"> <button id="saveKey">保存</button>
+    <p style="margin:18px 0 4px">受け取った問い合わせ（試作版なので、この端末のブラウザ内にだけ保存されます）</p>
+    <div id="leads"></div>
+    <button id="csv">CSVでダウンロード</button> <button id="clearLeads">全部消す</button>
+  </details>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const yen=v=>'¥'+Math.round(v).toLocaleString('ja-JP');
+const man=v=>(Math.round(v/1e4)).toLocaleString('ja-JP')+'万円';
+const m2=v=>v.toFixed(1)+'㎡';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIRS=['北','北東','東','南東','南','南西','西','北西'];
+const dir=a=>DIRS[Math.round(((a%360)+360)%360/45)%8];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+const CITIES=['岡山市','倉敷市','津山市','玉野市','笠岡市','井原市','総社市','高梁市','新見市','備前市','瀬戸内市','赤磐市','真庭市','美作市','浅口市','和気町','早島町','里庄町','矢掛町','新庄村','鏡野町','勝央町','奈義町','西粟倉村','久米南町','美咲町','吉備中央町'];
+const AUTO_C=['岡山市','倉敷市','津山市','備前市','早島町'];
+$('#areas').innerHTML=CITIES.map(c=>`<span class="${AUTO_C.includes(c)?'auto2':''}">${c}</span>`).join('');
+
+// ヒーロー背景：上から見た住宅街っぽい模様
+(function(){let s='',seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+ const cols=['#7a4a3a','#5d6670','#8a8f94','#6b3f33','#4c5a66','#9a9da0'];
+ for(let y=0;y<9;y++)for(let x=0;x<16;x++){const X=x*70+(y%2?18:0),Y=y*62;
+  s+=`<rect x="${X}" y="${Y}" width="70" height="62" fill="#2c3b2e"/>`;
+  if(r()>.12){const w=34+r()*20,h=26+r()*16,c=cols[Math.floor(r()*cols.length)];
+   s+=`<rect x="${X+8}" y="${Y+8}" width="${w}" height="${h}" fill="${c}"/><line x1="${X+8}" y1="${Y+8+h/2}" x2="${X+8+w}" y2="${Y+8+h/2}" stroke="rgba(255,255,255,.25)"/>`}
+  if(r()>.6)s+=`<circle cx="${X+58}" cy="${Y+50}" r="${5+r()*5}" fill="#3e5a37"/>`;}
+ for(let y=0;y<9;y++)s+=`<rect x="0" y="${y*62+58}" width="1200" height="6" fill="#55595c"/>`;
+ $('#bgmap').setAttribute('viewBox','0 0 1120 560');$('#bgmap').innerHTML=s;})();
+
+// ===== 単価 =====
+const DEF={roof_si:2800,roof_fu:4200,roof_mu:5000,wall_si:3300,wall_fu:4500,wall_mu:5300,flat:6000,wash:250,fuzoku:800,ashiba:1000,keihi:8,eave:0.85,floorH:3.0,open:20,spread:15};
+const LBL={roof_si:'屋根 シリコン（円/㎡）',roof_fu:'屋根 フッ素（円/㎡）',roof_mu:'屋根 無機（円/㎡）',wall_si:'外壁 シリコン（円/㎡）',wall_fu:'外壁 フッ素（円/㎡）',wall_mu:'外壁 無機（円/㎡）',flat:'ウレタン防水（円/㎡）',wash:'高圧洗浄（円/㎡）',fuzoku:'付帯部・シーリング（円/外壁㎡）',ashiba:'足場（円/㎡）',keihi:'諸経費（%）',eave:'軒の出を除く係数',floorH:'1階あたりの高さ（m）',open:'外壁のうち窓など開口部の割合（%）',spread:'金額の幅（±%）'};
+let P={...DEF,...store.get('yane_prices',{})};
+const GR={si:{n:'シリコン',y:'耐用 約10〜13年'},fu:{n:'フッ素',y:'耐用 約15〜20年'},mu:{n:'無機',y:'耐用 約20年〜'}};
+let grade='si';
+
+const DEMO=[
+ {pitch:21.8,az:180,ground:25,x:20,y:50,w:60,h:22},
+ {pitch:21.8,az:0,ground:25,x:20,y:28,w:60,h:22},
+ {pitch:21.8,az:90,ground:7,x:80,y:28,w:12,h:20},
+ {pitch:21.8,az:270,ground:7,x:8,y:52,w:12,h:20},
+ {pitch:0,az:180,ground:6,x:62,y:72,w:18,h:10}];
+let segs=[],map=null,rects=[],place='',mode='demo',lmap=null,pts=[],clickMode='trace',plCovered=false,pickSeq=0,bld=null,l2=null,autoFl=null;
+const toSeg=s=>{const area=s.area??s.ground/Math.cos(s.pitch*Math.PI/180);return{...s,area,flat:s.pitch<5}};
+
+// ===== 計算 =====
+// 建物の外周・軒の高さ・屋根の立ち上がりを求める
+function ringStats(p){ // 外周(m)と、最小外接長方形の短辺(m)
+  if(p.length<3)return null;const lat0=p[0].lat*Math.PI/180,kx=111320*Math.cos(lat0),ky=110540;
+  const q=p.map(a=>[a.lng*kx,a.lat*ky]);let peri=0,best=null;
+  for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);peri+=L;if(L<0.5)continue;
+    const ux=dx/L,uy=dy/L;let mnu=1e9,mxu=-1e9,mnv=1e9,mxv=-1e9;
+    for(const c of q){const u=c[0]*ux+c[1]*uy,v=-c[0]*uy+c[1]*ux;mnu=Math.min(mnu,u);mxu=Math.max(mxu,u);mnv=Math.min(mnv,v);mxv=Math.max(mxv,v)}
+    const w=mxu-mnu,h=mxv-mnv;if(!best||w*h<best.a)best={a:w*h,s:Math.min(w,h)}}
+  return{peri,short:best?best.s:Math.sqrt(polyArea(p))}}
+function geom(fl,roofA,pit){
+  const groundA=segs.reduce((a,s)=>a+s.ground,0),k=Math.sqrt(P.eave);
+  const rs=mode==='trace'?ringStats(pts):null;
+  let periW,shortW;
+  if(rs){periW=rs.peri*k;shortW=rs.short*k}
+  else{const foot=groundA*P.eave,b=Math.sqrt(foot/1.4);periW=2*(b+1.4*b);shortW=b}
+  const pg=pit.reduce((a,s)=>a+s.ground,0);
+  const pitch=pg>0?pit.reduce((a,s)=>a+s.pitch*s.ground,0)/pg:0;
+  let rise=pg>0?(shortW/2)*Math.tan(pitch*Math.PI/180):0;
+  const usePl=bld&&fl===autoFl,Htop=usePl?(l2?l2.height:bld.height):null;
+  let eaveH,src;
+  if(Htop){rise=Math.min(rise,Htop*0.45);eaveH=Math.max(2.4,Htop-rise);src=l2?'lod2':'lod1'}
+  else{eaveH=fl*P.floorH+0.3;src='floors'}
+  const wall=l2&&usePl?l2.wall:periW*eaveH+(pg>0?0.5*shortW*rise:0);
+  return{periW,shortW,eaveH,rise,pitch,wall,src}}
+function compute(g){
+  const fl=+$('#floors').value;
+  const pit=segs.filter(s=>!s.flat),fla=segs.filter(s=>s.flat);
+  const roofA=pit.reduce((a,s)=>a+s.area,0),flatA=fla.reduce((a,s)=>a+s.area,0);
+  const groundA=segs.reduce((a,s)=>a+s.ground,0);
+  const G=geom(fl,roofA,pit),wallA=G.wall*(1-P.open/100),ashibaA=(G.periW+8)*(G.eaveH+G.rise/2+1);
+  const doW=$('#cWall').checked,doR=$('#cRoof').checked&&roofA>0,doF=$('#cFlat').checked&&flatA>0;
+  const L=[];
+  if(doW||doR)L.push(['足場（飛散防止ネット込み）',ashibaA,P.ashiba]);
+  const washA=(doW?wallA:0)+(doR?roofA:0);if(washA)L.push(['高圧洗浄',washA,P.wash]);
+  if(doW){L.push([`外壁塗装（${GR[g].n}）`,wallA,P['wall_'+g]]);L.push(['付帯部・シーリング',wallA,P.fuzoku])}
+  if(doR)L.push([`屋根塗装（${GR[g].n}）`,roofA,P['roof_'+g]]);
+  if(doF)L.push(['屋上・ベランダ防水（ウレタン）',flatA,P.flat]);
+  const sub=L.reduce((a,l)=>a+l[1]*l[2],0),kei=sub*P.keihi/100,tax=(sub+kei)*0.1;
+  return{L,sub,kei,tax,tot:sub+kei+tax,roofA,wallA,flatA,G};
+}
+function render(){
+  const r=compute(grade);
+  const SRC={lod2:'3D都市モデル（詳細）の実測',lod1:'3D都市モデルの建物の高さ',floors:'階数からの推定'};
+  $('#basis').textContent=(r.G.src==='lod2'
+    ?`算出の根拠：屋根の勾配・面積と外壁の面積（約${m2(r.G.wall)}）は、3D都市モデルの詳細データから実測しました。`
+    :`算出の根拠：外壁の面積は、外壁の周囲 約${r.G.periW.toFixed(1)}m × 軒の高さ 約${r.G.eaveH.toFixed(1)}m（${SRC[r.G.src]}）から算出しました。`)
+    +`窓などの開口部として${P.open}%を差し引いています。足場は外周＋8m × 高さ＋1mで計算しています。`;
+  $('#sRoof').textContent=m2(r.roofA);$('#sWall').textContent=m2(r.wallA);$('#sFlat').textContent=m2(r.flatA);
+  $('#segs').innerHTML=segs.map((s,i)=>`<tr><td>${i+1}${s.flat?'（陸屋根）':''}</td><td class="num">${s.pitch.toFixed(0)}°${s.flat?'':'（'+(Math.tan(s.pitch*Math.PI/180)*10).toFixed(1)+'寸）'}</td><td>${s.flat?'—':dir(s.az)+'向き'}</td><td class="num">${m2(s.ground)}</td><td class="num">${m2(s.area)}</td></tr>`).join('');
+  if(!r.tot){$('#total').textContent='—';$('#range').textContent='工事内容を1つ以上お選びください';$('#lines').innerHTML='';$('#tiers').innerHTML='';return r}
+  $('#total').textContent=man(r.tot);
+  $('#range').textContent=`目安の幅：${man(r.tot*(1-P.spread/100))} 〜 ${man(r.tot*(1+P.spread/100))}`;
+  $('#rTitle').textContent=(place?place+' の':'')+'概算金額（税込）';
+  $('#lines').innerHTML=r.L.map(l=>`<tr><td>${esc(l[0])}</td><td class="num">${m2(l[1])}</td><td class="num">${yen(l[2])}</td><td class="num">${yen(l[1]*l[2])}</td></tr>`).join('')+
+    `<tr><td>諸経費</td><td class="num">一式</td><td class="num">${P.keihi}%</td><td class="num">${yen(r.kei)}</td></tr><tr><td>消費税（10%）</td><td></td><td></td><td class="num">${yen(r.tax)}</td></tr><tr><td><b>合計</b></td><td></td><td></td><td class="num"><b>${yen(r.tot)}</b></td></tr>`;
+  const anyPaint=$('#cWall').checked||$('#cRoof').checked;
+  $('#tiers').innerHTML=anyPaint?Object.keys(GR).map(g=>{const t=compute(g).tot;return `<button class="tier${g===grade?' sel':''}" data-g="${g}">${g==='fu'?'<span class="badge">人気</span>':''}<h4>${GR[g].n}</h4><div class="p">${man(t)}</div><div class="y">${GR[g].y}</div></button>`}).join(''):'';
+  return r;
+}
+$('#tiers').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;grade=b.dataset.g;render()});
+['#cWall','#cRoof','#cFlat','#floors'].forEach(s=>$(s).addEventListener('change',render));
+['#tShape','#tPitch','#tBal'].forEach(s=>$(s).addEventListener('input',()=>{traceSegs();render()}));
+
+// ===== ステップ切り替え =====
+function go(n){
+  if(n===1){$('#wiz').classList.remove('on');window.scrollTo({top:0,behavior:'smooth'});$('#addr').focus();return}
+  $('#wiz').classList.add('on');
+  [2,3,4].forEach(i=>$('#p'+i).classList.toggle('on',i===n));
+  [...$('#prog').children].forEach((d,i)=>{d.className=i+1<n?'done':i+1===n?'cur':''});
+  render();
+  $('#wiz').scrollIntoView({behavior:'smooth',block:'start'});
+  if(n===2&&lmap)setTimeout(drawMap,30);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
+  if(+b.dataset.go===3&&mode==='trace'&&pts.length<3){$('#tArea').textContent=clickMode==='pick'?'先にご自宅の屋根をクリックして選択してください':'先に屋根の角を3か所以上クリックしてください';$('#tArea').style.color='#c0392b';$('#lmap').scrollIntoView({behavior:'smooth',block:'center'});return}
+  go(+b.dataset.go)});
+
+// ===== デモ =====
+function drawDemo(){
+  $('#demo').innerHTML=`<svg viewBox="0 0 100 62.5" preserveAspectRatio="xMidYMid slice" role="img" aria-label="屋根を真上から見た図（サンプル）"><rect width="100" height="62.5" fill="#3d4a3f"/><rect x="0" y="54" width="100" height="9" fill="#6b6f73"/><circle cx="92" cy="12" r="6" fill="#4d6a43"/><circle cx="6" cy="18" r="5" fill="#4d6a43"/>`+
+  DEMO.map((d,i)=>{const y=d.y*0.62-4,h=d.h*0.62;return `<rect x="${d.x}" y="${y}" width="${d.w}" height="${h}" fill="${d.pitch<5?'#2f8fd8':'#f26b1d'}" fill-opacity=".85" stroke="#fff" stroke-width=".5"/><text x="${d.x+d.w/2}" y="${y+h/2+1.6}" font-size="4" text-anchor="middle" fill="#fff" font-weight="700">${i+1}</text>`}).join('')+`</svg>`;
+}
+function showDemo(){
+  mode='demo';segs=DEMO.map(toSeg);place='';$('#autoBox').hidden=true;$('#flNote').textContent='';$('#map').hidden=true;$('#lmap').hidden=true;$('#trace').hidden=true;$('#demo').hidden=false;drawDemo();
+  $('#p2sub').innerHTML=SUB_AUTO;
+  $('#where').innerHTML='サンプル：倉敷市内の2階建て住宅（架空）<span class="tag">デモ</span>';
+  $('#hint').textContent='実際のご住所で計測するには、ページ下部の「業者向け設定」でGoogleのAPIキーを保存してください。';
+  $('#msg').textContent='';go(2);
+}
+
+// ===== 岡山県チェック =====
+const outOfArea=a=>/(北海道|東京都|京都府|大阪府|[^\s岡]{1,3}県)/.test(a.replace(/岡山県/g,''));
+
+// ===== Google =====
+const getKey=()=>store.get('yane_key','');
+let mapsP=null;
+function loadMaps(key){
+  if(window.google&&google.maps)return Promise.resolve();
+  if(mapsP)return mapsP;
+  mapsP=new Promise((ok,ng)=>{window.__yaneInit=()=>ok();const s=document.createElement('script');
+    s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&callback=__yaneInit&language=ja&region=JP`;
+    s.onerror=()=>{mapsP=null;ng(new Error('地図を読み込めませんでした'))};document.head.appendChild(s)});
+  return mapsP;
+}
+async function solar(lat,lng,key){
+  const r=await fetch(`https://solar.googleapis.com/v1/buildingInsights:findClosest?location.latitude=${lat}&location.longitude=${lng}&requiredQuality=LOW&key=${encodeURIComponent(key)}`);
+  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'屋根のデータが見つかりませんでした');return j;
+}
+function drawRects(){
+  rects.forEach(r=>r.setMap(null));rects=[];
+  segs.forEach(s=>{if(!s.bb)return;rects.push(new google.maps.Rectangle({map,bounds:{south:s.bb.sw.latitude,west:s.bb.sw.longitude,north:s.bb.ne.latitude,east:s.bb.ne.longitude},strokeColor:'#fff',strokeWeight:1,fillColor:s.flat?'#2f8fd8':'#f26b1d',fillOpacity:.35,clickable:false}))});
+}
+async function measure(lat,lng,label){
+  const out=$('#wiz').classList.contains('on')?$('#where'):$('#msg');
+  out.textContent='屋根を計測しています…';
+  try{
+    const j=await solar(lat,lng,getKey());
+    const rs=j.solarPotential?.roofSegmentStats||[];if(!rs.length)throw new Error('この建物の屋根データがございません');
+    segs=rs.map(r=>toSeg({pitch:r.pitchDegrees||0,az:r.azimuthDegrees||0,ground:r.stats.groundAreaMeters2,area:r.stats.areaMeters2,bb:r.boundingBox}));
+    const c=j.center||{latitude:lat,longitude:lng};map.setCenter({lat:c.latitude,lng:c.longitude});map.setZoom(20);drawRects();
+    place=label.replace(/^日本、?\s*(〒\d{3}-\d{4}\s*)?/,'');
+    $('#msg').textContent='';go(2);
+    $('#where').textContent=place;$('#hint').textContent='別の建物が選択されている場合は、地図上で正しい屋根をクリックしてください。';
+  }catch(e){out.textContent='エラー：'+e.message}
+}
+async function run(){
+  const a=$('#addr').value.trim(),key=getKey();
+  if(!a){$('#msg').textContent='ご住所をご入力ください';return}
+  if(outOfArea(a)){$('#msg').textContent='申し訳ございません。現在は岡山県内のご住所のみ対応しております。';return}
+  if(!key){gsiRun(a);return}
+  $('#msg').textContent='ご住所を検索しています…';
+  try{
+    await loadMaps(key);
+    $('#map').hidden=false;$('#demo').hidden=true;$('#lmap').hidden=true;$('#trace').hidden=true;mode='auto';$('#p2sub').innerHTML=SUB_AUTO;
+    if(!map){map=new google.maps.Map($('#map'),{mapTypeId:'satellite',tilt:0,zoom:19,center:{lat:34.66,lng:133.92},streetViewControl:false,fullscreenControl:false,mapTypeControl:false});
+      map.addListener('click',e=>measure(e.latLng.lat(),e.latLng.lng(),place||'クリックした建物'));}
+    const {results}=await new google.maps.Geocoder().geocode({address:a,componentRestrictions:{country:'JP',administrativeArea:'岡山県'}});
+    const hit=results.find(x=>x.address_components.some(c=>c.long_name==='岡山県'));
+    if(!hit)throw new Error('岡山県内で該当するご住所が見つかりませんでした');
+    await measure(hit.geometry.location.lat(),hit.geometry.location.lng(),hit.formatted_address);
+  }catch(e){$('#msg').textContent='エラー：'+e.message}
+}
+$('#go').addEventListener('click',run);
+$('#addr').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)run()});
+$('#demoBtn').addEventListener('click',showDemo);
+
+// ===== キーなし：国土地理院の住所検索＋航空写真で、屋根を自分で囲う =====
+const SUB_AUTO=$('#p2sub').innerHTML;
+// 外部ライブラリなしの小さな航空写真マップ（国土地理院タイル）
+const TS=256,NATIVE=18;
+const proj=(lat,lng,z)=>{const n=TS*2**z,si=Math.sin(lat*Math.PI/180);return{x:(lng+180)/360*n,y:(.5-Math.log((1+si)/(1-si))/(4*Math.PI))*n}};
+const unproj=(x,y,z)=>{const n=TS*2**z;return{lng:x/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI}};
+let V={lat:34.6,lng:133.77,z:20},tiles={},pin=null;
+function initMap(){
+  const el=$('#lmap');
+  el.innerHTML='<div class="tl" style="position:absolute;inset:0;overflow:hidden"></div><svg class="ov" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>'+
+   '<div style="position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2"><button type="button" class="zb" data-z="1" aria-label="拡大">＋</button><button type="button" class="zb" data-z="-1" aria-label="縮小">−</button></div>'+
+   '<div style="position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font-size:11px;padding:1px 6px;z-index:2">航空写真：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>／建物データ：<a href="https://www.mlit.go.jp/plateau/" target="_blank" rel="noopener">国土交通省 PLATEAU</a></div>';
+  el.querySelectorAll('.zb').forEach(b=>{b.style.cssText='width:36px;height:36px;border-radius:8px;border:0;background:#fff;font-size:20px;font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.3)';
+    b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();zoomBy(+b.dataset.z)})});
+  let down=null;
+  el.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,c:proj(V.lat,V.lng,V.z),drag:false};el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
+    if(!down.drag&&Math.hypot(dx,dy)>5)down.drag=true;
+    if(down.drag){const ll=unproj(down.c.x-dx,down.c.y-dy,V.z);V.lat=ll.lat;V.lng=ll.lng;drawMap()}});
+  el.addEventListener('pointerup',e=>{if(!down)return;const wasDrag=down.drag;down=null;if(wasDrag)return;
+    const r=el.getBoundingClientRect(),c=proj(V.lat,V.lng,V.z);
+    const ll=unproj(c.x+(e.clientX-r.left)-r.width/2,c.y+(e.clientY-r.top)-r.height/2,V.z);
+    if(clickMode==='pick'){pickAt(ll.lat,ll.lng,true);return}
+    bld=null;l2=null;autoFl=null;pts.push(ll);drawTrace()});
+  el.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1:-1)},{passive:false});
+  window.addEventListener('resize',drawMap);
+}
+function zoomBy(d){V.z=Math.max(15,Math.min(21,V.z+d));drawMap()}
+function drawMap(){
+  const el=$('#lmap');if(el.hidden||!el.firstChild)return;
+  const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const nz=Math.min(V.z,NATIVE),sc=2**(V.z-nz),ts=TS*sc,c=proj(V.lat,V.lng,V.z);
+  const ox=c.x-W/2,oy=c.y-H/2,max=2**nz,used={};
+  const tl=el.querySelector('.tl');
+  for(let ty=Math.floor(oy/ts);ty<=Math.floor((oy+H)/ts);ty++)for(let tx=Math.floor(ox/ts);tx<=Math.floor((ox+W)/ts);tx++){
+    if(ty<0||ty>=max)continue;const k=nz+'/'+((tx%max)+max)%max+'/'+ty;used[k]=1;
+    let im=tiles[k];if(!im){im=tiles[k]=new Image();im.alt='';im.draggable=false;im.style.cssText='position:absolute;user-select:none;pointer-events:none';im.src=`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${k}.jpg`;tl.appendChild(im)}
+    im.style.left=(tx*ts-ox)+'px';im.style.top=(ty*ts-oy)+'px';im.style.width=im.style.height=ts+'px';}
+  for(const k in tiles)if(!used[k]){tiles[k].remove();delete tiles[k]}
+  const P=ll=>{const q=proj(ll.lat,ll.lng,V.z);return[q.x-ox,q.y-oy]};
+  let svg='';
+  if(pts.length>=2)svg+=`<polygon points="${pts.map(p=>P(p).join(',')).join(' ')}" fill="#f26b1d" fill-opacity=".4" stroke="#fff" stroke-width="2"/>`;
+  pts.forEach(p=>{const[x,y]=P(p);svg+=`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#f26b1d" stroke-width="3"/>`});
+  if(pin){const[x,y]=P(pin);svg+=`<circle cx="${x}" cy="${y}" r="8" fill="#f26b1d" stroke="#fff" stroke-width="2.5"/>`}
+  el.querySelector('.ov').innerHTML=svg;
+}
+async function gsiRun(a){
+  $('#msg').textContent='ご住所を検索しています…';
+  try{
+    let r;
+    try{r=await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(a))}
+    catch(x){throw new Error('住所検索サービスに接続できませんでした。インターネット接続をご確認のうえ、SafariまたはChromeで開き直してください。')}
+    if(!r.ok)throw new Error('住所検索に失敗しました');
+    const list=await r.json();
+    const hit=list.find(f=>/^岡山県/.test(f.properties.title))||null;
+    if(!hit)throw new Error(list.length?'岡山県内で該当するご住所が見つかりませんでした':'ご住所が見つかりませんでした。番地までご入力ください');
+    const [lng,lat]=hit.geometry.coordinates;
+    place=hit.properties.title;mode='trace';
+    $('#demo').hidden=true;$('#map').hidden=true;$('#lmap').hidden=false;$('#trace').hidden=false;
+    $('#p2sub').innerHTML='国土地理院の航空写真を表示しています。<b>オレンジ色のピン付近にあるご自宅</b>を探し、屋根を囲ってください。';
+    if(!lmap){initMap();lmap=true}
+    V={lat,lng,z:19};pin={lat,lng};pts=[];bld=null;l2=null;autoFl=null;
+    $('#msg').textContent='';go(2);
+    $('#where').textContent=place;$('#hint').textContent='※ 住所検索の精度は番地付近までとなります。ピンの位置がずれている場合は、地図をドラッグしてご自宅を探してください。';
+    plCovered=!!plateauSetFor(place);$('#flNote').textContent='';
+    if(plCovered){setClickMode('pick');pickAt(lat,lng,false)}
+    else{setClickMode('trace');autoMsg('warn','この地域は屋根の自動計測の対象外です。お手数ですが、<b>航空写真上でご自宅の屋根の角を順番にクリック</b>して囲ってください。階数は下の欄でお選びください。');drawTrace()}
+  }catch(e){$('#msg').textContent='エラー：'+e.message}
+}
+// ===== PLATEAU（国土交通省 3D都市モデル）から建物の輪郭・高さを取得 =====
+const PLATEAU_SETS={
+  '岡山市北区':'https://assets.cms.plateau.reearth.io/assets/be/463a8c-0382-4c34-a77c-86369807cfa4/33100_okayama-shi_city_2025_citygml_1_op_bldg_3dtiles_33101_kita-ku_lod1/tileset.json',
+  '岡山市中区':'https://assets.cms.plateau.reearth.io/assets/6b/96089e-bc8d-4684-beec-3d2a7ed897db/33100_okayama-shi_city_2025_citygml_1_op_bldg_3dtiles_33102_naka-ku_lod1/tileset.json',
+  '岡山市東区':'https://assets.cms.plateau.reearth.io/assets/70/de8ab7-f5de-46de-b4f3-f4313c290cd1/33100_okayama-shi_city_2025_citygml_1_op_bldg_3dtiles_33103_higashi-ku_lod1/tileset.json',
+  '岡山市南区':'https://assets.cms.plateau.reearth.io/assets/11/8770e4-12ed-4684-adac-7e67bff4124b/33100_okayama-shi_city_2025_citygml_1_op_bldg_3dtiles_33104_minami-ku_lod1/tileset.json',
+  '倉敷市':'https://assets.cms.plateau.reearth.io/assets/56/a12403-0cab-42f1-aa88-88dfa0dcae7a/33202_kurashiki-shi_city_2024_citygml_1_op_bldg_3dtiles_lod1/tileset.json',
+  '津山市':'https://assets.cms.plateau.reearth.io/assets/92/88aa27-9ee4-4805-91b0-70746c49a742/33203_tsuyama-shi_city_2025_citygml_1_op_bldg_3dtiles_lod1/tileset.json',
+  '備前市':'https://assets.cms.plateau.reearth.io/assets/d5/d8bca2-08c4-417b-bb4c-a3bbc6ff08b9/33211_bizen-shi_city_2023_citygml_2_op_bldg_3dtiles_lod1/tileset.json',
+  '早島町':'https://assets.cms.plateau.reearth.io/assets/a6/f01341-2226-4040-9b5e-6f7f40590937/33423_hayashima-cho_city_2024_citygml_1_op_bldg_3dtiles_lod1/tileset.json'
+};
+const plateauSetFor=addr=>{const a=addr.replace(/^岡山県/,'');for(const k in PLATEAU_SETS)if(a.startsWith(k)||a.startsWith(k.replace('都窪郡','')))return PLATEAU_SETS[k];if(/^都窪郡早島町/.test(a))return PLATEAU_SETS['早島町'];return null};
+const PL={ts:{},tiles:{},draco:null};
+function plLoadDraco(){
+  if(PL.draco)return PL.draco;
+  PL.draco=new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_decoder.js';
+    s.onload=()=>DracoDecoderModule().then(ok,ng);s.onerror=()=>{PL.draco=null;ng(new Error('建物データの読み込み部品を取得できませんでした'))};document.head.appendChild(s)});
+  return PL.draco;
+}
+async function plTileset(url){
+  if(!PL.ts[url])PL.ts[url]=fetch(url).then(r=>{if(!r.ok)throw new Error('建物データを取得できませんでした');return r.json()}).catch(e=>{delete PL.ts[url];throw e});
+  return PL.ts[url];
+}
+async function plContentsAt(url,lonR,latR,out,depth=0){
+  const ts=await plTileset(url),base=url.replace(/[^/]*$/,''),pad=0.0000025;
+  const stack=[ts.root];const subs=[];
+  while(stack.length){const t=stack.pop();const r=t.boundingVolume&&t.boundingVolume.region;
+    if(r&&(lonR<r[0]-pad||lonR>r[2]+pad||latR<r[1]-pad||latR>r[3]+pad))continue;
+    const u=t.content&&(t.content.uri||t.content.url);
+    if(u){if(/\.json$/i.test(u)){if(depth<3)subs.push(base+u)}else out.push(base+u)}
+    (t.children||[]).forEach(c=>stack.push(c));}
+  for(const s of subs)await plContentsAt(s,lonR,latR,out,depth+1);
+  return out;
+}
+const WGS_A=6378137,WGS_E2=6.69437999014e-3;
+function ecefToLL(X,Y,Z){const lon=Math.atan2(Y,X),p=Math.hypot(X,Y);let lat=Math.atan2(Z,p*(1-WGS_E2)),h=0;
+  for(let i=0;i<5;i++){const N=WGS_A/Math.sqrt(1-WGS_E2*Math.sin(lat)**2);h=p/Math.cos(lat)-N;lat=Math.atan2(Z,p*(1-WGS_E2*N/(N+h)))}
+  return[lat*180/Math.PI,lon*180/Math.PI,h]}
+async function plDecodeTile(u){
+  if(PL.tiles[u])return PL.tiles[u];
+  PL.tiles[u]=(async()=>{
+    const D=await plLoadDraco();
+    const buf=await (await fetch(u)).arrayBuffer();const dv=new DataView(buf),td=new TextDecoder();
+    if(td.decode(new Uint8Array(buf,0,4))!=='b3dm')return[];
+    const ftj=dv.getUint32(12,true),ftb=dv.getUint32(16,true),btj=dv.getUint32(20,true),btb=dv.getUint32(24,true);
+    const bt=btj?JSON.parse(td.decode(new Uint8Array(buf,28+ftj+ftb,btj))):{};
+    const go=28+ftj+ftb+btj+btb,jl=dv.getUint32(go+12,true);
+    const gj=JSON.parse(td.decode(new Uint8Array(buf,go+20,jl)));const binStart=go+20+jl+8;
+    const C=(gj.extensions&&gj.extensions.CESIUM_RTC&&gj.extensions.CESIUM_RTC.center)||[0,0,0];
+    const blds={};
+    for(const mesh of gj.meshes)for(const prim of mesh.primitives){
+      const dr=prim.extensions&&prim.extensions.KHR_draco_mesh_compression;if(!dr)continue;
+      const bv=gj.bufferViews[dr.bufferView];const data=new Int8Array(buf,binStart+(bv.byteOffset||0),bv.byteLength);
+      const dec=new D.Decoder(),m=new D.Mesh();const st=dec.DecodeArrayToMesh(data,data.length,m);if(!st.ok())continue;
+      const nP=m.num_points(),nF=m.num_faces();
+      const getA=(id,n)=>{const a=dec.GetAttributeByUniqueId(m,id),arr=new D.DracoFloat32Array();dec.GetAttributeFloatForAllPoints(m,a,arr);const o=new Float32Array(nP*n);for(let i=0;i<nP*n;i++)o[i]=arr.GetValue(i);D.destroy(arr);return o};
+      const pos=getA(dr.attributes.POSITION,3),bid=getA(dr.attributes._BATCHID,1);
+      const ll=new Float64Array(nP*3);
+      for(let i=0;i<nP;i++){const r=ecefToLL(C[0]+pos[i*3],C[1]-pos[i*3+2],C[2]+pos[i*3+1]);ll[i*3]=r[0];ll[i*3+1]=r[1];ll[i*3+2]=r[2]}
+      const ia=new D.DracoInt32Array();
+      for(let f=0;f<nF;f++){dec.GetFaceFromMesh(m,f,ia);const v=[ia.GetValue(0),ia.GetValue(1),ia.GetValue(2)];const b=bid[v[0]];
+        (blds[b]=blds[b]||{faces:[],maxh:-1e9});blds[b].faces.push(v);for(const i of v)blds[b].maxh=Math.max(blds[b].maxh,ll[i*3+2])}
+      D.destroy(ia);D.destroy(m);D.destroy(dec);
+      for(const b in blds){const B=blds[b];if(B.ring)continue;
+        const key=i=>ll[i*3].toFixed(7)+','+ll[i*3+1].toFixed(7);const edges=new Map();
+        for(const v of B.faces){if(!v.every(i=>Math.abs(ll[i*3+2]-B.maxh)<0.3))continue;
+          for(let k=0;k<3;k++){const A=key(v[k]),Bk=key(v[(k+1)%3]);if(A===Bk)continue;const kk=A<Bk?A+'|'+Bk:Bk+'|'+A;edges.set(kk,(edges.get(kk)||0)+1)}}
+        const adj=new Map();for(const [k,c] of edges){if(c!==1)continue;const [p,q]=k.split('|');(adj.get(p)||adj.set(p,[]).get(p)).push(q);(adj.get(q)||adj.set(q,[]).get(q)).push(p)}
+        const used=new Set();let best=null;
+        for(const s of adj.keys()){if(used.has(s))continue;const ring=[s];used.add(s);let prev=null,cur=s;
+          for(let g=0;g<5000;g++){const nx=(adj.get(cur)||[]).find(n=>n!==prev&&!used.has(n));if(!nx)break;ring.push(nx);used.add(nx);prev=cur;cur=nx}
+          if(ring.length>=3){const pts=ring.map(s=>{const[a,b]=s.split(',');return{lat:+a,lng:+b}});const A=plArea(pts);if(!best||A>best.area)best={pts,area:A}}}
+        if(best){B.ring=best.pts;B.area=best.area}
+        delete B.faces}
+    }
+    const out=[];
+    for(const b in blds){if(!blds[b].ring)continue;const i=+b,get=k=>Array.isArray(bt[k])?bt[k][i]:undefined;
+      const attrs=get('attributes')||{};
+      const h=+(get('bldg:measuredHeight')??attrs['bldg:measuredHeight']??0);
+      let st=get('bldg:storeysAboveGround')??attrs['bldg:storeysAboveGround'];
+      out.push({ring:blds[b].ring,area:blds[b].area,height:h,storeys:st!=null&&st!==''&&+st>0?+st:null,usage:get('bldg:usage')??attrs['bldg:usage']??'',id:get('gml_id')||b})}
+    return out;
+  })().catch(e=>{delete PL.tiles[u];throw e});
+  return PL.tiles[u];
+}
+function plArea(p){if(p.length<3)return 0;const lat0=p[0].lat*Math.PI/180,kx=111320*Math.cos(lat0),ky=110540;let s=0;
+  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=(a.lng*kx)*(b.lat*ky)-(b.lng*kx)*(a.lat*ky)}return Math.abs(s)/2}
+function plInside(pt,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];
+  if((a.lat>pt.lat)!==(b.lat>pt.lat)&&pt.lng<(b.lng-a.lng)*(pt.lat-a.lat)/(b.lat-a.lat)+a.lng)c=!c}return c}
+async function plateauBuildingAt(lat,lng,addr,maxDist=25){
+  const url=plateauSetFor(addr);if(!url)return{covered:false};
+  const tiles=await plContentsAt(url,lng*Math.PI/180,lat*Math.PI/180,[]);
+  let best=null,bestD=1e9;const pt={lat,lng};
+  for(const t of tiles){const bs=await plDecodeTile(t);
+    for(const b of bs){if(plInside(pt,b.ring)){if(!best||bestD>0||b.area<best.area){best=b;bestD=0}continue}
+      if(bestD===0)continue;
+      const cx=b.ring.reduce((s,p)=>s+p.lng,0)/b.ring.length,cy=b.ring.reduce((s,p)=>s+p.lat,0)/b.ring.length;
+      const d=Math.hypot((cx-lng)*111320*Math.cos(lat*Math.PI/180),(cy-lat)*110540);if(d<bestD&&d<=maxDist){best=b;bestD=d}}}
+  return{covered:true,building:best,dist:bestD};
+}
+
+// ===== PLATEAU LOD2（屋根の傾き・面積、外壁面積の実測） =====
+const PLATEAU_LOD2={
+  '岡山市北区':'https://assets.cms.plateau.reearth.io/assets/53/bdc91e-caeb-4473-aa50-ee7d4af2814e/33100_okayama-shi_city_2025_citygml_1_op_bldg_3dtiles_33101_kita-ku_lod2_no_texture/tileset.json',
+  '倉敷市':'https://assets.cms.plateau.reearth.io/assets/51/430dd0-7448-4eb2-ac7e-c41b20eaebad/33202_kurashiki-shi_city_2024_citygml_1_op_bldg_3dtiles_lod2_no_texture/tileset.json',
+  '津山市':'https://assets.cms.plateau.reearth.io/assets/20/7682c3-9f10-45fe-90b8-99c7ecbe74ba/33203_tsuyama-shi_city_2025_citygml_1_op_bldg_3dtiles_lod2_no_texture/tileset.json',
+  '備前市':'https://assets.cms.plateau.reearth.io/assets/3a/1a06f5-6965-43a4-95d6-ae4699b498c2/33211_bizen-shi_city_2023_citygml_2_op_bldg_3dtiles_lod2_no_texture/tileset.json',
+  '早島町':'https://assets.cms.plateau.reearth.io/assets/0a/0550f6-c167-4bba-b02b-1b3772dad9fb/33423_hayashima-cho_city_2024_citygml_1_op_bldg_3dtiles_lod2_no_texture/tileset.json'
+};
+const plateauLod2For=addr=>{const a=addr.replace(/^岡山県/,'').replace(/^都窪郡/,'');for(const k in PLATEAU_LOD2)if(a.startsWith(k))return PLATEAU_LOD2[k];return null};
+PL.tiles2={};
+async function plDecodeTile2(u){
+  if(PL.tiles2[u])return PL.tiles2[u];
+  PL.tiles2[u]=(async()=>{
+    const D=await plLoadDraco();
+    const buf=await (await fetch(u)).arrayBuffer();const dv=new DataView(buf),td=new TextDecoder();
+    if(td.decode(new Uint8Array(buf,0,4))!=='b3dm')return{};
+    const ftj=dv.getUint32(12,true),ftb=dv.getUint32(16,true),btj=dv.getUint32(20,true),btb=dv.getUint32(24,true);
+    const bt=btj?JSON.parse(td.decode(new Uint8Array(buf,28+ftj+ftb,btj))):{};
+    const go=28+ftj+ftb+btj+btb,jl=dv.getUint32(go+12,true);
+    const gj=JSON.parse(td.decode(new Uint8Array(buf,go+20,jl)));const binStart=go+20+jl+8;
+    const C=(gj.extensions&&gj.extensions.CESIUM_RTC&&gj.extensions.CESIUM_RTC.center)||[0,0,0];
+    const c0=ecefToLL(C[0],C[1],C[2]),la=c0[0]*Math.PI/180,lo=c0[1]*Math.PI/180;
+    const UP=[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)],EA=[-Math.sin(lo),Math.cos(lo),0],NO=[-Math.sin(la)*Math.cos(lo),-Math.sin(la)*Math.sin(lo),Math.cos(la)];
+    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const blds={};
+    for(const mesh of gj.meshes)for(const prim of mesh.primitives){
+      const dr=prim.extensions&&prim.extensions.KHR_draco_mesh_compression;if(!dr)continue;
+      const bv=gj.bufferViews[dr.bufferView];const data=new Int8Array(buf,binStart+(bv.byteOffset||0),bv.byteLength);
+      const dec=new D.Decoder(),m=new D.Mesh();const st=dec.DecodeArrayToMesh(data,data.length,m);if(!st.ok())continue;
+      const nP=m.num_points(),nF=m.num_faces();
+      const getA=(id,n)=>{const a=dec.GetAttributeByUniqueId(m,id),arr=new D.DracoFloat32Array();dec.GetAttributeFloatForAllPoints(m,a,arr);const o=new Float32Array(nP*n);for(let i=0;i<nP*n;i++)o[i]=arr.GetValue(i);D.destroy(arr);return o};
+      const pos=getA(dr.attributes.POSITION,3),bid=getA(dr.attributes._BATCHID,1);
+      // ECEF（RTC中心からの相対）: glTF y-up → (x,-z,y)
+      const P=i=>[pos[i*3],-pos[i*3+2],pos[i*3+1]];
+      const ia=new D.DracoInt32Array();
+      for(let f=0;f<nF;f++){dec.GetFaceFromMesh(m,f,ia);const v0=ia.GetValue(0),v1=ia.GetValue(1),v2=ia.GetValue(2);
+        const a=P(v0),b=P(v1),c=P(v2);const u1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],u2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+        const n=[u1[1]*u2[2]-u1[2]*u2[1],u1[2]*u2[0]-u1[0]*u2[2],u1[0]*u2[1]-u1[1]*u2[0]];const L=Math.hypot(n[0],n[1],n[2]);if(L<1e-9)continue;
+        const area=L/2,nz=dot(n,UP)/L,ne=dot(n,EA)/L,nn=dot(n,NO)/L;
+        const B=(blds[bid[v0]]=blds[bid[v0]]||{roof:[],wall:0,zmin:1e9,zmax:-1e9,tri:[]});
+        for(const p of[a,b,c]){const z=dot(p,UP);B.zmin=Math.min(B.zmin,z);B.zmax=Math.max(B.zmax,z)}
+        if(nz>0.3){const pitch=Math.acos(Math.min(1,nz))*180/Math.PI,az=(Math.atan2(ne,nn)*180/Math.PI+360)%360;B.roof.push({area,ground:area*nz,pitch,az});
+          B.tri.push([a,b,c].map(p=>[dot(p,EA),dot(p,NO)]))}
+        else if(Math.abs(nz)<0.3)B.wall+=area}
+      D.destroy(ia);D.destroy(m);D.destroy(dec)}
+    const ids=Array.isArray(bt.gml_id)?bt.gml_id:[];
+    for(const b in blds)blds[b].id=ids[+b]||b;
+    return{C,c0,EA,NO,blds};
+  })().catch(e=>{delete PL.tiles2[u];throw e});
+  return PL.tiles2[u];
+}
+// 指定地点（緯度経度）を含む建物のLOD2形状を返す。見つからなければnull
+async function plateauLod2At(lat,lng,addr){
+  const url=plateauLod2For(addr);if(!url)return null;
+  const tiles=await plContentsAt(url,lng*Math.PI/180,lat*Math.PI/180,[]);
+  let best=null;
+  for(const t of tiles){const T=await plDecodeTile2(t);if(!T.blds)continue;
+    // 地点をこのタイルの局所座標（東・北, m）へ
+    const kx=111320*Math.cos(T.c0[0]*Math.PI/180),px=(lng-T.c0[1])*kx,py=(lat-T.c0[0])*110540;
+    for(const k in T.blds){const B=T.blds[k];if(!B.roof.length)continue;
+      const hit=B.tri.some(([a,b,c])=>{const s=(p,q,r)=>(p[0]-r[0])*(q[1]-r[1])-(q[0]-r[0])*(p[1]-r[1]);const d1=s([px,py],a,b),d2=s([px,py],b,c),d3=s([px,py],c,a);return!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))});
+      if(!hit)continue;const g=B.roof.reduce((s,r)=>s+r.ground,0);
+      if(!best||g<best.g)best={B,g}}}
+  if(!best)return null;
+  const B=best.B,faces={};
+  for(const r of B.roof){const flat=r.pitch<5,key=flat?'flat':Math.round(r.pitch/3)+'_'+Math.round(r.az/45)%8;
+    const F=(faces[key]=faces[key]||{area:0,ground:0,pw:0,ax:0,ay:0});F.area+=r.area;F.ground+=r.ground;F.pw+=r.pitch*r.area;
+    F.ax+=Math.sin(r.az*Math.PI/180)*r.area;F.ay+=Math.cos(r.az*Math.PI/180)*r.area}
+  const segs=Object.values(faces).filter(F=>F.ground>=0.5).map(F=>({pitch:F.pw/F.area,az:(Math.atan2(F.ax,F.ay)*180/Math.PI+360)%360,ground:F.ground,area:F.area}));
+  return{id:B.id,segs,wall:B.wall,height:B.zmax-B.zmin,roofGround:best.g};
+}
+
+const plEstFloors=b=>b.storeys?b.storeys:(b.height<5.5?1:Math.max(1,Math.round(b.height/3.1)));
+
+function autoMsg(kind,html){const b=$('#autoBox');b.className='auto '+kind;b.innerHTML=html;b.hidden=false}
+function setClickMode(m){clickMode=m;
+  $('#tBtns').style.display=m==='trace'?'':'none';
+  $('#tGuide').innerHTML=m==='pick'
+    ?'<b class="t">ご自宅の屋根をクリック</b>すると、その建物の形と階数を自動で読み込みます。地図はドラッグで移動、右上の「＋」「−」で拡大・縮小が可能です。'
+    :'<b class="t">屋根の角を順番にクリック</b>し、ご自宅の屋根を囲ってください。最後の角を指定すると自動的に範囲が閉じられます。地図はドラッグで移動、右上の「＋」「−」で拡大・縮小が可能です。';
+  $('#tMode').hidden=!plCovered;
+  $('#tMode').textContent=m==='pick'?'手動で囲う':'自動計測に戻す';
+}
+$('#tMode').addEventListener('click',()=>{if(clickMode==='pick'){setClickMode('trace');bld=null;l2=null;autoFl=null;pts=[];drawTrace();autoMsg('info','手動計測に切り替えました。屋根の角を順番にクリックしてください。')}else{setClickMode('pick');pickAt((pin||V).lat,(pin||V).lng,false)}});
+async function pickAt(lat,lng,byClick){
+  const seq=++pickSeq;
+  autoMsg('info','建物データ（国土交通省 PLATEAU）から屋根の形を読み込んでいます…');
+  try{
+    const r=await plateauBuildingAt(lat,lng,place,byClick?6:30);
+    if(seq!==pickSeq)return;
+    const b=r.building;
+    if(!b){autoMsg('warn','この位置に建物データが見つかりませんでした。'+(byClick?'屋根の中央付近をクリックしてください。':'地図上でご自宅の屋根をクリックしてください。')+'見つからない場合は「手動で囲う」をお使いください。');pts=[];drawTrace();return}
+    pts=b.ring.slice();bld=b;l2=null;
+    const fl=Math.min(20,plEstFloors(b));$('#floors').value=String(fl);autoFl=fl;
+    $('#tShape').value=b.height>=12?'flat':'pitch';
+    $('#flNote').textContent=b.storeys?'（建物データより）':'（建物の高さ約'+b.height.toFixed(1)+'mから推定）';
+    autoMsg('ok','<b>屋根の形と階数を自動で読み込みました。</b>屋根の面積 約'+Math.round(b.area)+'㎡、建物の高さ 約'+b.height.toFixed(1)+'m（推定'+fl+'階建て）。<br>別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。階数・屋根の形は下の欄で変更できます。');
+    drawTrace();
+    if(plateauLod2For(place)){
+      try{
+        const cIn=plInside({lat,lng},b.ring)?{lat,lng}:{lat:b.ring.reduce((s,p)=>s+p.lat,0)/b.ring.length,lng:b.ring.reduce((s,p)=>s+p.lng,0)/b.ring.length};
+        const L=await plateauLod2At(cIn.lat,cIn.lng,place);
+        if(seq!==pickSeq)return;
+        if(L&&L.segs.length){
+          const pg=L.segs.filter(s=>s.pitch>=5).reduce((a,s)=>a+s.ground,0);
+          // 低い建物で屋根がすべて平らな場合は、簡略化されたモデルの可能性があるため使わない
+          if(pg/L.roofGround>0.3||L.height>=10){
+            l2=L;const pt=L.segs.filter(s=>s.pitch>=5),pa=pt.reduce((a,s)=>a+s.area,0),mp=pa?pt.reduce((a,s)=>a+s.pitch*s.area,0)/pa:0;
+            $('#flNote').textContent='（建物の高さ約'+L.height.toFixed(1)+'mから推定）';
+            autoMsg('ok','<b>3D都市モデル（詳細）から、屋根の傾き・面積と外壁の面積を実測しました。</b>屋根 約'+Math.round(L.segs.reduce((a,s)=>a+s.area,0))+'㎡'+(mp?'（平均勾配 約'+(Math.tan(mp*Math.PI/180)*10).toFixed(1)+'寸）':'（陸屋根）')+'、外壁 約'+Math.round(L.wall)+'㎡（窓などを差し引く前）、建物の高さ 約'+L.height.toFixed(1)+'m（推定'+fl+'階建て）。<br>別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。');
+            drawTrace()}}
+      }catch(e){/* 詳細データが読めない場合は通常の計測のまま */}
+    }
+  }catch(e){if(seq!==pickSeq)return;setClickMode('trace');pts=[];drawTrace();autoMsg('warn','建物データを読み込めませんでした（'+(/[ぁ-んァ-ン一-龥]/.test(e.message)?e.message:'通信エラー')+'）。お手数ですが、屋根の角を順番にクリックして囲ってください。「自動計測に戻す」で再読み込みもできます。')}
+}
+function polyArea(p){ // ㎡（真上から見た面積）
+  if(p.length<3)return 0;const lat0=p[0].lat*Math.PI/180,kx=111320*Math.cos(lat0),ky=110540;
+  let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=(a.lng*kx)*(b.lat*ky)-(b.lng*kx)*(a.lat*ky)}return Math.abs(s)/2;
+}
+function traceSegs(){
+  if(mode!=='trace')return;
+  const g=polyArea(pts),flat=$('#tShape').value==='flat',sun=+$('#tPitch').value,bal=Math.max(0,+$('#tBal').value||0);
+  const l2flat=l2?l2.segs.filter(s=>s.pitch<5).reduce((a,s)=>a+s.ground,0):0;
+  $('#tPitch').disabled=flat||!!l2;$('#tShape').disabled=!!l2;$('#tBal').disabled=l2flat>=2;
+  segs=[];
+  if(l2){segs=l2.segs.map(s=>toSeg({...s}));
+    if(l2flat>=2)$('#tBal').value=String(Math.round(l2flat)); // 3Dデータの平らな部分（屋上・ベランダ）を実測値として使う
+    else if(bal>0&&g>0)segs.push(toSeg({pitch:0,az:180,ground:bal}));
+    return}
+  if(g>0)segs.push(toSeg({pitch:flat?0:Math.atan(sun/10)*180/Math.PI,az:180,ground:g}));
+  if(bal>0&&g>0)segs.push(toSeg({pitch:0,az:180,ground:bal}));
+}
+function drawTrace(){
+  traceSegs();drawMap();
+  const g=polyArea(pts);$('#tArea').style.color='';
+  $('#tArea').textContent=pts.length<3?`指定した角：${pts.length}か所（3か所以上で面積を算出します）`:`屋根の水平投影面積：${m2(g)}`+(l2?'（屋根の形・勾配は3Dデータの実測値を使用）':'');
+  render();
+}
+$('#tUndo').addEventListener('click',()=>{bld=null;l2=null;autoFl=null;pts.pop();drawTrace()});
+$('#tClear').addEventListener('click',()=>{bld=null;l2=null;autoFl=null;pts=[];$('#tBal').disabled=false;drawTrace()});
+
+// ===== 受け取り情報（試作版：端末内に保存） =====
+$('#toResult').addEventListener('click',()=>{
+  if(!$('#cWall').checked&&!$('#cRoof').checked&&!$('#cFlat').checked){$('#err3').textContent='工事内容を1つ以上お選びください';return}
+  $('#err3').textContent='';go(4);
+});
+
+// ===== 業者向け設定 =====
+function renderPrices(){$('#prices').innerHTML=Object.keys(DEF).map(k=>`<label>${esc(LBL[k])}<input type="number" step="any" inputmode="decimal" data-k="${k}" value="${P[k]}"></label>`).join('')}
+$('#prices').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(isFinite(v)){P[k]=v;store.set('yane_prices',P);render()}});
+$('#reset').addEventListener('click',()=>{P={...DEF};store.del('yane_prices');renderPrices();render()});
+$('#saveKey').addEventListener('click',()=>{const v=$('#key').value.trim();store.set('yane_key',v);$('#key').value='';alertLine(v?'APIキーを保存しました。ページ上部の住所欄からご利用いただけます。':'APIキーを削除しました')});
+function alertLine(t){$('#msg').textContent=t;window.scrollTo({top:0,behavior:'smooth'})}
+function renderLeads(){
+  const L=store.get('yane_leads',[]);
+  $('#leads').innerHTML=L.length?`<table><thead><tr>${Object.keys(L[0]).map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${L.slice().reverse().map(l=>`<tr>${Object.values(l).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p>まだありません</p>';
+}
+$('#csv').addEventListener('click',()=>{
+  const L=store.get('yane_leads',[]);if(!L.length)return;
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const csv='﻿'+[Object.keys(L[0]).map(q).join(','),...L.map(l=>Object.values(l).map(q).join(','))].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='yanemiru-leads.csv';a.click();
+});
+$('#clearLeads').addEventListener('click',()=>{store.del('yane_leads');renderLeads()});
+if(/[?&]admin\b/.test(location.search))$('#admin').hidden=false;
+renderPrices();renderLeads();segs=DEMO.map(toSeg);
+}
+</script>
+</body>
+</html>
