@@ -941,7 +941,7 @@ function traceSegs(){
     else if(bal>0&&g>0)segs.push(toSeg({pitch:0,az:180,ground:bal}));
     return}
   if(g>0)segs.push(toSeg({pitch:flat?0:Math.atan(sun/10)*180/Math.PI,az:180,ground:g}));
-  if(bal>0&&g>0)segs.push(toSeg({pitch:0,az:180,ground:bal}));
+  if(bal>0&&g>0&&!flat)segs.push(toSeg({pitch:0,az:180,ground:bal})); // 陸屋根の建物はベランダを別に足さない
 }
 function drawTrace(){
   traceSegs();drawMap();
