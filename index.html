@@ -394,8 +394,8 @@ $('#areas').innerHTML=CITIES.map(c=>`<span class="${AUTO_C.includes(c)?'auto2':'
  $('#bgmap').setAttribute('viewBox','0 0 1120 560');$('#bgmap').innerHTML=s;})();
 
 // ===== 単価 =====
-const DEF={roof_si:2800,roof_fu:4200,roof_mu:5000,wall_si:3300,wall_fu:4500,wall_mu:5300,flat:6000,wash:250,seal:500,toi:900,hafu:1000,noki:1000,ashiba:1000,keihi:8,eave:0.85,floorH:3.0,open:20,spread:15};
-const LBL={roof_si:'屋根 シリコン（円/㎡）',roof_fu:'屋根 フッ素（円/㎡）',roof_mu:'屋根 無機（円/㎡）',wall_si:'外壁 シリコン（円/㎡）',wall_fu:'外壁 フッ素（円/㎡）',wall_mu:'外壁 無機（円/㎡）',flat:'ウレタン防水（円/㎡）',wash:'高圧洗浄（円/㎡）',seal:'シーリング・その他（円/外壁㎡）',toi:'雨樋（円/m）',hafu:'破風・鼻隠し（円/m）',noki:'軒天（円/㎡）',ashiba:'足場（円/㎡）',keihi:'諸経費（%）',eave:'軒の出を除く係数',floorH:'1階あたりの高さ（m）',open:'外壁のうち窓など開口部の割合（%）',spread:'金額の幅（±%）'};
+const DEF={roof_si:2800,roof_fu:4200,roof_mu:5000,wall_si:3300,wall_fu:4500,wall_mu:5300,flat:6000,wash:250,seal:500,toi:900,hafu:1000,noki:1000,ashiba:800,keihi:8,eave:0.85,floorH:3.0,open:20,lo:65,hi:115};
+const LBL={roof_si:'屋根 シリコン（円/㎡）',roof_fu:'屋根 フッ素（円/㎡）',roof_mu:'屋根 無機（円/㎡）',wall_si:'外壁 シリコン（円/㎡）',wall_fu:'外壁 フッ素（円/㎡）',wall_mu:'外壁 無機（円/㎡）',flat:'ウレタン防水（円/㎡）',wash:'高圧洗浄（円/㎡）',seal:'シーリング・その他（円/外壁㎡）',toi:'雨樋（円/m）',hafu:'破風・鼻隠し（円/m）',noki:'軒天（円/㎡）',ashiba:'足場（円/㎡）',keihi:'諸経費（%）',eave:'軒の出を除く係数',floorH:'1階あたりの高さ（m）',open:'外壁のうち窓など開口部の割合（%）',lo:'目安の幅 下限（標準価格に対する%）',hi:'目安の幅 上限（標準価格に対する%）'};
 let P={...DEF,...store.get('yane_prices',{})};
 const GR={si:{n:'シリコン',y:'耐用 約10〜13年'},fu:{n:'フッ素',y:'耐用 約15〜20年'},mu:{n:'無機',y:'耐用 約20年〜'}};
 let grade='si';
@@ -465,7 +465,7 @@ function render(){
   $('#segs').innerHTML=segs.map((s,i)=>`<tr><td>${i+1}${s.flat?'（陸屋根）':''}</td><td class="num">${s.pitch.toFixed(0)}°${s.flat?'':'（'+(Math.tan(s.pitch*Math.PI/180)*10).toFixed(1)+'寸）'}</td><td>${s.flat?'—':dir(s.az)+'向き'}</td><td class="num">${m2(s.ground)}</td><td class="num">${m2(s.area)}</td></tr>`).join('');
   if(!r.tot){$('#total').textContent='—';$('#range').textContent='工事内容を1つ以上お選びください';$('#lines').innerHTML='';$('#tiers').innerHTML='';return r}
   $('#total').textContent=man(r.tot);
-  $('#range').textContent=`目安の幅：${man(r.tot*(1-P.spread/100))} 〜 ${man(r.tot*(1+P.spread/100))}`;
+  $('#range').textContent=`業者による目安の幅：${man(r.tot*P.lo/100)}（地元の塗装店の安め）〜 ${man(r.tot*P.hi/100)}（専門店の高め）。岡山の施工事例と比べると、同じ家でも業者によって1.5倍ほど差があります。`;
   $('#rTitle').textContent=(place?place+' の':'')+'概算金額（税込）';
   $('#lines').innerHTML=r.L.map(l=>`<tr><td>${esc(l[0])}</td><td class="num">${l[3]==='m'?l[1].toFixed(1)+'m':m2(l[1])}</td><td class="num">${yen(l[2])}</td><td class="num">${yen(l[1]*l[2])}</td></tr>`).join('')+
     `<tr><td>諸経費</td><td class="num">一式</td><td class="num">${P.keihi}%</td><td class="num">${yen(r.kei)}</td></tr><tr><td>消費税（10%）</td><td></td><td></td><td class="num">${yen(r.tax)}</td></tr><tr><td><b>合計</b></td><td></td><td></td><td class="num"><b>${yen(r.tot)}</b></td></tr>`;
