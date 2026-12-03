@@ -389,7 +389,7 @@ const DEMO=[
  {pitch:21.8,az:90,ground:7,x:80,y:28,w:12,h:20},
  {pitch:21.8,az:270,ground:7,x:8,y:52,w:12,h:20},
  {pitch:0,az:180,ground:6,x:62,y:72,w:18,h:10}];
-let segs=[],map=null,rects=[],place='',mode='demo',lmap=null,pts=[],clickMode='trace',plCovered=false,pickSeq=0,bld=null,l2=null,autoFl=null;
+let segs=[],map=null,rects=[],place='',mode='demo',lmap=null,pts=[],clickMode='trace',plCovered=false,pickSeq=0,bld=null,l2=null,autoFl=null,balUser=6;
 const toSeg=s=>{const area=s.area??s.ground/Math.cos(s.pitch*Math.PI/180);return{...s,area,flat:s.pitch<5}};
 
 // ===== 計算 =====
@@ -781,7 +781,7 @@ async function plateauLod2At(lat,lng,addr){
   return{id:B.id,segs,wall:B.wall,height:B.zmax-B.zmin,roofGround:best.g};
 }
 
-const plEstFloors=b=>b.storeys?b.storeys:(b.height<5.5?1:Math.max(1,Math.round(b.height/3.1)));
+const plEstFloors=b=>b.storeys?b.storeys:(b.height<5.5?1:Math.max(1,Math.round(b.height>=12?b.height/3.1:(b.height-1.2)/2.9)));
 
 function autoMsg(kind,html){const b=$('#autoBox');b.className='auto '+kind;b.innerHTML=html;b.hidden=false}
 function setClickMode(m){clickMode=m;
@@ -830,9 +830,12 @@ function polyArea(p){ // ㎡（真上から見た面積）
 }
 function traceSegs(){
   if(mode!=='trace')return;
-  const g=polyArea(pts),flat=$('#tShape').value==='flat',sun=+$('#tPitch').value,bal=Math.max(0,+$('#tBal').value||0);
+  const l2f=l2?l2.segs.filter(s=>s.pitch<5).reduce((a,s)=>a+s.ground,0):0;
+  if(!$('#tBal').disabled&&l2f<2)balUser=Math.max(0,+$('#tBal').value||0);
+  const g=polyArea(pts),flat=$('#tShape').value==='flat',sun=+$('#tPitch').value,bal=l2f>=2?0:balUser;
   const l2flat=l2?l2.segs.filter(s=>s.pitch<5).reduce((a,s)=>a+s.ground,0):0;
   $('#tPitch').disabled=flat||!!l2;$('#tShape').disabled=!!l2;$('#tBal').disabled=l2flat>=2;
+  if(l2flat<2&&$('#tBal').value!==String(balUser))$('#tBal').value=String(balUser);
   segs=[];
   if(l2){segs=l2.segs.map(s=>toSeg({...s}));
     if(l2flat>=2)$('#tBal').value=String(Math.round(l2flat)); // 3Dデータの平らな部分（屋上・ベランダ）を実測値として使う
