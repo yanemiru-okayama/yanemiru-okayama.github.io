@@ -563,9 +563,10 @@ function render(){
   $('#rTitle').textContent=(place?place+' の':'')+'概算金額（税込）';
   { const fl=+$('#floors').value,foot=segs.reduce((a,x)=>a+x.ground,0),w=[];
     if(fl>=4)w.push('4階建て以上の建物は、足場や工事の内容が大きく変わるため、この概算は目安としてご覧ください。');
-    else if(foot>300)w.push('住宅としては大きな建物です（屋根の広さ 約'+Math.round(foot)+'㎡）。アパート・店舗・倉庫などの場合は、現地調査でのお見積もりをおすすめします。');
+    if(foot>300)w.push('住宅としては大きな建物です（屋根の広さ 約'+Math.round(foot)+'㎡）。アパート・店舗・倉庫などの場合は、現地調査でのお見積もりをおすすめします。');
     if(foot>0&&foot<40)w.push('選ばれた建物は約'+Math.round(foot)+'㎡と小さく、物置や車庫の可能性があります。2ページ目でご自宅の屋根を選び直してください。');
-    $('#scaleNote').textContent=w.join('');$('#scaleNote').hidden=!w.length; }
+    $('#scaleNote').textContent=w.join('');$('#scaleNote').hidden=!w.length;
+    if(fl>=6||foot>500){$('#total').textContent='—';$('#range').textContent='この建物は、戸建て住宅としては大きすぎるため（'+(fl>=6?fl+'階建て':'屋根の広さ 約'+Math.round(foot)+'㎡')+'）、概算を表示しておりません。マンション・ビル・工場などは、工事の内容が住宅と大きく異なるため、現地調査でのお見積もりをおすすめします。ご自宅でない建物が選ばれている場合は、2ページ目でご自宅の屋根を選び直してください。';$('#tiers').innerHTML='';$('#lines').innerHTML='';$('#varNote').hidden=true;$('#scaleNote').hidden=true;return r} }
   const on=[];if($('#oShed').checked&&!(P.shed>0))on.push('物置を動かす必要がある場合は、別途費用がかかることがあります。');if($('#oNear').checked&&!(P.near>0))on.push('隣の家や塀が近い場合は、足場の組み方が変わり、費用が上がることがあります。');
   const vs=r.L.filter(l=>varyOf(l[0])).reduce((a,l)=>a+l[1]*l[2],0),vp=r.base>0?Math.round(vs/r.base*100):0;
   $('#varNote').textContent='この見積もりの約'+(100-vp)+'%は、航空写真と地図から測った面積で計算しています。〔現地で確定〕の項目（約'+vp+'%）だけは、ひび割れやシーリングの傷み具合を見ないと決められないため、現地調査で金額が決まります。'+on.join('')+'調査のときは、この内訳を見せて「この項目はどうですか」と聞くとスムーズです。';
@@ -674,6 +675,8 @@ async function run(){
   const a=$('#addr').value.trim();
   if(!a){$('#msg').textContent='ご住所をご入力ください';return}
   if(outOfArea(a)){$('#msg').textContent='申し訳ございません。現在は岡山県内のご住所のみ対応しております。';return}
+  { const rest=a.replace(/\s/g,'').replace(/^岡山県/,'').replace(new RegExp('^('+Object.keys(REG_DEF).join('|')+')'),'').replace(/^(北|中|東|南)区/,'');
+    if(rest.length<2){$('#msg').textContent='町名と番地までご入力ください（例：倉敷市玉島中央町1-2-3）';return} }
   $('#msg').textContent='ご住所を検索しています…';
   let g=null;
   if(GKEY()){try{ // まずGoogleで検索。屋根の位置まで分かったときだけGoogleの航空写真で進める
