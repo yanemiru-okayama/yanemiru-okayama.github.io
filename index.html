@@ -249,8 +249,8 @@ footer th{color:#9fb5ca}
       <div class="row">
         <label for="tShape">屋根の形</label><select id="tShape"><option value="pitch" selected>傾いた屋根</option><option value="flat">平らな屋根（陸屋根）</option></select>
         <span id="rTypeRow"><label for="rType">かたち</label><select id="rType"><option value="hip">寄棟（4方向に傾く）</option><option value="gable">切妻（2方向に傾く）</option><option value="shed">片流れ（1方向に傾く）</option><option value="unk" selected>わからない</option></select></span>
-        <label for="tPitch">勾配</label><select id="tPitch"><option value="3">3寸（緩勾配）</option><option value="4" selected>4寸（標準）</option><option value="5">5寸</option><option value="6">6寸（急勾配）</option></select>
-        <label for="tBal">ベランダ面積</label><input type="number" id="tBal" min="0" step="1" value="6"> ㎡
+        <label for="tPitch">傾き</label><select id="tPitch"><option value="3">ゆるい（3寸）</option><option value="4">ふつう（4寸）</option><option value="5">やや急（5寸）</option><option value="6">急（6寸以上）</option><option value="4u" selected>わからない</option></select>
+        <label for="tBal">ベランダの広さ</label><select id="tBal"><option value="0">ベランダなし</option><option value="1">1畳くらい</option><option value="2">2畳くらい</option><option value="3">3畳くらい</option><option value="4">4畳くらい</option><option value="6">6畳くらい</option><option value="8">8畳くらい</option><option value="10">10畳以上</option><option value="u" selected>わからない</option></select><span class="fln" id="tBalM"></span>
       </div>
     </div>
     <p class="where" id="where"></p>
@@ -458,7 +458,7 @@ const DEMO=[
  {pitch:21.8,az:270,ground:7,x:8,y:52,w:12,h:20},
  {pitch:0,az:180,ground:6,x:62,y:72,w:18,h:10}];
 const WP={um:'ウレタン密着',ut:'ウレタン通気緩衝',sh:'塩ビシート機械固定',frp:'FRP',as:'改質アスファルト',tc:'トップコート塗り替え'};
-let segs=[],map=null,rects=[],place='',mode='demo',lmap=null,pts=[],clickMode='trace',plCovered=false,pickSeq=0,bld=null,l2=null,autoFl=null,balUser=6,roofMat='slate';
+let segs=[],map=null,rects=[],place='',mode='demo',lmap=null,pts=[],clickMode='trace',plCovered=false,pickSeq=0,bld=null,l2=null,autoFl=null,balUser=6.5,roofMat='slate';const JO=1.62; // 1畳あたりの㎡
 const toSeg=s=>{const area=s.area??s.ground/Math.cos(s.pitch*Math.PI/180);return{...s,area,flat:s.pitch<5}};
 
 // ===== 計算 =====
@@ -680,7 +680,9 @@ async function run(){
   }catch(x){g=null}}
   if(g){const t=g.formatted_address.replace(/^日本、?\s*(〒\d{3}-\d{4}\s*)?/,'');
     basemap='google';await startTrace(g.geometry.location.lat(),g.geometry.location.lng(),t,'google');return}
-  basemap='gsi';gsiRun(a);
+  // Googleで屋根の位置まで分からないときは、国土地理院の住所検索で番地付近の位置を出し、写真はきれいなGoogleの航空写真を使う
+  const useG=!!(GKEY()&&window.google&&google.maps&&google.maps.Map);
+  basemap=useG?'google':'gsi';gsiRun(a,useG);
 }
 $('#go').addEventListener('click',run);
 $('#addr').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)run()});
@@ -756,7 +758,8 @@ function drawMap(){
   if(pin){const[x,y]=P(pin);svg+=`<circle cx="${x}" cy="${y}" r="8" fill="#f26b1d" stroke="#fff" stroke-width="2.5"/>`}
   el.querySelector('.ov').innerHTML=svg;
 }
-async function gsiRun(a){
+let approxPin=false;
+async function gsiRun(a,useG){
   $('#msg').textContent='ご住所を検索しています…';
   try{
     let r;
@@ -767,20 +770,20 @@ async function gsiRun(a){
     const hit=list.find(f=>/^岡山県/.test(f.properties.title))||null;
     if(!hit)throw new Error(list.length?'岡山県内で該当するご住所が見つかりませんでした':'ご住所が見つかりませんでした。番地までご入力ください');
     const [lng,lat]=hit.geometry.coordinates;
-    await startTrace(lat,lng,hit.properties.title,'gsi');
+    await startTrace(lat,lng,hit.properties.title,useG?'google':'gsi',true);
   }catch(e){$('#msg').textContent='エラー：'+e.message}
 }
-async function startTrace(lat,lng,title,src){
-  try{
+async function startTrace(lat,lng,title,src,approx){
+  try{approxPin=!!approx;
     place=title;mode='trace';
     $('#demo').hidden=true;$('#trace').hidden=false;
     V={lat,lng,z:19};pin={lat,lng};pts=[];bld=null;l2=null;autoFl=null;gMoved=false;
     if(src==='google'){
       $('#map').hidden=false;$('#lmap').hidden=true;
-      $('#p2sub').innerHTML='Googleの航空写真を表示しています。<b>赤いピンの位置にあるご自宅</b>の屋根をご確認ください。';
-      if(!gm){gm=new google.maps.Map($('#map'),{mapTypeId:'satellite',tilt:0,zoom:21,center:{lat,lng},streetViewControl:false,fullscreenControl:false,mapTypeControl:false,rotateControl:false,clickableIcons:false,gestureHandling:'greedy'});
+      $('#p2sub').innerHTML=approx?'Googleの航空写真を表示しています。<b>赤いピンの付近にあるご自宅</b>の屋根をご確認ください。':'Googleの航空写真を表示しています。<b>赤いピンの位置にあるご自宅</b>の屋根をご確認ください。';
+      if(!gm){gm=new google.maps.Map($('#map'),{mapTypeId:'satellite',tilt:0,zoom:approx?20:21,center:{lat,lng},streetViewControl:false,fullscreenControl:false,mapTypeControl:false,rotateControl:false,clickableIcons:false,gestureHandling:'greedy'});
         gm.addListener('click',e=>onMapClick({lat:e.latLng.lat(),lng:e.latLng.lng()}))}
-      else{gm.setCenter({lat,lng});gm.setZoom(21)}
+      else{gm.setCenter({lat,lng});gm.setZoom(approx?20:21)}
     }else{
       $('#map').hidden=true;$('#lmap').hidden=false;
       $('#p2sub').innerHTML='国土地理院の航空写真を表示しています。<b>オレンジ色のピン付近にあるご自宅</b>を探し、屋根を囲ってください。';
@@ -788,7 +791,9 @@ async function startTrace(lat,lng,title,src){
     }
     $('#msg').textContent='';go(2);
     $('#where').textContent=place;
-    $('#hint').textContent=src==='google'
+    $('#hint').textContent=approx
+      ?'※ このご住所は番地付近までの精度です。ピンの近くにご自宅がない場合は、地図を動かして、ご自宅の屋根をタップしてください。'
+      :src==='google'
       ?'※ オレンジ色の枠が写真の屋根と1〜2mずれている場合は、枠をドラッグして合わせてください（面積は変わりません）。形が違うときは「角を動かして形を調整する」を押してください。'
       :'※ このご住所は番地付近までの精度となります。ピンの位置がずれている場合は、地図をドラッグしてご自宅を探してください。';
     $('#flNote').textContent='';
@@ -1079,7 +1084,7 @@ async function pickAt(lat,lng,byClick){
       if(seq!==pickSeq)return;
       if(gb){pts=gb.ring.slice();gMoved=false;gEdit=false;gOrig={pts:pts.slice(),bld:null,l2:null,fl:null};bld=null;l2=null;autoFl=null;$('#flNote').textContent='（お選びください）';
         if(gb.area<HOUSE_MIN)autoMsg('warn','<b>選ばれた建物は約'+Math.round(gb.area)+'㎡と小さく、物置や車庫の可能性があります。</b>地図上でご自宅の屋根をクリックして選び直してください。');
-        else autoMsg('ok','<b>建物の形を、国土地理院の地図データから読み込みました。</b>屋根の面積 約'+Math.round(gb.area)+'㎡。この地域には建物の高さのデータがないため、<b>階数と屋根の形を下の欄でお選びください。</b><br>'+(byClick?'':(basemap==='google'?'<b>ご住所の位置にある建物を選んでいます。</b>':'<b>ご住所の地点に近い建物を選んでいます。</b>番地までのご住所では、近くの別の建物が選ばれることがあります。'))+'別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。');
+        else autoMsg('ok','<b>建物の形を、国土地理院の地図データから読み込みました。</b>屋根の面積 約'+Math.round(gb.area)+'㎡。この地域には建物の高さのデータがないため、<b>階数と屋根の形を下の欄でお選びください。</b><br>'+(byClick?'':(basemap==='google'&&!approxPin?'<b>ご住所の位置にある建物を選んでいます。</b>':'<b>ご住所の地点に近い建物を選んでいます。</b>番地までのご住所では、近くの別の建物が選ばれることがあります。'))+'別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。');
         drawTrace();nearCheck(gb.ring);return}
       autoMsg('warn','この位置に建物データが見つかりませんでした。'+(byClick?'屋根の中央付近をクリックしてください。':'地図上でご自宅の屋根をクリックしてください。')+'見つからない場合は「手動で囲う」をお使いください。');pts=[];drawTrace();return}
     pts=b.ring.slice();gMoved=false;gEdit=false;bld=b;l2=null;
@@ -1114,14 +1119,14 @@ function polyArea(p){ // ㎡（真上から見た面積）
 function traceSegs(){
   if(mode!=='trace')return;
   const l2f=l2?l2.segs.filter(s=>s.pitch<5).reduce((a,s)=>a+s.ground,0):0;
-  if(!$('#tBal').disabled&&l2f<2)balUser=Math.max(0,+$('#tBal').value||0);
-  const g=polyArea(pts),flat=$('#tShape').value==='flat',sun=+$('#tPitch').value,bal=l2f>=2?0:balUser;
+  if(!$('#tBal').disabled&&l2f<2){const v=$('#tBal').value;balUser=v==='u'?4*JO:(+v||0)*JO}
+  const g=polyArea(pts),flat=$('#tShape').value==='flat',sun=parseFloat($('#tPitch').value)||4,bal=l2f>=2?0:balUser;
   const l2flat=l2?l2.segs.filter(s=>s.pitch<5).reduce((a,s)=>a+s.ground,0):0;
   $('#tPitch').disabled=flat||!!l2;$('#tShape').disabled=!!l2;$('#tBal').disabled=l2flat>=2;
-  if(l2flat<2&&$('#tBal').value!==String(balUser))$('#tBal').value=String(balUser);
+  $('#tBalM').textContent=l2flat>=2?'3Dデータで約'+Math.round(l2flat)+'㎡を計測':($('#tBal').value==='u'?'4畳くらいとして概算':'');
   segs=[];
   if(l2){segs=l2.segs.map(s=>toSeg({...s}));
-    if(l2flat>=2)$('#tBal').value=String(Math.round(l2flat)); // 3Dデータの平らな部分（屋上・ベランダ）を実測値として使う
+    if(l2flat>=2){} // 3Dデータの平らな部分（屋上・ベランダ）を実測値として使う
     else if(bal>0&&g>0)segs.push(toSeg({pitch:0,az:180,ground:bal}));
     return}
   if(g>0)segs.push(toSeg({pitch:flat?0:Math.atan(sun/10)*180/Math.PI,az:180,ground:g}));
