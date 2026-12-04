@@ -111,6 +111,10 @@ select,.f input[type=text],.f input[type=tel],.f input[type=email]{border:1.5px 
 .req{color:#c0392b;font-size:11px;margin-left:4px}
 .opt{color:var(--sub);font-size:11px;margin-left:4px;font-weight:400}
 .works{display:flex;gap:10px;flex-wrap:wrap}
+#shapeRow[hidden],.qs label[hidden]{display:none}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0 4px}
+.qs label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+.qs select{font-size:16px;padding:9px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
 .works label{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
 .works label:has(input:checked){border-color:var(--or);background:#fff6f0}
 .free{background:#eefaf4;border:1px solid #bfe8d4;color:#16704d;border-radius:10px;padding:10px 14px;font-size:14px;margin:16px 0 0}
@@ -260,6 +264,9 @@ footer th{color:#9fb5ca}
       </div><p class="note" id="wallNote"></p></div>
     <div class="row"><label for="floors">建物の階数</label>
       <select id="floors" aria-describedby="flNote"><option value="1">平屋</option><option value="2" selected>2階建て</option><option value="3">3階建て</option><option value="4">4階建て</option><option value="5">5階建て</option><option value="6">6階建て</option><option value="7">7階建て</option><option value="8">8階建て</option><option value="9">9階建て</option><option value="10">10階建て</option><option value="11">11階建て</option><option value="12">12階建て</option><option value="13">13階建て</option><option value="14">14階建て</option><option value="15">15階建て</option><option value="16">16階建て</option><option value="17">17階建て</option><option value="18">18階建て</option><option value="19">19階建て</option><option value="20">20階建て</option></select><span class="fln" id="flNote"></span></div>
+    <div class="row" id="shapeRow"><label for="bShape">建物の形</label>
+      <select id="bShape"><option value="same" selected>総2階（1階と2階が同じくらい）</option><option value="lower">1階が大きい（2階が小さい）</option><option value="unknown">わからない</option></select>
+      <span class="fln" id="shapeNote"></span></div>
     <div class="btns"><button class="ghost" data-go="1">← ご住所を変更する</button><button class="cta" data-go="3">はい、この建物です →</button></div>
   </div>
 
@@ -272,6 +279,12 @@ footer th{color:#9fb5ca}
       <label><input type="checkbox" id="cRoof" checked> 屋根塗装</label>
       <label><input type="checkbox" id="cFlat" checked> 屋上・ベランダ防水</label>
     </div>
+    <div class="qs">
+      <label>築年数<select id="qAge"><option value="10">10年以内</option><option value="20">11〜20年</option><option value="30">21〜30年</option><option value="31">31年以上</option><option value="unk" selected>わからない</option></select></label>
+      <label>前回の外壁・屋根の塗装<select id="qLast"><option value="never">塗ったことがない（新築のまま）</option><option value="recent">15年以内に塗った</option><option value="old">15年以上前に塗った</option><option value="unk" selected>わからない</option></select></label>
+      <label id="qBalL">ベランダ・屋上の床の状態<select id="qBal"><option value="tc">目立った傷みはない（表面の塗り直し）</option><option value="full">ひび割れ・はがれ・雨漏りがある（防水のやり直し）</option><option value="unk" selected>わからない</option></select></label>
+    </div>
+    <p class="note" id="qNote"></p>
     <div class="free">✓ 試作版のため、お名前やご連絡先のご入力は不要です。</div>
     <div class="shield">🔒 <span>ご入力いただいたご住所は、地図の表示（国土地理院の住所検索）にのみ使用し、当サイトで保存することはございません。</span></div>
     <p class="note" id="err3" style="color:#c0392b;font-weight:700"></p>
@@ -404,8 +417,8 @@ $('#areas').innerHTML=CITIES.map(c=>`<span class="${AUTO_C.includes(c)?'auto2':'
 
 // ===== 単価 =====
 // 2026年12月：倉敷市の実際の見積もり（光輝塗装・フッ素プラン）を基準に調整
-const DEF={roof_si:2300,roof_fu:2900,roof_mu:3400,wall_si:2000,wall_fu:2500,wall_mu:2900,wp_um:5000,wp_ut:6500,wp_sh:6500,wp_frp:7000,wp_as:7500,wp_tc:2000,wpRoof:'ut',wpBal:'frp',wp_prep:500,wp_end:800,drain:20000,dakki:20000,upR:0.4,upB:0.3,wash:150,seal_m:850,jointPer:1.0,winPer:0.7,toi:950,hafu:1000,noki:1500,kiso:1200,mizukiri:1000,makuita:1000,hisashi:5500,hisashiPer:14,duct:18000,ashiba:1100,keihi:4,eave:0.85,floorH:3.0,open:20,lo:65,hi:115};
-const LBL={roof_si:'屋根 シリコン（円/㎡）',roof_fu:'屋根 フッ素（円/㎡）',roof_mu:'屋根 無機（円/㎡）',wall_si:'外壁 シリコン（円/㎡）',wall_fu:'外壁 フッ素（円/㎡）',wall_mu:'外壁 無機（円/㎡）',wp_um:'防水 ウレタン密着（円/㎡）',wp_ut:'防水 ウレタン通気緩衝（円/㎡）',wp_sh:'防水 塩ビシート機械固定（円/㎡）',wp_frp:'防水 FRP（円/㎡）',wp_as:'防水 改質アスファルト（円/㎡）',wp_tc:'防水 トップコート塗り替えのみ（円/㎡）',wpRoof:'屋上（陸屋根）の標準工法',wpBal:'ベランダの標準工法',wp_prep:'防水 下地処理・清掃（円/㎡）',wp_end:'防水 端末処理・シーリング（円/m）',drain:'改修用ドレン（円/箇所）',dakki:'脱気筒（円/箇所）',upR:'屋上の立ち上がり高さ（m）',upB:'ベランダの立ち上がり高さ（m）',wash:'高圧洗浄（円/㎡）',seal_m:'シーリング（円/m）',jointPer:'サイディング目地の長さ（m/外壁㎡）',winPer:'窓回りシーリングの長さ（m/外壁㎡）',toi:'雨樋（円/m）',hafu:'破風・鼻隠し（円/m）',noki:'軒天（円/m）',kiso:'基礎（円/m）',mizukiri:'水切り（円/m）',makuita:'幕板（円/m、サイディング2階建て以上）',hisashi:'小庇・出窓天板（円/箇所）',hisashiPer:'小庇・出窓 1箇所あたりの外壁（㎡）',duct:'換気ダクト・フード類（円/一式）',ashiba:'足場（円/㎡）',keihi:'諸経費（%）',eave:'軒の出を除く係数',floorH:'1階あたりの高さ（m）',open:'外壁のうち窓など開口部の割合（%）',lo:'目安の幅 下限（標準価格に対する%）',hi:'目安の幅 上限（標準価格に対する%）'};
+const DEF={roof_si:2300,roof_fu:2900,roof_mu:3400,wall_si:2000,wall_fu:2500,wall_mu:2900,wp_um:5000,wp_ut:6500,wp_sh:6500,wp_frp:7000,wp_as:7500,wp_tc:3500,wpMin:40000,wpRoof:'ut',wpBal:'frp',wp_prep:500,wp_end:800,drain:20000,dakki:20000,upR:0.4,upB:0.3,wash:150,seal_m:850,jointPer:1.0,winPer:0.7,toi:950,hafu:1000,noki:1500,kiso:1200,mizukiri:1000,makuita:1000,hisashi:5500,hisashiPer:14,duct:18000,ashiba:1100,keihi:4,rustM:500,cementP:400,rep10:0,rep20:100,rep30:250,rep31:400,repUnk:100,repLast:100,upperR:0.75,eave:0.85,floorH:3.0,open:20,lo:65,hi:115};
+const LBL={roof_si:'屋根 シリコン（円/㎡）',roof_fu:'屋根 フッ素（円/㎡）',roof_mu:'屋根 無機（円/㎡）',wall_si:'外壁 シリコン（円/㎡）',wall_fu:'外壁 フッ素（円/㎡）',wall_mu:'外壁 無機（円/㎡）',wp_um:'防水 ウレタン密着（円/㎡）',wp_ut:'防水 ウレタン通気緩衝（円/㎡）',wp_sh:'防水 塩ビシート機械固定（円/㎡）',wp_frp:'防水 FRP（円/㎡）',wp_as:'防水 改質アスファルト（円/㎡）',wp_tc:'防水 トップコート塗り替え（研磨・清掃込み）（円/㎡）',wpRoof:'屋上（陸屋根）の標準工法',wpBal:'ベランダの標準工法',wp_prep:'防水 下地処理・清掃（円/㎡）',wp_end:'防水 端末処理・シーリング（円/m）',drain:'改修用ドレン（円/箇所）',dakki:'脱気筒（円/箇所）',upR:'屋上の立ち上がり高さ（m）',upB:'ベランダの立ち上がり高さ（m）',wash:'高圧洗浄（円/㎡）',seal_m:'シーリング（円/m）',jointPer:'サイディング目地の長さ（m/外壁㎡）',winPer:'窓回りシーリングの長さ（m/外壁㎡）',toi:'雨樋（円/m）',hafu:'破風・鼻隠し（円/m）',noki:'軒天（円/m）',kiso:'基礎（円/m）',mizukiri:'水切り（円/m）',makuita:'幕板（円/m、サイディング2階建て以上）',hisashi:'小庇・出窓天板（円/箇所）',hisashiPer:'小庇・出窓 1箇所あたりの外壁（㎡）',duct:'換気ダクト・フード類（円/一式）',ashiba:'足場（円/㎡）',rustM:'金属屋根 ケレン・錆止め（円/㎡）',cementP:'セメント瓦 下地処理（円/㎡）',rep10:'下地補修の追加 築10年以内（円/外壁㎡）',rep20:'下地補修の追加 築11〜20年（円/外壁㎡）',rep30:'下地補修の追加 築21〜30年（円/外壁㎡）',rep31:'下地補修の追加 築31年以上（円/外壁㎡）',repUnk:'下地補修の追加 築年数不明（円/外壁㎡）',repLast:'前回の塗装から15年以上の追加（円/外壁㎡）',upperR:'1階が大きい家の2階の外周（1階に対する割合）',wpMin:'ベランダ・屋上 トップコートの最低金額（円）',keihi:'諸経費（%）',eave:'軒の出を除く係数',floorH:'1階あたりの高さ（m）',open:'外壁のうち窓など開口部の割合（%）',lo:'目安の幅 下限（標準価格に対する%）',hi:'目安の幅 上限（標準価格に対する%）'};
 let P={...DEF,...store.get('yane_prices2',{})};
 const GR={si:{n:'シリコン',y:'耐用 約10〜13年'},fu:{n:'フッ素',y:'耐用 約15〜20年'},mu:{n:'無機',y:'耐用 約20年〜'}};
 let grade='si';
@@ -416,8 +429,9 @@ let grade='si';
 // 0.95〜1.12の範囲に収める。実際の見積もりが集まりしだい答え合わせして直す。
 const REG_DEF={'岡山市':1.0,'倉敷市':1.0,'津山市':1.02,'玉野市':1.01,'笠岡市':1.05,'井原市':1.06,'総社市':1.0,'高梁市':1.05,'新見市':1.09,'備前市':1.06,'瀬戸内市':1.01,'赤磐市':1.01,'真庭市':1.04,'美作市':1.03,'浅口市':1.02,'和気町':1.05,'早島町':1.0,'里庄町':1.03,'矢掛町':1.02,'新庄村':1.08,'鏡野町':1.02,'勝央町':1.02,'奈義町':1.03,'西粟倉村':1.07,'久米南町':1.03,'美咲町':1.02,'吉備中央町':1.05};
 let REG={...REG_DEF,...store.get('yane_region',{})};
+const effWall=()=>wallType==='unknown'?((document.getElementById('qAge')||{}).value==='31'?'mortar':'siding'):wallType;
 const cityOf=t=>CITIES.find(c=>(t||'').includes(c))||null;
-let wallType='siding';
+let wallType='siding',bShape='same';
 
 const DEMO=[
  {pitch:21.8,az:180,ground:25,x:20,y:50,w:60,h:22},
@@ -453,8 +467,11 @@ function geom(fl,roofA,pit){
   let eaveH,src;
   if(Htop){rise=Math.min(rise,Htop*0.45);eaveH=Math.max(2.4,Htop-rise);src=l2?'lod2':'lod1'}
   else{eaveH=fl*P.floorH+0.3;src='floors'}
-  const wall=l2&&usePl?l2.wall:periW*eaveH+(pg>0?0.5*shortW*rise:0);
-  return{periW,periR,shortW,eaveH,rise,pitch,wall,src}}
+  const lower=src==='floors'&&fl>=2&&bShape==='lower',ur=P.upperR;
+  const wall=l2&&usePl?l2.wall
+    :lower?periW*(P.floorH+0.3)+periW*ur*(fl-1)*P.floorH+(pg>0?0.5*shortW*ur*rise:0) // 1階は全周、2階より上は外周を小さく
+    :periW*eaveH+(pg>0?0.5*shortW*rise:0);
+  return{periW,periR,shortW,eaveH,rise,pitch,wall,src,lower}}
 function compute(g){
   const fl=+$('#floors').value;
   const pit=segs.filter(s=>!s.flat),fla=segs.filter(s=>s.flat);
@@ -466,7 +483,10 @@ function compute(g){
   if(doW||doR)L.push(['足場（飛散防止ネット込み）',ashibaA,P.ashiba]);
   const washA=(doW?wallA:0)+(doR?roofA:0);if(washA)L.push(['高圧洗浄',washA,P.wash]);
   if(doW){L.push([`外壁塗装（${GR[g].n}）`,wallA,P['wall_'+g]]);
-    const sid=wallType!=='mortar';
+    const sid=effWall()!=='mortar';
+    const age=$('#qAge').value,last=$('#qLast').value;
+    const rp=(age==='unk'?P.repUnk:P['rep'+age])+((last==='old'||(last==='never'&&(age==='30'||age==='31')))?P.repLast:0);
+    if(rp>0)L.push(['下地補修の追加（ひび割れ・浮きなど）',wallA,rp]);
     if(sid)L.push(['シーリング 目地の打ち替え',wallA*P.jointPer,P.seal_m,'m']);
     L.push(['シーリング 窓回りの増し打ち',wallA*P.winPer,P.seal_m,'m']);
     if(roofA>0){const pr=G.periR*Math.min(1,roofA/Math.max(1,roofA+flatA)); // 勾配屋根の部分に付く長さ
@@ -475,14 +495,17 @@ function compute(g){
     if(sid&&fl>=2)L.push(['幕板',G.periW,P.makuita,'m']);
     L.push(['小庇・出窓天板',Math.max(1,Math.round(wallA/P.hisashiPer)),P.hisashi,'箇所']);
     L.push(['換気ダクト・フード類',1,P.duct,'式'])}
-  if(doR)L.push([`屋根塗装（${GR[g].n}）`,roofA,P['roof_'+g]]);
+  if(doR){L.push([`屋根塗装（${GR[g].n}）`,roofA,P['roof_'+g]]);
+    if(roofMat==='metal')L.push(['金属屋根 ケレン・錆止め',roofA,P.rustM]);
+    if(roofMat==='cement')L.push(['セメント瓦 下地処理',roofA,P.cementP])}
   if(doF){ // 防水：勾配屋根がほぼ無い建物は屋上（陸屋根）、それ以外はベランダとして計算
-    const roofTop=roofA<10,m=roofTop?P.wpRoof:P.wpBal,nm=WP[m]||WP.ut,up=roofTop?P.upR:P.upB;
+    const qb=$('#qBal').value,roofTop=roofA<10,m=qb==='tc'?'tc':(roofTop?P.wpRoof:P.wpBal),nm=WP[m]||WP.ut,up=roofTop?P.upR:P.upB;
     const per=roofTop?G.periR:2*(1.5+flatA/1.5); // 立ち上がり・端末の長さ（ベランダは奥行1.5mの長方形と仮定）
     const where=roofTop?'屋上防水':'ベランダ防水',upA=per*up,unit=P['wp_'+m]??P.wp_ut;
     if(m!=='tc')L.push(['防水 下地処理・清掃',flatA+upA,P.wp_prep]);
     L.push([`${where} 平場（${nm}）`,flatA,unit]);
     L.push([`${where} 立ち上がり（${nm}）`,upA,unit]);
+    if(m==='tc'){const t=(flatA+upA)*unit;if(t<P.wpMin)L.push([`${where} 最低施工金額との差額`,1,P.wpMin-t,'式'])}
     if(m!=='tc'){L.push(['端末処理・シーリング',per,P.wp_end,'m']);
       L.push(['改修用ドレン',roofTop?Math.max(2,Math.ceil(flatA/100)):1,P.drain,'箇所']);
       if(m==='ut'||m==='sh')L.push(['脱気筒',Math.max(1,Math.ceil(flatA/100)),P.dakki,'箇所'])}}
@@ -497,7 +520,8 @@ function render(){
     ?`算出の根拠：屋根の勾配・面積と外壁の面積（約${m2(r.G.wall)}）は、3D都市モデルの詳細データから実測しました。`
     :`算出の根拠：外壁の面積は、外壁の周囲 約${r.G.periW.toFixed(1)}m × 軒の高さ 約${r.G.eaveH.toFixed(1)}m（${SRC[r.G.src]}）から算出しました。`)
     +`窓などの開口部として${P.open}%を差し引いています。足場は外周＋8m × 高さ＋1mで計算しています。雨樋・破風・軒天・基礎・水切りは建物の周囲の長さから算出しています。`
-    +($('#cWall').checked?(wallType==='mortar'?'外壁はモルタルとして、シーリングは窓回りのみで計算しています。':`外壁は${wallType==='unknown'?'一般的な住宅に多い':''}サイディングとして、目地の打ち替えと窓回りのシーリングを含めています。`):'')
+    +(r.G.lower?`1階が大きい建物として、2階より上の外周を1階の${Math.round(P.upperR*100)}%で計算しています。`:'')
+    +($('#cWall').checked?(effWall()==='mortar'?'外壁はモルタルとして、シーリングは窓回りのみで計算しています。':`外壁は${wallType==='unknown'?'一般的な住宅に多い':''}サイディングとして、目地の打ち替えと窓回りのシーリングを含めています。`)+`下地補修は築年数と前回の塗装時期から見込んでいます。`:'')
     +(r.city&&r.rf!==1?`${r.city}の相場を反映するため、倉敷市を基準として×${r.rf.toFixed(2)}の調整をしています。`:'')
     +($('#cFlat').checked&&r.flatA>0?`防水は、平らな部分の面積に加えて、周囲の立ち上がり・ドレン（排水口）・端末処理を含めています。${$('#cWall').checked||$('#cRoof').checked?'':'防水工事のみの場合、足場は含めていません（建物の状況により必要になる場合があります）。'}`:'')
     +(r.kawara?'日本瓦は塗装の必要がないため、屋根塗装は金額に含めていません。':(roofMat==='unknown'?'屋根の素材はスレートとして概算しています。':''));
@@ -515,14 +539,25 @@ function render(){
   return r;
 }
 $('#tiers').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;grade=b.dataset.g;render()});
-['#cWall','#cRoof','#cFlat','#floors'].forEach(s=>$(s).addEventListener('change',render));
+['#cWall','#cRoof','#cFlat','#floors'].forEach(s=>$(s).addEventListener('change',()=>{syncQ();render()}));
 $('#tMat').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;roofMat=b.dataset.m;
   $('#tMat').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b?'true':'false'));
   $('#matNote').textContent=roofMat==='kawara'?'日本瓦は塗装の必要がないため、屋根塗装は概算に含めません（漆喰などの補修は現地調査でご確認ください）。':roofMat==='unknown'?'一般的なスレート屋根として概算します。':'';
   render()});
+['#qAge','#qLast','#qBal','#bShape'].forEach(s=>$(s).addEventListener('change',()=>{bShape=$('#bShape').value==='lower'?'lower':'same';syncQ();render()}));
+function syncQ(){
+  const fl=+$('#floors').value,r=compute(grade);
+  $('#shapeRow').hidden=!(fl>=2&&r.G.src==='floors');
+  $('#shapeNote').textContent=$('#bShape').value==='unknown'?'総2階として概算します。':'';
+  $('#qBalL').hidden=!(r.flatA>0);
+  const n=[];if($('#qBal').value==='unk'&&r.flatA>0)n.push(`ベランダ・屋上は「${({ut:'ウレタン通気緩衝',um:'ウレタン密着',sh:'塩ビシート',frp:'FRP',as:'改質アスファルト',tc:'トップコート'})[r.flatA>0&&r.roofA<10?P.wpRoof:P.wpBal]||'防水'}」でのやり直しとして概算します。表面の塗り直しだけで済む場合は、金額が下がります。`);
+  if(wallType==='unknown'&&$('#qAge').value==='31')n.push('築31年以上の住宅に多いモルタル外壁として概算します。');
+  $('#qNote').textContent=n.join('');
+}
 $('#tWall').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;wallType=b.dataset.w;
   $('#tWall').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b?'true':'false'));
-  $('#wallNote').textContent=wallType==='unknown'?'一般的な住宅に多いサイディングとして概算します。':wallType==='mortar'?'モルタルは板の継ぎ目がないため、シーリングは窓回りのみになります。':'';
+  syncQ();
+  $('#wallNote').textContent=wallType==='unknown'?'築年数から推測して概算します（築31年以上はモルタル、それ以外はサイディング）。':wallType==='mortar'?'モルタルは板の継ぎ目がないため、シーリングは窓回りのみになります。':'';
   render()});
 ['#tShape','#tPitch','#tBal'].forEach(s=>$(s).addEventListener('input',()=>{traceSegs();render()}));
 
@@ -531,6 +566,7 @@ function go(n){
   if(n===1){$('#wiz').classList.remove('on');window.scrollTo({top:0,behavior:'smooth'});$('#addr').focus();return}
   $('#wiz').classList.add('on');
   [2,3,4].forEach(i=>$('#p'+i).classList.toggle('on',i===n));
+  syncQ();
   [...$('#prog').children].forEach((d,i)=>{d.className=i+1<n?'done':i+1===n?'cur':''});
   render();
   $('#wiz').scrollIntoView({behavior:'smooth',block:'start'});
