@@ -1060,7 +1060,9 @@ async function nearCheck(ring){
   }catch(e){}
 }
 
-const plEstFloors=b=>b.storeys?b.storeys:(b.height<5.5?1:Math.max(1,Math.round(b.height>=12?b.height/3.1:(b.height-1.2)/2.9)));
+const plEstFloors=b=>{const hf=b.height<5.5?1:Math.max(1,Math.round(b.height>=12?b.height/3.1:(b.height-1.2)/2.9));
+  // 3D都市モデルの階数が高さと合わない（1階あたり2.4m未満・5m超）ときは、データの誤りとみなして高さから推定する
+  if(b.storeys&&(!b.height||(b.height>=b.storeys*2.4-1&&b.height<=b.storeys*5+2)))return b.storeys;return b.height?hf:(b.storeys||1)};
 
 function autoMsg(kind,html){const b=$('#autoBox');b.className='auto '+kind;b.innerHTML=html;b.hidden=false}
 function setClickMode(m){clickMode=m;
