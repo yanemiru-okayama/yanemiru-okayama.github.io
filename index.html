@@ -935,8 +935,15 @@ async function gsiBuildingsAt(lat,lng){
   })().catch(e=>{delete GSI_BLD.tiles[key];throw e});
   return GSI_BLD.tiles[key];
 }
-async function gsiBuildingAt(lat,lng,maxDist=25){
+const HOUSE_MIN=40,HOUSE_MAX=400; // 住宅らしい屋根の大きさ（㎡）
+async function gsiBuildingAt(lat,lng,maxDist=25,preferHouse=false){
   const bs=await gsiBuildingsAt(lat,lng);let best=null,bestD=1e9;const pt={lat,lng};
+  if(preferHouse){ // 住所の地点から自動で選ぶとき：物置・車庫のような小さな建物や大きな倉庫より、住宅の大きさの建物を優先
+    const kx=111320*Math.cos(lat*Math.PI/180),ky=110540;let h=null,hd=1e9;
+    for(const b of bs){if(b.area<HOUSE_MIN||b.area>HOUSE_MAX)continue;
+      let d=0;if(!plInside(pt,b.ring)){d=1e9;for(const p of b.ring)d=Math.min(d,Math.hypot((p.lng-lng)*kx,(p.lat-lat)*ky))}
+      if(d<hd&&d<=maxDist){h=b;hd=d}}
+    if(h)return h}
   for(const b of bs){if(plInside(pt,b.ring)){if(!best||bestD>0||b.area<best.area){best=b;bestD=0}continue}
     if(bestD===0)continue;
     const cx=b.ring.reduce((s,p)=>s+p.lng,0)/b.ring.length,cy=b.ring.reduce((s,p)=>s+p.lat,0)/b.ring.length;
@@ -962,18 +969,24 @@ async function pickAt(lat,lng,byClick){
   try{
     let b=null;
     if(plCovered){try{b=(await plateauBuildingAt(lat,lng,place,byClick?6:30)).building}catch(x){b=null}}
+    if(plCovered&&!byClick&&b&&b.area<HOUSE_MIN){ // 自動で小さな建物が選ばれたら、近くの住宅の大きさの建物で選び直す
+      try{const h=await gsiBuildingAt(lat,lng,45,true);
+        if(h&&h.area>=HOUSE_MIN){const c={lat:h.ring.reduce((s,p)=>s+p.lat,0)/h.ring.length,lng:h.ring.reduce((s,p)=>s+p.lng,0)/h.ring.length};
+          const b2=(await plateauBuildingAt(c.lat,c.lng,place,6)).building;if(b2&&b2.area>=HOUSE_MIN)b=b2}}catch(x){}}
     if(seq!==pickSeq)return;
     if(!b){ // 3D都市モデルがない地域や見つからない場合は、国土地理院の建物の輪郭を使う
-      const gb=await gsiBuildingAt(lat,lng,byClick?6:30);
+      const gb=await gsiBuildingAt(lat,lng,byClick?6:45,!byClick);
       if(seq!==pickSeq)return;
       if(gb){pts=gb.ring.slice();bld=null;l2=null;autoFl=null;$('#flNote').textContent='（お選びください）';
-        autoMsg('ok','<b>建物の形を、国土地理院の地図データから読み込みました。</b>屋根の面積 約'+Math.round(gb.area)+'㎡。この地域には建物の高さのデータがないため、<b>階数と屋根の形を下の欄でお選びください。</b><br>別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。');
+        if(gb.area<HOUSE_MIN)autoMsg('warn','<b>選ばれた建物は約'+Math.round(gb.area)+'㎡と小さく、物置や車庫の可能性があります。</b>地図上でご自宅の屋根をクリックして選び直してください。');
+        else autoMsg('ok','<b>建物の形を、国土地理院の地図データから読み込みました。</b>屋根の面積 約'+Math.round(gb.area)+'㎡。この地域には建物の高さのデータがないため、<b>階数と屋根の形を下の欄でお選びください。</b><br>'+(byClick?'':'<b>ご住所の地点に近い建物を選んでいます。</b>番地までのご住所では、近くの別の建物が選ばれることがあります。')+'別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。');
         drawTrace();return}
       autoMsg('warn','この位置に建物データが見つかりませんでした。'+(byClick?'屋根の中央付近をクリックしてください。':'地図上でご自宅の屋根をクリックしてください。')+'見つからない場合は「手動で囲う」をお使いください。');pts=[];drawTrace();return}
     pts=b.ring.slice();bld=b;l2=null;
     const fl=Math.min(20,plEstFloors(b));$('#floors').value=String(fl);autoFl=fl;
     $('#tShape').value=b.height>=12?'flat':'pitch';
     $('#flNote').textContent=b.storeys?'（建物データより）':'（建物の高さ約'+b.height.toFixed(1)+'mから推定）';
+    if(b.area<HOUSE_MIN){autoMsg('warn','<b>選ばれた建物は約'+Math.round(b.area)+'㎡と小さく、物置や車庫の可能性があります。</b>地図上でご自宅の屋根をクリックして選び直してください。');drawTrace();return}
     autoMsg('ok','<b>屋根の形と階数を自動で読み込みました。</b>屋根の面積 約'+Math.round(b.area)+'㎡、建物の高さ 約'+b.height.toFixed(1)+'m（推定'+fl+'階建て）。<br>別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。階数・屋根の形は下の欄で変更できます。');
     drawTrace();
     if(plateauLod2For(place)){
