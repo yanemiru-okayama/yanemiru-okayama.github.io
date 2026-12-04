@@ -286,7 +286,7 @@ footer th{color:#9fb5ca}
     </div>
     <p class="note" id="qNote"></p>
     <div class="free">✓ 試作版のため、お名前やご連絡先のご入力は不要です。</div>
-    <div class="shield">🔒 <span>ご入力いただいたご住所は、地図の表示（国土地理院の住所検索）にのみ使用し、当サイトで保存することはございません。</span></div>
+    <div class="shield">🔒 <span>ご入力いただいたご住所は、住所検索（Google・国土地理院）と地図の表示にのみ使用し、当サイトで保存することはございません。</span></div>
     <p class="note" id="err3" style="color:#c0392b;font-weight:700"></p>
     <div class="btns"><button class="ghost" data-go="2">← 戻る</button><button class="cta" id="toResult">概算を確認する →</button></div>
   </div>
@@ -372,7 +372,7 @@ footer th{color:#9fb5ca}
 
 <footer><div class="wrap">
   <p class="flinks"><a href="for-business.html">業者の方へ</a><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a></p>
-  <p>© ヤネミル岡山（試作版）　表示金額はすべて概算です。<br>出典：国土地理院（航空写真・住所検索・建物の形）、国土交通省 Project PLATEAU 3D都市モデル（CC BY 4.0）を加工して作成。地域の相場の調整：総務省・経済産業省「令和3年経済センサス‐活動調査」を加工して作成</p>
+  <p>© ヤネミル岡山（試作版）　表示金額はすべて概算です。<br>出典：Google（住所検索・航空写真）、国土地理院（航空写真・住所検索・建物の形）、国土交通省 Project PLATEAU 3D都市モデル（CC BY 4.0）を加工して作成。地域の相場の調整：総務省・経済産業省「令和3年経済センサス‐活動調査」を加工して作成</p>
   <details id="admin" hidden><summary>業者向け設定（単価・APIキー）</summary>
     <p style="margin:10px 0 4px">単価（円/㎡）。変更はこの端末に保存されます。</p>
     <div class="prices" id="prices"></div>
@@ -388,6 +388,7 @@ footer th{color:#9fb5ca}
   </details>
 </div></footer>
 
+<script src="config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -582,7 +583,7 @@ function drawDemo(){
   DEMO.map((d,i)=>{const y=d.y*0.62-4,h=d.h*0.62;return `<rect x="${d.x}" y="${y}" width="${d.w}" height="${h}" fill="${d.pitch<5?'#2f8fd8':'#f26b1d'}" fill-opacity=".85" stroke="#fff" stroke-width=".5"/><text x="${d.x+d.w/2}" y="${y+h/2+1.6}" font-size="4" text-anchor="middle" fill="#fff" font-weight="700">${i+1}</text>`}).join('')+`</svg>`;
 }
 function showDemo(){
-  mode='demo';segs=DEMO.map(toSeg);place='';$('#autoBox').hidden=true;$('#flNote').textContent='';$('#map').hidden=true;$('#lmap').hidden=true;$('#trace').hidden=true;$('#demo').hidden=false;drawDemo();
+  mode='demo';basemap='gsi';segs=DEMO.map(toSeg);place='';$('#autoBox').hidden=true;$('#flNote').textContent='';$('#map').hidden=true;$('#lmap').hidden=true;$('#trace').hidden=true;$('#demo').hidden=false;drawDemo();
   $('#p2sub').innerHTML=SUB_AUTO;
   $('#where').innerHTML='サンプル：倉敷市内の2階建て住宅（架空）<span class="tag">デモ</span>';
   $('#hint').textContent='実際のご自宅で計測するには、「ご住所を変更する」からご住所をご入力ください。';
@@ -624,22 +625,24 @@ async function measure(lat,lng,label){
     $('#where').textContent=place;$('#hint').textContent='別の建物が選択されている場合は、地図上で正しい屋根をクリックしてください。';
   }catch(e){out.textContent='エラー：'+e.message}
 }
+const GKEY=()=>(window.YANE_GKEY||getKey()||'').trim();
+let basemap='gsi',gm=null,gPoly=null,gPin=null,gDots=[];
+const GOOD=['ROOFTOP','RANGE_INTERPOLATED'];
 async function run(){
-  const a=$('#addr').value.trim(),key=getKey();
+  const a=$('#addr').value.trim();
   if(!a){$('#msg').textContent='ご住所をご入力ください';return}
   if(outOfArea(a)){$('#msg').textContent='申し訳ございません。現在は岡山県内のご住所のみ対応しております。';return}
-  if(!key){gsiRun(a);return}
   $('#msg').textContent='ご住所を検索しています…';
-  try{
-    await loadMaps(key);
-    $('#map').hidden=false;$('#demo').hidden=true;$('#lmap').hidden=true;$('#trace').hidden=true;mode='auto';$('#p2sub').innerHTML=SUB_AUTO;
-    if(!map){map=new google.maps.Map($('#map'),{mapTypeId:'satellite',tilt:0,zoom:19,center:{lat:34.66,lng:133.92},streetViewControl:false,fullscreenControl:false,mapTypeControl:false});
-      map.addListener('click',e=>measure(e.latLng.lat(),e.latLng.lng(),place||'クリックした建物'));}
-    const {results}=await new google.maps.Geocoder().geocode({address:a,componentRestrictions:{country:'JP',administrativeArea:'岡山県'}});
-    const hit=results.find(x=>x.address_components.some(c=>c.long_name==='岡山県'));
-    if(!hit)throw new Error('岡山県内で該当するご住所が見つかりませんでした');
-    await measure(hit.geometry.location.lat(),hit.geometry.location.lng(),hit.formatted_address);
-  }catch(e){$('#msg').textContent='エラー：'+e.message}
+  let g=null;
+  if(GKEY()){try{ // まずGoogleで検索。屋根の位置まで分かったときだけGoogleの航空写真で進める
+    await loadMaps(GKEY());
+    const {results}=await new google.maps.Geocoder().geocode({address:a,region:'JP'});
+    const h=results[0];
+    if(h&&/岡山県/.test(h.formatted_address)&&GOOD.includes(h.geometry.location_type)&&!h.partial_match)g=h;
+  }catch(x){g=null}}
+  if(g){const t=g.formatted_address.replace(/^日本、?\s*(〒\d{3}-\d{4}\s*)?/,'');
+    basemap='google';await startTrace(g.geometry.location.lat(),g.geometry.location.lng(),t,'google');return}
+  basemap='gsi';gsiRun(a);
 }
 $('#go').addEventListener('click',run);
 $('#addr').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)run()});
@@ -667,13 +670,24 @@ function initMap(){
   el.addEventListener('pointerup',e=>{if(!down)return;const wasDrag=down.drag;down=null;if(wasDrag)return;
     const r=el.getBoundingClientRect(),c=proj(V.lat,V.lng,V.z);
     const ll=unproj(c.x+(e.clientX-r.left)-r.width/2,c.y+(e.clientY-r.top)-r.height/2,V.z);
-    if(clickMode==='pick'){pickAt(ll.lat,ll.lng,true);return}
-    bld=null;l2=null;autoFl=null;pts.push(ll);drawTrace()});
+    onMapClick(ll)});
   el.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1:-1)},{passive:false});
   window.addEventListener('resize',drawMap);
 }
+function onMapClick(ll){
+  if(clickMode==='pick'){pickAt(ll.lat,ll.lng,true);return}
+  bld=null;l2=null;autoFl=null;pts.push(ll);drawTrace()}
+function drawG(){ // Googleの航空写真の上に、屋根の枠・角・ピンを描く
+  if(!gm)return;
+  if(!gPoly)gPoly=new google.maps.Polygon({map:gm,clickable:false,strokeColor:'#ffffff',strokeWeight:2,fillColor:'#f26b1d',fillOpacity:.4});
+  gPoly.setPath(pts.length>=2?pts:[]);
+  gDots.forEach(d=>d.setMap(null));
+  gDots=pts.map(p=>new google.maps.Marker({map:gm,position:p,clickable:false,icon:{path:google.maps.SymbolPath.CIRCLE,scale:6,fillColor:'#ffffff',fillOpacity:1,strokeColor:'#f26b1d',strokeWeight:3}}));
+  if(pin){if(!gPin)gPin=new google.maps.Marker({map:gm,clickable:false});gPin.setPosition(pin)}
+}
 function zoomBy(d){V.z=Math.max(15,Math.min(21,V.z+d));drawMap()}
 function drawMap(){
+  if(basemap==='google'&&mode==='trace'){drawG();return}
   const el=$('#lmap');if(el.hidden||!el.firstChild)return;
   const W=el.clientWidth,H=el.clientHeight;if(!W)return;
   const nz=Math.min(V.z,NATIVE),sc=2**(V.z-nz),ts=TS*sc,c=proj(V.lat,V.lng,V.z);
@@ -702,13 +716,30 @@ async function gsiRun(a){
     const hit=list.find(f=>/^岡山県/.test(f.properties.title))||null;
     if(!hit)throw new Error(list.length?'岡山県内で該当するご住所が見つかりませんでした':'ご住所が見つかりませんでした。番地までご入力ください');
     const [lng,lat]=hit.geometry.coordinates;
-    place=hit.properties.title;mode='trace';
-    $('#demo').hidden=true;$('#map').hidden=true;$('#lmap').hidden=false;$('#trace').hidden=false;
-    $('#p2sub').innerHTML='国土地理院の航空写真を表示しています。<b>オレンジ色のピン付近にあるご自宅</b>を探し、屋根を囲ってください。';
-    if(!lmap){initMap();lmap=true}
+    await startTrace(lat,lng,hit.properties.title,'gsi');
+  }catch(e){$('#msg').textContent='エラー：'+e.message}
+}
+async function startTrace(lat,lng,title,src){
+  try{
+    place=title;mode='trace';
+    $('#demo').hidden=true;$('#trace').hidden=false;
     V={lat,lng,z:19};pin={lat,lng};pts=[];bld=null;l2=null;autoFl=null;
+    if(src==='google'){
+      $('#map').hidden=false;$('#lmap').hidden=true;
+      $('#p2sub').innerHTML='Googleの航空写真を表示しています。<b>赤いピンの位置にあるご自宅</b>の屋根をご確認ください。';
+      if(!gm){gm=new google.maps.Map($('#map'),{mapTypeId:'satellite',tilt:0,zoom:20,center:{lat,lng},streetViewControl:false,fullscreenControl:false,mapTypeControl:false,rotateControl:false,clickableIcons:false,gestureHandling:'greedy'});
+        gm.addListener('click',e=>onMapClick({lat:e.latLng.lat(),lng:e.latLng.lng()}))}
+      else{gm.setCenter({lat,lng});gm.setZoom(20)}
+    }else{
+      $('#map').hidden=true;$('#lmap').hidden=false;
+      $('#p2sub').innerHTML='国土地理院の航空写真を表示しています。<b>オレンジ色のピン付近にあるご自宅</b>を探し、屋根を囲ってください。';
+      if(!lmap){initMap();lmap=true}
+    }
     $('#msg').textContent='';go(2);
-    $('#where').textContent=place;$('#hint').textContent='※ 住所検索の精度は番地付近までとなります。ピンの位置がずれている場合は、地図をドラッグしてご自宅を探してください。';
+    $('#where').textContent=place;
+    $('#hint').textContent=src==='google'
+      ?'※ ご住所の位置はGoogleの住所検索で特定しています。建物の形は国土地理院・国土交通省 PLATEAU のデータを重ねて表示しています。'
+      :'※ このご住所は番地付近までの精度となります。ピンの位置がずれている場合は、地図をドラッグしてご自宅を探してください。';
     $('#flNote').textContent='';
     // 3D都市モデルは市町村の一部だけ整備されている場合があるため、地点ごとに確認する
     {const u=plateauSetFor(place);plCovered=false;if(u){try{plCovered=(await plContentsAt(u,lng*Math.PI/180,lat*Math.PI/180,[])).length>0}catch(x){plCovered=false}}}
@@ -979,7 +1010,7 @@ async function pickAt(lat,lng,byClick){
       if(seq!==pickSeq)return;
       if(gb){pts=gb.ring.slice();bld=null;l2=null;autoFl=null;$('#flNote').textContent='（お選びください）';
         if(gb.area<HOUSE_MIN)autoMsg('warn','<b>選ばれた建物は約'+Math.round(gb.area)+'㎡と小さく、物置や車庫の可能性があります。</b>地図上でご自宅の屋根をクリックして選び直してください。');
-        else autoMsg('ok','<b>建物の形を、国土地理院の地図データから読み込みました。</b>屋根の面積 約'+Math.round(gb.area)+'㎡。この地域には建物の高さのデータがないため、<b>階数と屋根の形を下の欄でお選びください。</b><br>'+(byClick?'':'<b>ご住所の地点に近い建物を選んでいます。</b>番地までのご住所では、近くの別の建物が選ばれることがあります。')+'別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。');
+        else autoMsg('ok','<b>建物の形を、国土地理院の地図データから読み込みました。</b>屋根の面積 約'+Math.round(gb.area)+'㎡。この地域には建物の高さのデータがないため、<b>階数と屋根の形を下の欄でお選びください。</b><br>'+(byClick?'':(basemap==='google'?'<b>ご住所の位置にある建物を選んでいます。</b>':'<b>ご住所の地点に近い建物を選んでいます。</b>番地までのご住所では、近くの別の建物が選ばれることがあります。'))+'別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。');
         drawTrace();return}
       autoMsg('warn','この位置に建物データが見つかりませんでした。'+(byClick?'屋根の中央付近をクリックしてください。':'地図上でご自宅の屋根をクリックしてください。')+'見つからない場合は「手動で囲う」をお使いください。');pts=[];drawTrace();return}
     pts=b.ring.slice();bld=b;l2=null;
