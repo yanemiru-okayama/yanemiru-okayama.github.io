@@ -46,19 +46,32 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
 
 <div class="phero"><div class="wrap">
   <h1>業者ログイン</h1>
-  <p>提携業者の方の管理ページです。届いたご相談の確認と、単価の設定ができます。</p>
+  <p>モニター業者様の管理ページです。届いたご相談の確認と、単価の設定ができます。</p>
 </div></div>
 
 <section class="gray"><div class="wrap">
 
   <div class="box" id="login" hidden>
     <h2>ログイン</h2>
-    <p class="lead">ご登録のメールアドレスに、ログイン用のリンクをお送りします。パスワードは不要です。</p>
     <form id="loginForm">
-      <label class="f">メールアドレス<input type="email" id="email" autocomplete="email" required></label>
-      <button class="b" id="send" type="submit">ログイン用のリンクを送る</button>
+      <label class="f">メールアドレス<input type="email" id="email" autocomplete="username" required></label>
+      <label class="f">パスワード<input type="password" id="pw" autocomplete="current-password" required></label>
+      <button class="b" id="send" type="submit">ログイン</button>
     </form>
     <p class="msg" id="loginMsg" role="status"></p>
+  </div>
+
+  <div class="box" id="reg" hidden>
+    <h2>初めての方・パスワードを忘れた方</h2>
+    <p class="lead">ヤネミル岡山からお伝えした「登録コード」で、パスワードを設定します。パスワードを忘れた場合は、運営者に新しい登録コードをお申し付けください。</p>
+    <form id="regForm">
+      <label class="f">ご登録のメールアドレス<input type="email" id="rEmail" autocomplete="username" required></label>
+      <label class="f">登録コード<input type="text" id="rCode" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required></label>
+      <label class="f">新しいパスワード（8文字以上）<input type="password" id="rPw" autocomplete="new-password" minlength="8" required></label>
+      <label class="f">新しいパスワード（確認のため、もう一度）<input type="password" id="rPw2" autocomplete="new-password" minlength="8" required></label>
+      <button class="b" id="rSend" type="submit">パスワードを設定してログイン</button>
+    </form>
+    <p class="msg" id="regMsg" role="status"></p>
   </div>
 
   <div id="dash" hidden>
@@ -129,7 +142,7 @@ async function loadDefs(){
   DEF=get('DEF');LBL=get('LBL');WP=get('WP');
 }
 
-function show(which){for(const q of ['#login','#dash','#none'])$(q).hidden=q!==which;$('#boot').hidden=true}
+function show(which){for(const q of ['#login','#dash','#none'])$(q).hidden=q!==which;$('#reg').hidden=which!=='#login';$('#boot').hidden=true}
 
 async function start(session){
   if(!session){me=null;show('#login');return}
@@ -188,15 +201,29 @@ async function loadPrices(){
 }
 
 $('#loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();const b=$('#send'),m=$('#email').value.trim();if(!m)return;
-  b.disabled=true;b.textContent='送信中…';
+  e.preventDefault();const b=$('#send'),m=$('#email').value.trim(),pw=$('#pw').value;if(!m||!pw)return;
+  b.disabled=true;b.textContent='確認中…';
   try{
-    await fetch(SB_URL+'/functions/v1/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',email:m})});
-    const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
-    if(error&&error.status===429)say('#loginMsg','メールの送信が混み合っています。数分おいてから、もう一度お試しください。',false);
-    else say('#loginMsg','ご登録のメールアドレスであれば、ログイン用のリンクをお送りしました。メールをご確認ください（届くまで数分かかることがあります）。',true);
-  }catch(x){say('#loginMsg','送信できませんでした。通信の状態をご確認のうえ、もう一度お試しください。',false)}
-  b.disabled=false;b.textContent='ログイン用のリンクを送る';
+    const {error}=await sb.auth.signInWithPassword({email:m,password:pw});
+    if(error)say('#loginMsg',error.status===429?'ログインの試行が多すぎます。しばらくおいてから、もう一度お試しください。':'メールアドレスかパスワードが違います。初めての方は、下の「初めての方」からパスワードを設定してください。',false);
+    else{say('#loginMsg','',true);$('#pw').value=''}
+  }catch(x){say('#loginMsg','通信できませんでした。通信の状態をご確認のうえ、もう一度お試しください。',false)}
+  b.disabled=false;b.textContent='ログイン';
+});
+$('#regForm').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('#rSend'),m=$('#rEmail').value.trim(),code=$('#rCode').value.trim(),pw=$('#rPw').value;
+  if(pw.length<8){say('#regMsg','パスワードは8文字以上でご入力ください。',false);return}
+  if(pw!==$('#rPw2').value){say('#regMsg','確認のパスワードが一致しません。',false);return}
+  b.disabled=true;b.textContent='設定中…';
+  try{
+    const r=await fetch(SB_URL+'/functions/v1/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'register',email:m,code,password:pw})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){say('#regMsg',j.error==='password'?'パスワードは8文字以上でご入力ください。':j.error==='code'?'メールアドレスか登録コードが違います。お手数ですが、運営者にご確認ください。':'設定できませんでした。時間をおいて、もう一度お試しください。',false)}
+    else{const {error}=await sb.auth.signInWithPassword({email:m,password:pw});
+      if(error)say('#regMsg','パスワードを設定しました。上の「ログイン」から、メールアドレスと新しいパスワードでログインしてください。',true);
+      else{$('#rPw').value='';$('#rPw2').value='';$('#rCode').value='';say('#regMsg','',true)}}
+  }catch(x){say('#regMsg','通信できませんでした。通信の状態をご確認のうえ、もう一度お試しください。',false)}
+  b.disabled=false;b.textContent='パスワードを設定してログイン';
 });
 const out=async()=>{await sb.auth.signOut();show('#login')};
 $('#logout').addEventListener('click',out);$('#logout2').addEventListener('click',out);
