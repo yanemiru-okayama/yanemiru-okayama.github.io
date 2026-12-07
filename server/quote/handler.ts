@@ -59,9 +59,18 @@ export default {
     const raw = await req.text();
     if (raw.length > 200000) return json({ error: "too large" }, 413);
     const b = JSON.parse(raw);
+    const db = ctx.supabaseAdmin;
+    // 業者のログイン準備：登録済みのメールアドレスのときだけログイン用のユーザーを用意する（登録の有無は返さない）
+    if (b.action === "login") {
+      const email = str(b.email, 200).trim().toLowerCase();
+      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        const { data: own } = await db.from("contractors").select("id").ilike("owner_email", email.replace(/([%_\\])/g, "\\$1")).eq("active", true).limit(1);
+        if (own && own.length) await db.auth.admin.createUser({ email, email_confirm: true });
+      }
+      return json({ ok: true });
+    }
     const c = str(b.c, 40).toLowerCase();
     if (!/^[a-z0-9-]{2,40}$/.test(c)) return json({ error: "not found" }, 404);
-    const db = ctx.supabaseAdmin;
     const { data: ct } = await db.from("contractors").select("id,name,tel,works,region,show_breakdown,active").eq("id", c).maybeSingle();
     if (!ct || !ct.active) return json({ error: "not found" }, 404);
     if (b.action === "info") return json({ name: ct.name, tel: ct.tel || "", works: ct.works, show_breakdown: ct.show_breakdown });
