@@ -343,7 +343,7 @@ footer th{color:#9fb5ca}
     <div class="btns"><button class="ghost" data-go="2">← 条件を変更する</button></div>
     <div class="lead" id="leadBox" hidden><h4 id="leadT"></h4><p>この概算の内容をそのまま送って、現地調査やご質問のご相談ができます。</p>
       <label>お名前<input id="ldName" autocomplete="name"></label><label>電話番号またはメールアドレス<input id="ldTel" autocomplete="tel"></label><label>ご希望・ご質問（任意）<textarea id="ldMsg" rows="3"></textarea></label>
-      <div class="ldb"><button class="cta" id="ldSend" type="button">メールで相談する</button><a class="ghost" id="ldTelA" hidden>電話で相談する</a><button class="ghost" id="ldCopy" type="button">内容をコピーする</button></div>
+      <div class="ldb"><a class="cta" id="ldSend" href="mailto:">メールで相談する</a><a class="ghost" id="ldTelA" hidden>電話で相談する</a><button class="ghost" id="ldCopy" type="button">内容をコピーする</button></div>
       <p class="note" id="ldNote">「メールで相談する」を押すと、お使いのメールアプリが開き、概算の内容が入った状態になります。ご自身で送信するまで、どこにも送られません。ヤネミル岡山は、入力された内容を保存しません。</p></div>
     <div class="soon" id="soonBox"><h4>無料の現地調査について</h4><p>現在、岡山県内の施工業者との提携を準備しております。提携開始後は、この画面から無料の現地調査をお申し込みいただけるようになります。施工業者の方は<a href="for-business.html">業者の方へ</a>をご覧ください。</p></div>
     <p class="note">※ 表示金額は、航空写真と一般的な単価をもとに算出した概算です。実際の金額は、建物の劣化状況・足場の設置条件・下地補修の範囲などにより変動いたします。正式なお見積もりは、現地調査のうえでご提示いたします。</p>
@@ -1238,8 +1238,10 @@ async function show3d(){
   const b=$('#b3d');b.disabled=true;b.textContent='読み込み中…';
   try{
     await loadMaps(GKEY());const L=await google.maps.importLibrary('maps3d');
-    if(!m3){m3=new L.Map3DElement({center:{lat:c.lat,lng:c.lng,altitude:0},range:90,tilt:60,heading:0,mode:'SATELLITE'});$('#m3wrap').append(m3)}
-    else{m3.center={lat:c.lat,lng:c.lng,altitude:0};m3.range=90;m3.tilt=60;m3.heading=0}
+    // カメラの中心の高さ：国土地理院の標高＋ジオイド高（岡山県で約35m）＋建物の分
+    let alt=40;try{const r=await(await fetch(`https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon=${c.lng}&lat=${c.lat}&outtype=JSON`)).json();if(isFinite(+r.elevation))alt=+r.elevation+38}catch(e){}
+    if(!m3){m3=new L.Map3DElement({center:{lat:c.lat,lng:c.lng,altitude:alt},range:90,tilt:60,heading:0,mode:'SATELLITE'});$('#m3wrap').append(m3)}
+    else{m3.center={lat:c.lat,lng:c.lng,altitude:alt};m3.range=90;m3.tilt=60;m3.heading=0}
     if(m3mk)m3mk.remove();
     m3mk=new L.Marker3DElement({position:{lat:c.lat,lng:c.lng,altitude:12},altitudeMode:'RELATIVE_TO_MESH',extruded:true,label:'選択中の建物'});m3.append(m3mk);
     $('#map3d').hidden=false;
@@ -1273,7 +1275,7 @@ if(CT){
   if(CT.tel){const a=$('#ldTelA');a.hidden=false;a.href='tel:'+String(CT.tel).replace(/[^0-9+]/g,'');a.textContent='電話で相談する（'+CT.tel+'）'}
   if(!CT.email)$('#ldNote').textContent='※ この業者はメールの宛先が未設定のため、宛先が空のままメールアプリが開きます。'+$('#ldNote').textContent;
   if(Array.isArray(CT.works)){$('#cWall').checked=CT.works.includes('wall');$('#cRoof').checked=CT.works.includes('roof');$('#cFlat').checked=CT.works.includes('flat')}
-  $('#ldSend').addEventListener('click',()=>{location.href='mailto:'+encodeURIComponent(CT.email||'')+'?subject='+encodeURIComponent('【ヤネミル岡山】概算のご相談'+(place?'（'+place+'）':''))+'&body='+encodeURIComponent(leadText(false))});
+  $('#ldSend').addEventListener('click',e=>{e.currentTarget.href='mailto:'+encodeURIComponent(CT.email||'')+'?subject='+encodeURIComponent('【ヤネミル岡山】概算のご相談'+(place?'（'+place+'）':''))+'&body='+encodeURIComponent(leadText(false))});
   $('#ldCopy').addEventListener('click',async()=>{const b=$('#ldCopy');try{await navigator.clipboard.writeText(leadText(true));b.textContent='コピーしました'}catch(e){b.textContent='コピーできませんでした'}setTimeout(()=>{b.textContent='内容をコピーする'},2000)});
 }
 $('#expP').addEventListener('click',()=>{const d={};for(const k of Object.keys(DEF))if(P[k]!==DEF[k])d[k]=P[k];const o=$('#expOut');o.hidden=false;o.value='prices: '+JSON.stringify(d)+',';o.focus();o.select()});
