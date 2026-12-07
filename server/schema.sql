@@ -64,3 +64,10 @@ drop policy if exists own_update on public.contractor_prices;
 create policy own_update on public.contractor_prices for update to authenticated using (contractor_id in (select public.my_contractor_ids())) with check (contractor_id in (select public.my_contractor_ids()));
 drop policy if exists own_select on public.leads;
 create policy own_select on public.leads for select to authenticated using (contractor_id in (select public.my_contractor_ids()));
+
+-- ===== パスワード方式のログイン用（2026-12-07 追加）=====
+alter table public.contractors add column if not exists reg_code_hash text;
+alter table public.contractors add column if not exists reg_fails integer not null default 0;
+revoke select on public.contractors from authenticated;
+grant select (id, name, tel, works, show_breakdown, active, created_at) on public.contractors to authenticated;
+-- 登録コードの発行：update public.contractors set reg_code_hash = encode(sha256(convert_to('コード（大文字）','UTF8')),'hex'), reg_fails = 0 where id = '業者ID';
