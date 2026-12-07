@@ -201,7 +201,7 @@ footer th{color:#9fb5ca}
  .hbtn{display:none}
  .hero p.lead br{display:none}
 }
-</style>
+.cands{margin:8px 0;padding:10px 12px;border:1px solid #f2c29f;background:#fff7f0;border-radius:10px;font-size:14px}.cands p{margin:0 0 8px}.cbtns{display:flex;flex-wrap:wrap;gap:8px}.cbtns button{flex:1 1 140px;padding:8px 10px;border:2px solid #ddd;border-radius:8px;background:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}.cbtns button small{display:block;font-weight:400;color:#5b6775}.cbtns button[aria-pressed=true]{border-color:#f26b1d;background:#fff1e6}</style>
 </head>
 <body><noscript><div style="background:#fff3cd;color:#5c4400;padding:14px 18px;font-size:15px;line-height:1.7;text-align:center;border-bottom:1px solid #e6d28a">このページを表示するには、ファイルをいったんパソコンに保存（ダウンロード）してから、Google Chrome・Microsoft Edge・Safari のいずれかで開いてください。メールソフトのプレビュー画面では動作しません。また、インターネットへの接続が必要です。</div></noscript>
 
@@ -243,6 +243,7 @@ footer th{color:#9fb5ca}
     <p class="sub" id="p2sub">航空写真から該当する屋根を特定しました。色付きの部分が計測対象の屋根です（<span style="color:var(--or)">■</span>傾斜屋根 <span style="color:var(--blue)">■</span>陸屋根・ベランダ）。</p>
     <div class="mapbox"><div id="map" hidden></div><div id="lmap" hidden></div><div id="demo"></div></div>
     <div class="auto" id="autoBox" hidden></div>
+    <div class="cands" id="candBox" hidden></div>
     <div class="trace" id="trace" hidden>
       <div id="tGuide"></div>
       <div class="row"><span id="tBtns"><button class="sm" id="tUndo">1つ前に戻す</button><button class="sm" id="tClear">最初からやり直す</button></span><button class="sm" id="tMode"></button><span id="gBtns" hidden><button class="sm" id="gEditBtn" type="button">角を動かして形を調整する</button><button class="sm" id="gReset" type="button">元の位置に戻す</button></span><span id="tArea" class="note"></span></div>
@@ -260,7 +261,7 @@ footer th{color:#9fb5ca}
       <div><span>外壁の面積（推定）</span><b id="sWall">—</b></div>
       <div><span>屋上・ベランダ</span><b id="sFlat">—</b></div>
     </div>
-    <div class="matbox"><div class="matlbl">屋根の素材</div>
+    <div class="matbox" id="matBox"><div class="matlbl">屋根の素材</div>
       <div class="mat" id="tMat" role="radiogroup" aria-label="屋根の素材">
         <button type="button" role="radio" data-m="slate" aria-checked="true"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#4a5560"/><path d="M0 9h60M0 18h60M0 27h60M10 0v9M30 0v9M50 0v9M20 9v9M40 9v9M10 18v9M30 18v9M50 18v9M20 27v7M40 27v7" stroke="#2e363e" stroke-width="1.4"/></svg><span>スレート<small>（コロニアル）</small></span></button>
         <button type="button" role="radio" data-m="metal" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#6f8796"/><path d="M6 0v34M16 0v34M26 0v34M36 0v34M46 0v34M56 0v34" stroke="#c9d6de" stroke-width="2"/></svg><span>金属<small>（ガルバリウム・トタン）</small></span></button>
@@ -268,6 +269,16 @@ footer th{color:#9fb5ca}
         <button type="button" role="radio" data-m="kawara" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#7d858c"/><path d="M0 10q5-7 10 0t10 0 10 0 10 0 10 0 10 0M0 21q5-7 10 0t10 0 10 0 10 0 10 0 10 0M0 32q5-7 10 0t10 0 10 0 10 0 10 0 10 0" fill="none" stroke="#3d444a" stroke-width="1.8"/></svg><span>日本瓦<small>（塗装不要）</small></span></button>
         <button type="button" role="radio" data-m="unknown" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#e8edf2"/><text x="30" y="25" font-size="20" font-weight="700" text-anchor="middle" fill="#5b6775">?</text></svg><span>わからない</span></button>
       </div><p class="note" id="matNote"></p></div>
+    <div class="matbox" id="wpBox" hidden><div class="matlbl">今の屋上・ベランダの防水の種類</div>
+      <div class="mat" id="tWp" role="radiogroup" aria-label="今の防水の種類">
+        <button type="button" role="radio" data-x="ur" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#9aa7a0"/><path d="M6 10q12-4 24 0t24 0M6 22q12-4 24 0t24 0" fill="none" stroke="#c4cec8" stroke-width="2"/></svg><span>ウレタン<small>（ゴムのような塗り膜）</small></span></button>
+        <button type="button" role="radio" data-x="frp" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#7f8f86"/><path d="M0 0l60 34M20 0l40 23M0 11l40 23" stroke="#94a49b" stroke-width="1.2"/></svg><span>FRP<small>（硬くてつるつる）</small></span></button>
+        <button type="button" role="radio" data-x="pvc" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#b9bec4"/><path d="M0 12h60M0 24h60" stroke="#8e959c" stroke-width="2.4"/></svg><span>塩ビシート<small>（シートの継ぎ目がある）</small></span></button>
+        <button type="button" role="radio" data-x="rub" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#3b3f43"/><path d="M0 12h60M0 24h60" stroke="#1f2225" stroke-width="2.4"/></svg><span>ゴムシート<small>（黒っぽいシート）</small></span></button>
+        <button type="button" role="radio" data-x="as" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#2f2b28"/><circle cx="10" cy="9" r="1.3" fill="#6b625a"/><circle cx="28" cy="20" r="1.3" fill="#6b625a"/><circle cx="46" cy="11" r="1.3" fill="#6b625a"/><circle cx="18" cy="28" r="1.3" fill="#6b625a"/><circle cx="52" cy="27" r="1.3" fill="#6b625a"/></svg><span>アスファルト<small>（黒くて砂粒がある）</small></span></button>
+        <button type="button" role="radio" data-x="con" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#a9a59e"/><path d="M20 0v34M40 0v34M0 17h60" stroke="#55514b" stroke-width="2"/></svg><span>押さえコンクリート<small>（コンクリートの床に目地）</small></span></button>
+        <button type="button" role="radio" data-x="unknown" aria-checked="true"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#e8edf2"/><text x="30" y="25" font-size="20" font-weight="700" text-anchor="middle" fill="#5b6775">?</text></svg><span>わからない</span></button>
+      </div><p class="note" id="wpNote">今の防水の種類で、上から重ねられる工法が変わります。わからない場合は、業者が現地で確認します。</p></div>
     <div class="matbox"><div class="matlbl">外壁の種類</div>
       <div class="mat" id="tWall" role="radiogroup" aria-label="外壁の種類">
         <button type="button" role="radio" data-w="siding" aria-checked="true"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#c9c2b6"/><path d="M0 11h60M0 22h60M30 0v11M14 11v11M44 11v11M30 22v12" stroke="#8d857a" stroke-width="1.6"/></svg><span>サイディング<small>（板を張った外壁）</small></span></button>
@@ -435,8 +446,8 @@ $('#areas').innerHTML=CITIES.map(c=>`<span class="${AUTO_C.includes(c)?'auto2':'
 
 // ===== 単価 =====
 // 2026年12月：倉敷市の実際の見積もり（光輝塗装・フッ素プラン）を基準に調整
-const DEF={roof_si:2300,roof_fu:2900,roof_mu:3400,wall_si:2000,wall_fu:2500,wall_mu:2900,wp_um:5000,wp_ut:6500,wp_sh:6500,wp_frp:7000,wp_as:7500,wp_tc:3500,wpMin:40000,wpRoof:'ut',wpBal:'frp',wp_prep:500,wp_end:800,drain:20000,dakki:20000,upR:0.4,upB:0.3,wash:150,seal_m:850,jointPer:1.0,winPer:0.5,toi:950,hafu:1000,noki:1500,kiso:800,mizukiri:700,makuita:800,hisashi:4000,hisashiPer:20,duct:18000,carport:60000,solar:200000,shed:0,near:0,ashiba:800,genba:40000,bigA:200,bigR:70,keihi:4,rustM:500,cementP:400,rep10:0,rep20:100,rep30:250,rep31:400,repUnk:100,repLast:100,upperR:0.75,eave:0.85,floorH:3.0,open:20,lo:65,hi:130};
-const LBL={roof_si:'屋根 シリコン（円/㎡）',roof_fu:'屋根 フッ素（円/㎡）',roof_mu:'屋根 無機（円/㎡）',wall_si:'外壁 シリコン（円/㎡）',wall_fu:'外壁 フッ素（円/㎡）',wall_mu:'外壁 無機（円/㎡）',wp_um:'防水 ウレタン密着（円/㎡）',wp_ut:'防水 ウレタン通気緩衝（円/㎡）',wp_sh:'防水 塩ビシート機械固定（円/㎡）',wp_frp:'防水 FRP（円/㎡）',wp_as:'防水 改質アスファルト（円/㎡）',wp_tc:'防水 トップコート塗り替え（研磨・清掃込み）（円/㎡）',wpRoof:'屋上（陸屋根）の標準工法',wpBal:'ベランダの標準工法',wp_prep:'防水 下地処理・清掃（円/㎡）',wp_end:'防水 端末処理・シーリング（円/m）',drain:'改修用ドレン（円/箇所）',dakki:'脱気筒（円/箇所）',upR:'屋上の立ち上がり高さ（m）',upB:'ベランダの立ち上がり高さ（m）',wash:'高圧洗浄（円/㎡）',seal_m:'シーリング（円/m）',jointPer:'サイディング目地の長さ（m/外壁㎡）',winPer:'窓回りシーリングの長さ（m/外壁㎡）',toi:'雨樋（円/m）',hafu:'破風・鼻隠し（円/m）',noki:'軒天（円/m）',kiso:'基礎（円/m）',mizukiri:'水切り（円/m）',makuita:'幕板（円/m、サイディング2階建て以上）',hisashi:'小庇・出窓天板（円/箇所）',hisashiPer:'小庇・出窓 1箇所あたりの外壁（㎡）',duct:'換気ダクト・フード類（円/一式）',carport:'カーポート屋根の取り外し・復旧（円/一式）',solar:'太陽光パネルの取り外し・再設置（円/一式）',shed:'物置の移動（円/一式、0なら表示しない）',near:'隣家・塀が近い場合の足場の追加（円/一式、0なら表示しない）',ashiba:'足場（円/㎡）',genba:'養生・現場管理・運搬（円/一式）',bigA:'大きな家の割引が始まる外壁の広さ（㎡）',bigR:'その広さを超えた分にかかる割合（%）',rustM:'金属屋根 ケレン・錆止め（円/㎡）',cementP:'セメント瓦 下地処理（円/㎡）',rep10:'下地補修の追加 築10年以内（円/外壁㎡）',rep20:'下地補修の追加 築11〜20年（円/外壁㎡）',rep30:'下地補修の追加 築21〜30年（円/外壁㎡）',rep31:'下地補修の追加 築31年以上（円/外壁㎡）',repUnk:'下地補修の追加 築年数不明（円/外壁㎡）',repLast:'前回の塗装から15年以上の追加（円/外壁㎡）',upperR:'1階が大きい家の2階の外周（1階に対する割合）',wpMin:'ベランダ・屋上 トップコートの最低金額（円）',keihi:'諸経費（%）',eave:'軒の出を除く係数',floorH:'1階あたりの高さ（m）',open:'外壁のうち窓など開口部の割合（%）',lo:'目安の幅 下限（標準価格に対する%）',hi:'目安の幅 上限（標準価格に対する%）'};
+const DEF={roof_si:2300,roof_fu:2900,roof_mu:3400,wall_si:2000,wall_fu:2500,wall_mu:2900,wp_um:5000,wp_ut:6500,wp_sh:6500,wp_frp:7000,wp_as:7500,wp_tc:3500,wpMin:40000,wpRoof:'ut',wpBal:'frp',ex_ur:'ut',ex_frp:'frp',ex_pvc:'sh',ex_rub:'sh',ex_as:'as',ex_con:'ut',wp_prep:500,wp_end:800,drain:20000,dakki:20000,upR:0.4,upB:0.3,wash:150,seal_m:850,jointPer:1.0,winPer:0.5,toi:950,hafu:1000,noki:1500,kiso:800,mizukiri:700,makuita:800,hisashi:4000,hisashiPer:20,duct:18000,carport:60000,solar:200000,shed:0,near:0,ashiba:800,genba:40000,bigA:200,bigR:70,keihi:4,rustM:500,cementP:400,rep10:0,rep20:100,rep30:250,rep31:400,repUnk:100,repLast:100,upperR:0.75,eave:0.85,floorH:3.0,open:20,lo:65,hi:130};
+const LBL={roof_si:'屋根 シリコン（円/㎡）',roof_fu:'屋根 フッ素（円/㎡）',roof_mu:'屋根 無機（円/㎡）',wall_si:'外壁 シリコン（円/㎡）',wall_fu:'外壁 フッ素（円/㎡）',wall_mu:'外壁 無機（円/㎡）',wp_um:'防水 ウレタン密着（円/㎡）',wp_ut:'防水 ウレタン通気緩衝（円/㎡）',wp_sh:'防水 塩ビシート機械固定（円/㎡）',wp_frp:'防水 FRP（円/㎡）',wp_as:'防水 改質アスファルト（円/㎡）',wp_tc:'防水 トップコート塗り替え（研磨・清掃込み）（円/㎡）',wpRoof:'屋上（陸屋根）の標準工法',wpBal:'ベランダの標準工法',ex_ur:'今の防水がウレタンの屋上の改修工法',ex_frp:'今の防水がFRPの屋上の改修工法',ex_pvc:'今の防水が塩ビシートの屋上の改修工法',ex_rub:'今の防水がゴムシートの屋上の改修工法',ex_as:'今の防水がアスファルト（露出）の屋上の改修工法',ex_con:'今の防水が押さえコンクリートの屋上の改修工法',wp_prep:'防水 下地処理・清掃（円/㎡）',wp_end:'防水 端末処理・シーリング（円/m）',drain:'改修用ドレン（円/箇所）',dakki:'脱気筒（円/箇所）',upR:'屋上の立ち上がり高さ（m）',upB:'ベランダの立ち上がり高さ（m）',wash:'高圧洗浄（円/㎡）',seal_m:'シーリング（円/m）',jointPer:'サイディング目地の長さ（m/外壁㎡）',winPer:'窓回りシーリングの長さ（m/外壁㎡）',toi:'雨樋（円/m）',hafu:'破風・鼻隠し（円/m）',noki:'軒天（円/m）',kiso:'基礎（円/m）',mizukiri:'水切り（円/m）',makuita:'幕板（円/m、サイディング2階建て以上）',hisashi:'小庇・出窓天板（円/箇所）',hisashiPer:'小庇・出窓 1箇所あたりの外壁（㎡）',duct:'換気ダクト・フード類（円/一式）',carport:'カーポート屋根の取り外し・復旧（円/一式）',solar:'太陽光パネルの取り外し・再設置（円/一式）',shed:'物置の移動（円/一式、0なら表示しない）',near:'隣家・塀が近い場合の足場の追加（円/一式、0なら表示しない）',ashiba:'足場（円/㎡）',genba:'養生・現場管理・運搬（円/一式）',bigA:'大きな家の割引が始まる外壁の広さ（㎡）',bigR:'その広さを超えた分にかかる割合（%）',rustM:'金属屋根 ケレン・錆止め（円/㎡）',cementP:'セメント瓦 下地処理（円/㎡）',rep10:'下地補修の追加 築10年以内（円/外壁㎡）',rep20:'下地補修の追加 築11〜20年（円/外壁㎡）',rep30:'下地補修の追加 築21〜30年（円/外壁㎡）',rep31:'下地補修の追加 築31年以上（円/外壁㎡）',repUnk:'下地補修の追加 築年数不明（円/外壁㎡）',repLast:'前回の塗装から15年以上の追加（円/外壁㎡）',upperR:'1階が大きい家の2階の外周（1階に対する割合）',wpMin:'ベランダ・屋上 トップコートの最低金額（円）',keihi:'諸経費（%）',eave:'軒の出を除く係数',floorH:'1階あたりの高さ（m）',open:'外壁のうち窓など開口部の割合（%）',lo:'目安の幅 下限（標準価格に対する%）',hi:'目安の幅 上限（標準価格に対する%）'};
 let P={...DEF,...store.get('yane_prices2',{})};
 const GR={si:{n:'シリコン',y:'耐用 約10〜13年',life:11.5,f:'価格を抑えたい方に。もっとも多く選ばれている定番の塗料です'},fu:{n:'フッ素',y:'耐用 約15〜20年',life:17.5,f:'次の塗り替えまでの期間を延ばしたい方に。日差しに強い塗料です'},mu:{n:'無機',y:'耐用 約20年〜',life:22,f:'できるだけ長く持たせたい方に。色あせや汚れに強い塗料です'}};
 let grade='si';
@@ -449,7 +460,10 @@ const REG_DEF={'岡山市':1.0,'倉敷市':1.0,'津山市':1.02,'玉野市':1.01
 let REG={...REG_DEF,...store.get('yane_region',{})};
 const effWall=()=>wallType==='unknown'?((document.getElementById('qAge')||{}).value==='31'?'mortar':'siding'):wallType;
 const cityOf=t=>CITIES.find(c=>(t||'').includes(c))||null;
-let wallType='siding',bShape='same';
+let wallType='siding',bShape='same',exWp='unknown';
+const EXN={ur:'ウレタン',frp:'FRP',pvc:'塩ビシート',rub:'ゴムシート',as:'アスファルト',con:'押さえコンクリート'};
+// 今の防水の種類から改修工法を決める（屋上は業者設定、ベランダはウレタン→密着・FRP→FRP、ほかは標準）。押さえコンクリートは表面の塗り直しができない
+const wpMethod=roofTop=>{const qb=$('#qBal').value;if(qb==='tc'&&exWp!=='con')return'tc';if(exWp==='unknown')return roofTop?P.wpRoof:P.wpBal;if(roofTop)return P['ex_'+exWp]||P.wpRoof;return exWp==='ur'?'um':exWp==='frp'?'frp':(P['ex_'+exWp]||P.wpBal)};
 
 const DEMO=[
  {pitch:21.8,az:180,ground:25,x:20,y:50,w:60,h:22},
@@ -522,11 +536,11 @@ function compute(g){
     if(roofMat==='metal')L.push(['金属屋根 ケレン・錆止め',roofA,P.rustM]);
     if(roofMat==='cement')L.push(['セメント瓦 下地処理',roofA,P.cementP])}
   if(doF){ // 防水：勾配屋根がほぼ無い建物は屋上（陸屋根）、それ以外はベランダとして計算
-    const qb=$('#qBal').value,roofTop=roofA<10,m=qb==='tc'?'tc':(roofTop?P.wpRoof:P.wpBal),nm=WP[m]||WP.ut,up=roofTop?P.upR:P.upB;
+    const qb=$('#qBal').value,roofTop=roofA<10,m=wpMethod(roofTop),nm=WP[m]||WP.ut,up=roofTop?P.upR:P.upB;
     const per=roofTop?G.periR:2*(1.5+flatA/1.5); // 立ち上がり・端末の長さ（ベランダは奥行1.5mの長方形と仮定）
     const where=roofTop?'屋上防水':'ベランダ防水',upA=per*up,unit=P['wp_'+m]??P.wp_ut;
     if(m!=='tc')L.push(['防水 下地処理・清掃',flatA+upA,P.wp_prep]);
-    L.push([`${where} 平場（${nm}）`,flatA,unit]);
+    L.push([`${where} 平場（${nm}${exWp!=='unknown'?'・今は'+EXN[exWp]:''}）`,flatA,unit]);
     L.push([`${where} 立ち上がり（${nm}）`,upA,unit]);
     if(m==='tc'){const t=(flatA+upA)*unit;if(t<P.wpMin)L.push([`${where} 最低施工金額との差額`,1,P.wpMin-t,'式'])}
     if(m!=='tc'){L.push(['端末処理・シーリング',per,P.wp_end,'m']);
@@ -541,7 +555,7 @@ function compute(g){
 const RT={hip:{t:1,h:1},gable:{t:.6,h:1.05},shed:{t:.35,h:1},unk:{t:1,h:1}}; // 屋根のかたちごとの雨樋・破風の長さ（外周に対する割合）
 const DESC=[[/^太陽光/,'屋根を塗るために、太陽光パネルと架台を一度取り外し、塗装のあとに元どおり取り付けます。電気の専門業者と一緒に行います。'],[/^足場/,'職人が安全に作業でき、塗料が飛び散らないように家のまわりに組む足場です。飛散防止のネットも張ります。'],[/^大きな家の割引/,'岡山の施工事例では、家が大きくなっても金額は面積ほどには増えません（同じ現場で職人が続けて作業でき、段取りや移動の手間が変わらないため）。外壁が200㎡を超える分は、足場・塗装などの金額を3割引いて計算しています。'],[/^養生/,'窓・植木・車などを塗料から守るカバー、ゴミの処分、職人の移動、工事中の管理にかかる費用です。家の大きさに関係なくかかります。'],[/^カーポート/,'カーポートの屋根板を一時的に外して足場を組み、工事のあとに元に戻します。'],[/^物置/,'足場を組むために、物置を一時的に動かします。'],[/^隣家/,'すき間が狭い場所でも組める足場に変えるための追加です。'],[/^高圧洗浄/,'古い塗膜のかすやコケ・汚れを水圧で落とします。ここを省くと、新しい塗料がはがれやすくなります。'],[/^外壁塗装/,'下塗り・中塗り・上塗りの3回塗りが基本です。下塗りは、外壁と塗料をしっかりくっつける接着剤の役目をします。'],[/^屋根塗装/,'外壁と同じく3回塗りが基本です。スレート屋根では、雨水の逃げ道をふさがないための処理も行います。'],[/^下地補修/,'ひび割れを埋めたり、浮いた部分を直したりして、塗る前の面を整えます。'],[/^シーリング 目地/,'サイディングの継ぎ目にあるゴムのような材料を、古いものを取り除いてから新しく打ち直します。'],[/^シーリング 窓/,'窓まわりのすき間に、新しいシーリング材を重ねて雨水の侵入を防ぎます。'],[/^雨樋/,'雨樋の表面を塗装して、色あせや劣化を防ぎます。'],[/^破風/,'屋根の端にある板です。傷むと雨水が入りやすくなるため、外壁と一緒に塗ります。'],[/^軒天/,'屋根の裏側（軒の天井）です。湿気でカビやはがれが起きやすい場所です。'],[/^基礎/,'建物の土台のコンクリート部分を、専用の塗料で保護します。'],[/^水切り/,'外壁と基礎の境目にある金属の板です。サビを防ぐために塗ります。'],[/^幕板/,'1階と2階の間にある帯のような板です。'],[/^小庇/,'窓の上の小さな屋根や、出窓の上の部分です。'],[/^換気ダクト/,'換気扇などの外にあるフードを塗装・保護します。'],[/^金属屋根/,'サビや古い塗膜をけずり落とし、サビ止めを塗ってから仕上げます。'],[/^セメント瓦/,'もろくなった表面を落として、塗料がしっかりくっつくように下地を整えます。'],[/^防水 下地処理/,'防水の前に、汚れや古い表面を落として面を整えます。'],[/平場/,'床の平らな部分に、水を通さない層をつくります。'],[/立ち上がり/,'床と壁の境目の立ち上がった部分です。雨漏りが起きやすいので、床と一緒に防水します。'],[/最低施工金額/,'面積が小さくても、材料や職人の手間に最低限かかる費用です。'],[/^端末処理/,'防水層の端から水が入り込まないようにする処理です。'],[/^改修用ドレン/,'排水口に新しい筒を差し込み、排水口まわりの雨漏りを防ぎます。'],[/^脱気筒/,'下地にたまった湿気を逃がして、防水層がふくれるのを防ぐ筒です。']];
 const descOf=n=>{const v=DESC.find(x=>x[0].test(n));return v?v[1]:''};
-const VARY=[[/^太陽光/,'パネルを付けたまま周りだけ塗る場合はかかりません（パネルの下は塗れません）。配線や架台の工事が増えると30〜50万円になることもあります'],[/^カーポート/,'大きさや向きで5〜7万円ほど変わります。屋根を外さずに足場を組める場合はかかりません'],[/^(物置|隣家)/,'置き場所や敷地の状況で変わります'],[/^下地補修/,'ひび割れや浮きの量は、現地で確認して決まります'],[/^シーリング/,'傷み具合で「打ち替え」か「増し打ち」か、実際の長さが決まります'],[/^(金属屋根|セメント瓦)/,'錆や傷みの程度で、手間が変わります'],[/^(屋上防水 平場|ベランダ防水 平場)/,'今の防水の傷み具合で、上から塗れるか撤去が必要かが変わります']];
+const VARY=[[/今は押さえコンクリート/,'伸縮目地の傷み具合や、立ち上がりの仕上げ（アスファルト露出・レンガ押さえなど）で、工法と金額が変わります'],[/今はアスファルト/,'立ち上がりのアスファルトの傷み具合で、かぶせられるか撤去が必要かが変わります'],[/^太陽光/,'パネルを付けたまま周りだけ塗る場合はかかりません（パネルの下は塗れません）。配線や架台の工事が増えると30〜50万円になることもあります'],[/^カーポート/,'大きさや向きで5〜7万円ほど変わります。屋根を外さずに足場を組める場合はかかりません'],[/^(物置|隣家)/,'置き場所や敷地の状況で変わります'],[/^下地補修/,'ひび割れや浮きの量は、現地で確認して決まります'],[/^シーリング/,'傷み具合で「打ち替え」か「増し打ち」か、実際の長さが決まります'],[/^(金属屋根|セメント瓦)/,'錆や傷みの程度で、手間が変わります'],[/^(屋上防水 平場|ベランダ防水 平場)/,'今の防水の傷み具合で、上から塗れるか撤去が必要かが変わります']];
 const varyOf=n=>{const v=VARY.find(x=>x[0].test(n));return v?v[1]:''};
 function render(){
   const r=compute(grade);
@@ -574,7 +588,7 @@ function render(){
   const seen=new Set();$('#lines').innerHTML=r.L.map(l=>`<tr><td>${esc(l[0])}${descOf(l[0])?`<button type="button" class="qd" aria-expanded="false" aria-label="${esc(l[0])}の説明">?</button><span class="desc" hidden>${esc(descOf(l[0]))}</span>`:''}${varyOf(l[0])?`<span class="var">現地で確定</span>${seen.has(varyOf(l[0]))?'':(seen.add(varyOf(l[0])),`<span class="varw">${esc(varyOf(l[0]))}</span>`)}`:''}<span class="mq">${l[3]==='m'?l[1].toFixed(1)+'m':l[3]==='箇所'?l[1]+'箇所':l[3]==='式'?'一式':m2(l[1])} × ${yen(l[2])}</span></td><td class="num">${l[3]==='m'?l[1].toFixed(1)+'m':l[3]==='箇所'?l[1]+'箇所':l[3]==='式'?'一式':m2(l[1])}</td><td class="num">${yen(l[2])}</td><td class="num">${yen(l[1]*l[2])}</td></tr>`).join('')+
     (r.adj?`<tr><td>地域の相場による調整（${esc(r.city)} ×${r.rf.toFixed(2)}）</td><td></td><td></td><td class="num">${r.adj<0?'−':''}${yen(Math.abs(r.adj))}</td></tr>`:'')+
     `<tr><td>諸経費</td><td class="num">一式</td><td class="num">${P.keihi}%</td><td class="num">${yen(r.kei)}</td></tr><tr><td>消費税（10%）</td><td></td><td></td><td class="num">${yen(r.tax)}</td></tr><tr><td><b>合計</b></td><td></td><td></td><td class="num"><b>${yen(r.tot)}</b></td></tr>`;
-  const anyPaint=$('#cWall').checked||$('#cRoof').checked;
+  const anyPaint=$('#cWall').checked||($('#cRoof').checked&&r.roofA>0);
   $('#tiers').innerHTML=anyPaint?Object.keys(GR).map(g=>{const t=compute(g).tot;return `<button class="tier${g===grade?' sel':''}" data-g="${g}">${g==='fu'?'<span class="badge">人気</span>':''}<h4>${GR[g].n}</h4><div class="p">${man(t)}</div><div class="y">${GR[g].y}</div><div class="pp">1年あたり 約${man(t/GR[g].life)}</div><div class="f">${GR[g].f}</div></button>`}).join('')+'<p class="note" style="grid-column:1/-1;margin:0">どのグレードも、足場・洗浄・シーリング・付帯部の内容は同じです。違うのは外壁・屋根に塗る塗料です。1年あたりの金額は、耐用年数の目安で割ったものです。保証の年数は業者によって異なります。</p>':'';
   return r;
 }
@@ -594,10 +608,16 @@ function syncQ(){
   $('#obsNote').textContent=($('#oCar').checked?'カーポートは、屋根を外して足場を組む場合があります（大きさや向きで5〜7万円ほど）。':'')+($('#oSolar').checked?'太陽光パネルは、屋根塗装のときに取り外して戻す場合、20万円ほどかかります。':'');
   $('#shapeNote').textContent=$('#bShape').value==='unknown'?'総2階として概算します。':'';
   $('#qBalL').hidden=!(r.flatA>0);
-  const n=[];if($('#qBal').value==='unk'&&r.flatA>0)n.push(`ベランダ・屋上は「${({ut:'ウレタン通気緩衝',um:'ウレタン密着',sh:'塩ビシート',frp:'FRP',as:'改質アスファルト',tc:'トップコート'})[r.flatA>0&&r.roofA<10?P.wpRoof:P.wpBal]||'防水'}」でのやり直しとして概算します。表面の塗り直しだけで済む場合は、金額が下がります。`);
+  $('#wpBox').hidden=!(r.flatA>0);$('#matBox').hidden=r.roofA<10&&r.flatA>0; // 陸屋根の家は屋根の素材の代わりに防水の種類を聞く
+  const n=[];if($('#qBal').value==='unk'&&r.flatA>0)n.push(`ベランダ・屋上は「${WP[wpMethod(r.roofA<10)]||'防水'}」でのやり直しとして概算します。表面の塗り直しだけで済む場合は、金額が下がります。`);
+  if($('#qBal').value==='tc'&&exWp==='con'&&r.flatA>0)n.push('押さえコンクリートの屋上は表面の塗り直しができないため、防水のやり直しとして概算します。');
   if(wallType==='unknown'&&$('#qAge').value==='31')n.push('築31年以上の住宅に多いモルタル外壁として概算します。');
   $('#qNote').textContent=n.join('');
 }
+$('#tWp').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b)return;exWp=b.dataset.x;
+  $('#tWp').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b?'true':'false'));
+  $('#wpNote').textContent=exWp==='unknown'?'今の防水の種類で、上から重ねられる工法が変わります。わからない場合は、業者が現地で確認します。':exWp==='con'?'押さえコンクリートの屋上は、上からウレタンなどをかぶせる工法が一般的です。伸縮目地や立ち上がりの状態は現地で確認します。':`今の防水（${EXN[exWp]}）に合う工法で概算します。`;
+  syncQ();render()});
 $('#tWall').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;wallType=b.dataset.w;
   $('#tWall').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b?'true':'false'));
   syncQ();
@@ -806,7 +826,8 @@ async function startTrace(lat,lng,title,src,approx){
     $('#flNote').textContent='';
     // 3D都市モデルは市町村の一部だけ整備されている場合があるため、地点ごとに確認する
     {const u=plateauSetFor(place);plCovered=false;if(u){try{plCovered=(await plContentsAt(u,lng*Math.PI/180,lat*Math.PI/180,[])).length>0}catch(x){plCovered=false}}}
-    setClickMode('pick');pickAt(lat,lng,false);
+    setClickMode('pick');$('#candBox').hidden=true;
+    pickAt(lat,lng,false).then(()=>{if(approx||src!=='google')candUI(lat,lng)});
   }catch(e){$('#msg').textContent='エラー：'+e.message}
 }
 // ===== PLATEAU（国土交通省 3D都市モデル）から建物の輪郭・高さを取得 =====
@@ -1067,6 +1088,28 @@ const plEstFloors=b=>{const hf=b.height<5.5?1:Math.max(1,Math.round(b.height>=12
   // 3D都市モデルの階数が高さと合わない（1階あたり2.4m未満・5m超）ときは、データの誤りとみなして高さから推定する
   if(b.storeys&&(!b.height||(b.height>=b.storeys*2.4-1&&b.height<=b.storeys*5+2)))return b.storeys;return b.height?hf:(b.storeys||1)};
 
+
+// 番地までしか分からない住所では、ピンの近くにある住宅の大きさの建物を候補として並べ、お客様に選んでもらう
+async function houseCands(lat,lng,maxDist=45,k=3){
+  const bs=await gsiBuildingsAt(lat,lng),kx=111320*Math.cos(lat*Math.PI/180),ky=110540,pt={lat,lng},out=[];
+  for(const b of bs){if(b.area<HOUSE_MIN||b.area>HOUSE_MAX)continue;
+    let d=0;if(!plInside(pt,b.ring)){d=1e9;for(const p of b.ring)d=Math.min(d,Math.hypot((p.lng-lng)*kx,(p.lat-lat)*ky))}
+    if(d>maxDist)continue;
+    const c={lat:b.ring.reduce((s,p)=>s+p.lat,0)/b.ring.length,lng:b.ring.reduce((s,p)=>s+p.lng,0)/b.ring.length};
+    const dir=['北','北東','東','南東','南','南西','西','北西'][Math.round((Math.atan2((c.lng-lng)*kx,(c.lat-lat)*ky)*180/Math.PI+360)%360/45)%8];
+    out.push({b,c,d,dir})}
+  return out.sort((a,b)=>a.d-b.d).slice(0,k)}
+async function candUI(lat,lng){
+  const box=$('#candBox'),seq=pickSeq;let cs=[];
+  try{cs=await houseCands(lat,lng)}catch(e){cs=[]}
+  if(seq!==pickSeq||cs.length<2){box.hidden=true;return}
+  const cur=pts.length>2?{lat:pts.reduce((s,p)=>s+p.lat,0)/pts.length,lng:pts.reduce((s,p)=>s+p.lng,0)/pts.length}:null;
+  box.innerHTML='<p><b>ピンの近くに、住宅の大きさの建物が'+cs.length+'つあります。</b>航空写真を見て、ご自宅の建物をお選びください（選ぶと地図の枠が切り替わります）。</p><div class="cbtns">'+cs.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${cur&&plInside(cur,x.b.ring)?'true':'false'}">候補${i+1}<small>屋根 約${Math.round(x.b.area)}㎡・${x.d<1?'ピンの位置':'ピンから'+x.dir+'へ約'+Math.round(x.d)+'m'}</small></button>`).join('')+'</div>';
+  box.hidden=false;
+  box.onclick=async e=>{const t=e.target.closest('button[data-i]');if(!t)return;const x=cs[+t.dataset.i];
+    box.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===t?'true':'false'));
+    const inner=plInside(x.c,x.b.ring)?x.c:x.b.ring[0];
+    await pickAt(inner.lat,inner.lng,true);syncQ();render()}}
 function autoMsg(kind,html){const b=$('#autoBox');b.className='auto '+kind;b.innerHTML=html;b.hidden=false}
 function setClickMode(m){clickMode=m;
   $('#tBtns').style.display=m==='trace'?'':'none';
