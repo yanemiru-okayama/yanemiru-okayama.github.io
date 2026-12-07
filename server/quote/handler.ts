@@ -60,13 +60,34 @@ export default {
     if (raw.length > 200000) return json({ error: "too large" }, 413);
     const b = JSON.parse(raw);
     const db = ctx.supabaseAdmin;
-    // 業者のログイン準備：登録済みのメールアドレスのときだけログイン用のユーザーを用意する（登録の有無は返さない）
-    if (b.action === "login") {
-      const email = str(b.email, 200).trim().toLowerCase();
-      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-        const { data: own } = await db.from("contractors").select("id").ilike("owner_email", email.replace(/([%_\\])/g, "\\$1")).eq("active", true).limit(1);
-        if (own && own.length) await db.auth.admin.createUser({ email, email_confirm: true });
+    // 業者の初回登録・パスワードの再設定：運営者が発行した登録コードを確かめて、パスワードを設定する（メールは送らない）
+    if (b.action === "register") {
+      const email = str(b.email, 200).trim().toLowerCase(), code = str(b.code, 40).replace(/[\s-]/g, "").toUpperCase(), pw = str(b.password, 200);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || code.length < 6) return json({ error: "code" }, 400);
+      if (pw.length < 8) return json({ error: "password" }, 400);
+      const { data: rows } = await db.from("contractors").select("id,owner,reg_code_hash,reg_fails").ilike("owner_email", email.replace(/([%_\\])/g, "\\$1")).eq("active", true).limit(1);
+      const row = rows && rows[0];
+      if (!row || !row.reg_code_hash || (row.reg_fails || 0) >= 10) return json({ error: "code" }, 400);
+      const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+      if (h !== row.reg_code_hash) {
+        await db.from("contractors").update({ reg_fails: (row.reg_fails || 0) + 1 }).eq("id", row.id);
+        return json({ error: "code" }, 400);
       }
+      let uid: string | null = row.owner || null;
+      if (uid) { const { error } = await db.auth.admin.updateUserById(uid, { password: pw, email_confirm: true }); if (error) uid = null; }
+      if (!uid) {
+        const cr = await db.auth.admin.createUser({ email, password: pw, email_confirm: true });
+        if (cr.data && cr.data.user) uid = cr.data.user.id;
+        else {
+          const { data: l } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
+          const u = (l?.users || []).find((x: { email?: string }) => (x.email || "").toLowerCase() === email);
+          if (!u) return json({ error: "save" }, 500);
+          const { error } = await db.auth.admin.updateUserById(u.id, { password: pw, email_confirm: true });
+          if (error) return json({ error: "save" }, 500);
+          uid = u.id;
+        }
+      }
+      await db.from("contractors").update({ owner: uid, reg_code_hash: null, reg_fails: 0 }).eq("id", row.id);
       return json({ ok: true });
     }
     const c = str(b.c, 40).toLowerCase();
