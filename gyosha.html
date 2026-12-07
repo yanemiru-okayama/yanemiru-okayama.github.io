@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>業者ログイン｜ヤネミル岡山</title>
+<link rel="stylesheet" href="style.css">
+<style>
+[hidden]{display:none!important}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:0 0 22px}
+.box h2{font-size:20px;margin:0 0 4px}
+.box .lead{margin:0 0 16px;font-size:14px}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0}
+label.f input[type=text],label.f input[type=email],label.f input[type=tel]{display:block;width:100%;max-width:420px;margin-top:4px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;font:inherit}
+.chk{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0 12px;font-size:15px}
+button.b{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 22px;background:var(--or);color:#fff;cursor:pointer}
+button.b:disabled{opacity:.6;cursor:default}
+button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;background:#fff;color:var(--navy);cursor:pointer}
+.msg{font-size:14px;margin:10px 0 0;min-height:1.4em}
+.msg.ok{color:#16704d}.msg.ng{color:#c0392b}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.url{font-size:14px;word-break:break-all;background:var(--bg);border-radius:8px;padding:8px 12px;margin:8px 0}
+.lead-item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.lead-item .h{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
+.lead-item .h b{font-size:17px;color:var(--navy)}
+.lead-item .yen{font-weight:800;color:var(--or2);font-size:17px}
+.lead-item dl{display:grid;grid-template-columns:6.5em 1fr;gap:2px 10px;margin:8px 0 0;font-size:14px}
+.lead-item dt{color:var(--sub)}.lead-item dd{margin:0;word-break:break-word;white-space:pre-wrap}
+.lead-item details{margin-top:8px;font-size:13px}
+.lead-item table{border-collapse:collapse;width:100%;margin-top:6px}
+.lead-item td{border-bottom:1px solid var(--line);padding:4px 6px}
+.lead-item td.n{text-align:right;white-space:nowrap}
+.pt{width:100%;border-collapse:collapse;font-size:14px}
+.pt th,.pt td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+.pt td.s{color:var(--sub);white-space:nowrap;text-align:right}
+.pt input,.pt select{font:inherit;width:9em;max-width:100%;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px}
+.pt tr.on td:first-child{font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16 16 5l13 11" fill="none" stroke="#f26b1d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 14v13h18V14" fill="none" stroke="#0f2a44" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="19" r="3.2" fill="none" stroke="#0f2a44" stroke-width="2.4"/></svg>ヤネミル<small>岡山</small></a>
+  <nav class="gnav"><a href="for-business.html">業者の方へ</a><a href="about.html">運営者情報</a></nav>
+</div></header>
+
+<div class="phero"><div class="wrap">
+  <h1>業者ログイン</h1>
+  <p>提携業者の方の管理ページです。届いたご相談の確認と、単価の設定ができます。</p>
+</div></div>
+
+<section class="gray"><div class="wrap">
+
+  <div class="box" id="login" hidden>
+    <h2>ログイン</h2>
+    <p class="lead">ご登録のメールアドレスに、ログイン用のリンクをお送りします。パスワードは不要です。</p>
+    <form id="loginForm">
+      <label class="f">メールアドレス<input type="email" id="email" autocomplete="email" required></label>
+      <button class="b" id="send" type="submit">ログイン用のリンクを送る</button>
+    </form>
+    <p class="msg" id="loginMsg" role="status"></p>
+  </div>
+
+  <div id="dash" hidden>
+    <div class="box">
+      <div class="top"><h2 id="coName"></h2><button class="g" id="logout" type="button">ログアウト</button></div>
+      <p class="lead" id="who"></p>
+      <p style="margin:0;font-size:14px;font-weight:700">御社専用の概算ページ</p>
+      <p class="url"><a id="pageUrl" target="_blank" rel="noopener"></a></p>
+      <p class="note" style="margin:0">このアドレスをホームページやチラシのQRコードなどでご案内ください。お客様が概算を出して「相談を送る」を押すと、下の一覧に届きます。</p>
+    </div>
+
+    <div class="box">
+      <div class="top"><h2>届いたご相談</h2><button class="g" id="reload" type="button">更新</button></div>
+      <p class="lead" id="leadCount"></p>
+      <div id="leads"></div>
+    </div>
+
+    <div class="box">
+      <h2>会社の設定</h2>
+      <p class="lead">お客様の画面に表示される内容です。</p>
+      <label class="f">会社名<input type="text" id="sName" maxlength="80"></label>
+      <label class="f">電話番号（入力すると「電話で相談する」ボタンが出ます）<input type="tel" id="sTel" maxlength="30"></label>
+      <p style="margin:12px 0 0;font-weight:700;font-size:14px">最初にチェックを入れておく工事</p>
+      <div class="chk"><label><input type="checkbox" id="wWall"> 外壁塗装</label><label><input type="checkbox" id="wRoof"> 屋根塗装</label><label><input type="checkbox" id="wFlat"> 屋上・ベランダ防水</label></div>
+      <div class="chk"><label><input type="checkbox" id="sBreak"> お客様の画面に、項目ごとの単価と金額も表示する（チェックなし：合計と数量だけ表示）</label></div>
+      <button class="b" id="saveSet" type="button">設定を保存</button>
+      <p class="msg" id="setMsg" role="status"></p>
+    </div>
+
+    <div class="box">
+      <h2>単価の設定</h2>
+      <p class="lead">空欄の項目は、右の「標準」の値で計算します。変えたい項目だけご入力ください。単価の一覧は、御社とヤネミル岡山の運営者以外には表示されません。</p>
+      <table class="pt"><thead><tr><th>項目</th><th>御社の値</th><th style="text-align:right">標準</th></tr></thead><tbody id="prices"></tbody></table>
+      <p style="margin:16px 0 0"><button class="b" id="savePr" type="button">単価を保存</button></p>
+      <p class="msg" id="prMsg" role="status"></p>
+    </div>
+  </div>
+
+  <div class="box" id="none" hidden>
+    <h2>ご登録が見つかりません</h2>
+    <p class="lead" id="noneMsg"></p>
+    <button class="g" id="logout2" type="button">ログアウト</button>
+  </div>
+
+  <p class="note" id="boot">読み込んでいます…</p>
+</div></section>
+
+<footer><div class="wrap">
+  <p class="flinks"><a href="index.html">概算を試す</a><a href="for-business.html">業者の方へ</a><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a></p>
+  <p>© ヤネミル岡山（試作版）</p>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+const SB_URL='https://neiozjuzublgftzqeyfo.supabase.co',SB_KEY='sb_publishable_lQ1WdX7rj0iD8qK3sZB3gg_hHtAi343';
+const $=s=>document.querySelector(s);
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const yen=v=>'¥'+Math.round(v).toLocaleString('ja-JP');
+const el=(tag,props,...kids)=>{const e=document.createElement(tag);Object.assign(e,props||{});for(const k of kids)e.append(k);return e};
+const say=(q,t,ok)=>{const m=$(q);m.textContent=t;m.className='msg '+(ok?'ok':'ng')};
+let DEF={},LBL={},WP={},me=null,email='';
+
+// 標準の単価と項目名は、概算ページ（index.html）と同じものを読み込んで使う
+async function loadDefs(){
+  const t=(await (await fetch('index.html',{cache:'no-store'})).text()).split('\n');
+  const get=n=>{const l=t.find(x=>x.startsWith('const '+n+'='));if(!l)throw new Error(n);return new Function(l+';return '+n)()};
+  DEF=get('DEF');LBL=get('LBL');WP=get('WP');
+}
+
+function show(which){for(const q of ['#login','#dash','#none'])$(q).hidden=q!==which;$('#boot').hidden=true}
+
+async function start(session){
+  if(!session){me=null;show('#login');return}
+  email=session.user.email||'';
+  const {data,error}=await sb.from('contractors').select('id,name,tel,works,show_breakdown').limit(1);
+  if(error||!data||!data.length){$('#noneMsg').textContent=email+' で登録された会社が見つかりませんでした。ご登録のメールアドレスをご確認ください。';show('#none');return}
+  me=data[0];
+  $('#coName').textContent=me.name;$('#who').textContent=email+' でログインしています。';
+  const u=new URL('index.html',location.href);u.search='?c='+me.id;u.hash='';const url=u.href.replace('index.html','');
+  $('#pageUrl').textContent=url;$('#pageUrl').href=url;
+  $('#sName').value=me.name;$('#sTel').value=me.tel||'';
+  const w=Array.isArray(me.works)?me.works:[];$('#wWall').checked=w.includes('wall');$('#wRoof').checked=w.includes('roof');$('#wFlat').checked=w.includes('flat');
+  $('#sBreak').checked=!!me.show_breakdown;
+  show('#dash');
+  await Promise.all([loadLeads(),loadPrices()]);
+}
+
+const WORKN={wall:'外壁塗装',roof:'屋根塗装',flat:'屋上・ベランダ防水'},GRN={si:'シリコン',fu:'フッ素',mu:'無機'};
+async function loadLeads(){
+  const box=$('#leads');box.textContent='';
+  const {data,error}=await sb.from('leads').select('id,created_at,name,contact,address,message,total,summary').order('created_at',{ascending:false}).limit(200);
+  if(error){$('#leadCount').textContent='読み込めませんでした。時間をおいて「更新」を押してください。';return}
+  $('#leadCount').textContent=data.length?data.length+'件（新しい順）':'まだご相談は届いていません。';
+  for(const L of data){
+    const s=L.summary||{},d=new Date(L.created_at);
+    const contact=String(L.contact||''),isMail=/^[^@\s]+@[^@\s]+$/.test(contact),isTel=/^[0-9+\-() ]{8,}$/.test(contact);
+    const c=isMail?el('a',{href:'mailto:'+contact,textContent:contact}):isTel?el('a',{href:'tel:'+contact.replace(/[^0-9+]/g,''),textContent:contact}):document.createTextNode(contact);
+    const dl=el('dl',null,el('dt',{textContent:'ご連絡先'}),el('dd',null,c),el('dt',{textContent:'ご住所'}),el('dd',{textContent:L.address||'（サンプル住宅）'}),
+      el('dt',{textContent:'工事'}),el('dd',{textContent:(Array.isArray(s.works)?s.works.join('・'):'—')+(s.grade&&GRN[s.grade]?'（'+GRN[s.grade]+'）':'')}),
+      el('dt',{textContent:'面積'}),el('dd',{textContent:'屋根 '+(+s.roofA||0).toFixed(1)+'㎡／外壁 '+(+s.wallA||0).toFixed(1)+'㎡／屋上・ベランダ '+(+s.flatA||0).toFixed(1)+'㎡／'+(s.floors||'?')+'階建て'}));
+    if(L.message)dl.append(el('dt',{textContent:'ご質問'}),el('dd',{textContent:L.message}));
+    const item=el('div',{className:'lead-item'},el('div',{className:'h'},el('b',{textContent:(L.name||'（お名前なし）')+' 様'}),el('span',{className:'yen',textContent:'概算 '+yen(L.total||0)+'（税込）'})),
+      el('div',{className:'note',textContent:d.toLocaleString('ja-JP',{dateStyle:'medium',timeStyle:'short'})}),dl);
+    if(Array.isArray(s.lines)&&s.lines.length){
+      const tb=el('tbody');
+      for(const l of s.lines){const q=l[2]==='式'?'一式':l[2]==='m'?(+l[1]).toFixed(1)+'m':l[2]==='箇所'?l[1]+'箇所':(+l[1]).toFixed(1)+'㎡';
+        tb.append(el('tr',null,el('td',{textContent:l[0]}),el('td',{className:'n',textContent:q}),el('td',{className:'n',textContent:yen(l[3])}),el('td',{className:'n',textContent:yen(l[1]*l[3])})))}
+      item.append(el('details',null,el('summary',{textContent:'内訳を見る（諸経費・消費税の前）'}),el('table',null,tb)));
+    }
+    box.append(item);
+  }
+}
+
+async function loadPrices(){
+  const {data}=await sb.from('contractor_prices').select('prices').eq('contractor_id',me.id).maybeSingle();
+  const cur=(data&&data.prices)||{},tb=$('#prices');tb.textContent='';
+  for(const k of Object.keys(DEF)){
+    const std=DEF[k],has=k in cur&&typeof cur[k]===typeof std;let inp;
+    if(typeof std==='string'){inp=el('select');inp.append(el('option',{value:'',textContent:'標準のまま'}));for(const o of Object.keys(WP))inp.append(el('option',{value:o,textContent:WP[o]}));inp.value=has?cur[k]:''}
+    else{inp=el('input',{type:'number',step:'any',inputMode:'decimal',placeholder:String(std)});inp.value=has?cur[k]:''}
+    inp.dataset.k=k;inp.setAttribute('aria-label',LBL[k]||k);
+    const tr=el('tr',{className:has?'on':''},el('td',{textContent:LBL[k]||k}),el('td',null,inp),el('td',{className:'s',textContent:typeof std==='string'?(WP[std]||std):std.toLocaleString('ja-JP')}));
+    inp.addEventListener('input',()=>{tr.className=inp.value===''?'':'on'});
+    tb.append(tr);
+  }
+}
+
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('#send'),m=$('#email').value.trim();if(!m)return;
+  b.disabled=true;b.textContent='送信中…';
+  try{
+    await fetch(SB_URL+'/functions/v1/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',email:m})});
+    const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+    if(error&&error.status===429)say('#loginMsg','メールの送信が混み合っています。数分おいてから、もう一度お試しください。',false);
+    else say('#loginMsg','ご登録のメールアドレスであれば、ログイン用のリンクをお送りしました。メールをご確認ください（届くまで数分かかることがあります）。',true);
+  }catch(x){say('#loginMsg','送信できませんでした。通信の状態をご確認のうえ、もう一度お試しください。',false)}
+  b.disabled=false;b.textContent='ログイン用のリンクを送る';
+});
+const out=async()=>{await sb.auth.signOut();show('#login')};
+$('#logout').addEventListener('click',out);$('#logout2').addEventListener('click',out);
+$('#reload').addEventListener('click',loadLeads);
+
+$('#saveSet').addEventListener('click',async()=>{
+  const name=$('#sName').value.trim();if(!name){say('#setMsg','会社名をご入力ください。',false);return}
+  const works=[$('#wWall').checked&&'wall',$('#wRoof').checked&&'roof',$('#wFlat').checked&&'flat'].filter(Boolean);
+  if(!works.length){say('#setMsg','工事を1つ以上お選びください。',false);return}
+  const {error}=await sb.from('contractors').update({name,tel:$('#sTel').value.trim()||null,works,show_breakdown:$('#sBreak').checked}).eq('id',me.id);
+  if(error){say('#setMsg','保存できませんでした。入力内容をご確認ください。',false);return}
+  me.name=name;$('#coName').textContent=name;say('#setMsg','保存しました。お客様の画面に、すぐ反映されます。',true);
+});
+
+$('#savePr').addEventListener('click',async()=>{
+  const p={};
+  for(const i of $('#prices').querySelectorAll('[data-k]')){const k=i.dataset.k,v=i.value;if(v==='')continue;
+    if(typeof DEF[k]==='string'){if(v in WP)p[k]=v}
+    else{const n=Number(v);if(!Number.isFinite(n)||n<0){say('#prMsg','「'+(LBL[k]||k)+'」は、0以上の数字でご入力ください。',false);i.focus();return}p[k]=n}}
+  const {error}=await sb.from('contractor_prices').update({prices:p,updated_at:new Date().toISOString()}).eq('contractor_id',me.id);
+  if(error){say('#prMsg','保存できませんでした。時間をおいて、もう一度お試しください。',false);return}
+  say('#prMsg','保存しました（'+Object.keys(p).length+'項目を御社の値で計算します）。',true);
+});
+
+(async()=>{
+  try{await loadDefs()}catch(e){$('#boot').textContent='読み込めませんでした。ページを再読み込みしてください。';return}
+  let first=true;
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='SIGNED_OUT'){if(ev==='SIGNED_IN'&&!first&&me)return;first=false;setTimeout(()=>start(session),0)}});
+})();
+}
+</script>
+</body>
+</html>
