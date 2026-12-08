@@ -49,6 +49,7 @@ section.gray{background:var(--bg)}
 h2{font-size:clamp(22px,3.4vw,32px);text-align:center;margin:0 0 8px;color:var(--navy)}
 .sub{text-align:center;color:var(--sub);margin:0 0 36px}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+#flow .steps{grid-template-columns:repeat(3,1fr)}
 .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 18px;text-align:center}
 .step .n{width:36px;height:36px;border-radius:50%;background:var(--or);color:#fff;font-weight:800;display:grid;place-items:center;margin:0 auto 10px}
 .step h3{margin:0 0 6px;font-size:17px;color:var(--navy)}
@@ -306,14 +307,22 @@ footer th{color:#9fb5ca}
       <label><input type="checkbox" id="cRoof" checked> 屋根塗装</label>
       <label><input type="checkbox" id="cFlat" checked> 屋上・ベランダ防水</label>
     </div>
+    <p class="sub" style="margin:18px 0 8px">あわせて気になることがあれば、お選びください（任意）。現地調査で確認し、お見積もりに含めます。</p>
+    <div class="works" id="extras">
+      <label><input type="checkbox" value="雨樋の破損・ゆがみ"> 雨樋の破損・ゆがみ</label>
+      <label><input type="checkbox" value="屋根の板金（棟板金）の浮き・さび"> 屋根の板金の浮き・さび</label>
+      <label><input type="checkbox" value="雨漏り"> 雨漏り</label>
+      <label><input type="checkbox" value="外壁のひび割れ"> 外壁のひび割れ</label>
+      <label><input type="checkbox" value="目地（コーキング）の割れ"> 目地（コーキング）の割れ</label>
+    </div>
     <div class="qs">
       <label>築年数<select id="qAge"><option value="10">10年以内</option><option value="20">11〜20年</option><option value="30">21〜30年</option><option value="31">31年以上</option><option value="unk" selected>わからない</option></select></label>
       <label>前回の外壁・屋根の塗装<select id="qLast"><option value="never">塗ったことがない（新築のまま）</option><option value="recent">15年以内に塗った</option><option value="old">15年以上前に塗った</option><option value="unk" selected>わからない</option></select></label>
       <label id="qBalL">ベランダ・屋上の床の状態<select id="qBal"><option value="tc">目立った傷みはない（表面の塗り直し）</option><option value="full">ひび割れ・はがれ・雨漏りがある（防水のやり直し）</option><option value="unk" selected>わからない</option></select></label>
     </div>
     <p class="note" id="qNote"></p>
-    <div class="free">✓ 試作版のため、お名前やご連絡先のご入力は不要です。</div>
-    <div class="shield">🔒 <span>ご入力いただいたご住所は、住所検索（Google・国土地理院）と地図の表示にのみ使用し、当サイトで保存することはございません。</span></div>
+    <div class="free">✓ 概算の確認だけなら、お名前やご連絡先のご入力は不要です。</div>
+    <div class="shield">🔒 <span>概算の表示では、ご住所は住所検索（Google・国土地理院）と地図の表示にのみ使用し、保存いたしません。保存するのは、概算画面から「相談を送る」を選ばれた場合だけです。</span></div>
     <p class="note" id="err3" style="color:#c0392b;font-weight:700"></p>
     <div class="btns"><button class="ghost" data-go="2">← 戻る</button><button class="cta" id="toResult">概算を確認する →</button></div>
   </div>
@@ -343,7 +352,7 @@ footer th{color:#9fb5ca}
     <div class="btns"><button class="ghost" data-go="2">← 条件を変更する</button></div>
     <div class="ldbox" id="leadBox" hidden><h4 id="leadT"></h4><p>この概算の内容をそのまま送って、現地調査やご質問のご相談ができます。</p>
       <label>お名前<input id="ldName" autocomplete="name"></label><label>電話番号またはメールアドレス（必須）<input id="ldTel" autocomplete="tel"></label><label>ご希望・ご質問（任意）<textarea id="ldMsg" rows="3"></textarea></label>
-      <div class="ldb"><button class="cta" id="ldSend" type="button">この内容で相談を送る</button><a class="ghost" id="ldTelA" hidden>電話で相談する</a><button class="ghost" id="ldCopy" type="button">内容をコピーする</button></div>
+      <div class="ldb"><button class="cta" id="ldSend" type="button">この内容で相談を送る</button><a class="ghost" id="ldTelA" hidden>電話で相談する</a><button class="ghost" id="ldCopy" type="button">内容をコピーする</button><a class="ghost" id="ldLine" hidden target="_blank" rel="noopener" style="background:#06c755;border-color:#06c755;color:#fff">LINEで相談する（写真も送れます）</a></div>
       <p class="note" id="ldNote"></p></div>
     <div class="soon" id="soonBox"><h4>無料の現地調査について</h4><p>現在、岡山県内の施工業者との提携を準備しております。提携開始後は、この画面から無料の現地調査をお申し込みいただけるようになります。施工業者の方は<a href="for-business.html">業者の方へ</a>をご覧ください。</p></div>
     <p class="note">※ 表示金額は、航空写真と一般的な単価をもとに算出した概算です。実際の金額は、建物の劣化状況・足場の設置条件・下地補修の範囲などにより変動いたします。正式なお見積もりは、現地調査のうえでご提示いたします。</p>
@@ -359,6 +368,24 @@ footer th{color:#9fb5ca}
     <div class="step"><div class="n">2</div><h3>屋根のご確認</h3><p>航空写真でご自宅の屋根をご確認いただきます。</p></div>
     <div class="step"><div class="n">3</div><h3>工事内容の選択</h3><p>外壁・屋根・防水の中からお選びください。</p></div>
     <div class="step"><div class="n">4</div><h3>概算のご提示</h3><p>グレード別の金額と内訳を表示いたします。</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="flow"><div class="wrap">
+  <h2>ご相談から工事までの流れ</h2>
+  <p class="sub">概算をご覧になったあと、ご希望の方だけ、無料でご相談いただけます。</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>ご相談</h3><p>概算画面から、ご連絡先を添えてご相談ください。</p></div>
+    <div class="step"><div class="n">2</div><h3>お打合せ</h3><p>運営者からご連絡し、お電話・ビデオ通話などで、ご希望とご予算を伺います。お写真があると、より正確にご案内できます。</p></div>
+    <div class="step"><div class="n">3</div><h3>現地調査</h3><p>ご予約の日時に、建物の外部だけを調査します。室内には入りません。</p></div>
+    <div class="step"><div class="n">4</div><h3>お見積もり</h3><p>塗料のグレード別に、書面でお見積もりをお出しします。どのグレードにするかは、お客様がお選びください。</p></div>
+    <div class="step"><div class="n">5</div><h3>ご契約・工事</h3><p>内容にご納得いただけた場合のみ、書面でご契約のうえ着工します。</p></div>
+    <div class="step"><div class="n">6</div><h3>完了確認</h3><p>工事前後の写真で仕上がりをご報告し、ご一緒に確認します。</p></div>
+  </div>
+  <div class="why" style="margin-top:22px">
+    <div><h3>保証について</h3><p>工事の保証の内容と期間は、ご契約前に、お見積書とあわせて書面でお示しします。</p></div>
+    <div><h3>お見積もり後のお断りも自由です</h3><p>ご相談・現地調査・お見積もりは無料です。お見積もりをご覧になってから、お断りいただいてもかまいません。</p></div>
+    <div><h3>窓口はひとつ</h3><p>お打合せからお引き渡しまで、ヤネミル岡山の運営者が窓口になります。施工は、岡山県内の施工業者が担当します。</p></div>
   </div>
 </div></section>
 
@@ -462,7 +489,7 @@ let CT=null; // {name,tel,works,show_breakdown}：サーバーから読み込め
 const BASEP=()=>({...DEF});
 let P={...BASEP(),...store.get(PKEY,{})};
 const GR={si:{n:'シリコン',y:'耐用 約10〜13年',life:11.5,f:'価格を抑えたい方に。もっとも多く選ばれている定番の塗料です'},fu:{n:'フッ素',y:'耐用 約15〜20年',life:17.5,f:'次の塗り替えまでの期間を延ばしたい方に。日差しに強い塗料です'},mu:{n:'無機',y:'耐用 約20年〜',life:22,f:'できるだけ長く持たせたい方に。色あせや汚れに強い塗料です'}};
-let grade='si';
+let grade='fu';
 // 地域による調整（倉敷市=1.00）。
 // ①半径25km以内にある建設業の事業所数（令和3年経済センサス‐活動調査、町丁・大字別を市町村ごとに合計。秘匿の地区は1事業所として計算）
 //   が倉敷より少ないほど高め：-0.03×log10(25km圏の事業所数÷倉敷の25km圏の事業所数)
@@ -602,7 +629,7 @@ function render(){
     (r.adj?`<tr><td>地域の相場による調整（${esc(r.city)} ×${r.rf.toFixed(2)}）</td><td></td><td></td><td class="num">${r.adj<0?'−':''}${yen(Math.abs(r.adj))}</td></tr>`:'')+
     `<tr><td>諸経費</td><td class="num">一式</td><td class="num">${P.keihi}%</td><td class="num">${yen(r.kei)}</td></tr><tr><td>消費税（10%）</td><td></td><td></td><td class="num">${yen(r.tax)}</td></tr><tr><td><b>合計</b></td><td></td><td></td><td class="num"><b>${yen(r.tot)}</b></td></tr>`;
   const anyPaint=$('#cWall').checked||($('#cRoof').checked&&r.roofA>0);
-  $('#tiers').innerHTML=anyPaint?Object.keys(GR).map(g=>{const t=compute(g).tot;return `<button class="tier${g===grade?' sel':''}" data-g="${g}">${g==='fu'?'<span class="badge">人気</span>':''}<h4>${GR[g].n}</h4><div class="p">${man(t)}</div><div class="y">${GR[g].y}</div><div class="pp">1年あたり 約${man(t/GR[g].life)}</div><div class="f">${GR[g].f}</div></button>`}).join('')+'<p class="note" style="grid-column:1/-1;margin:0">どのグレードも、足場・洗浄・シーリング・付帯部の内容は同じです。違うのは外壁・屋根に塗る塗料です。1年あたりの金額は、耐用年数の目安で割ったものです。保証の年数は業者によって異なります。</p>':'';
+  $('#tiers').innerHTML=anyPaint?Object.keys(GR).map(g=>{const t=compute(g).tot;return `<button class="tier${g===grade?' sel':''}" data-g="${g}">${g==='fu'?'<span class="badge">おすすめ</span>':''}<h4>${GR[g].n}</h4><div class="p">${man(t)}</div><div class="y">${GR[g].y}</div><div class="pp">1年あたり 約${man(t/GR[g].life)}</div><div class="f">${GR[g].f}</div></button>`}).join('')+'<p class="note" style="grid-column:1/-1;margin:0">どのグレードも、足場・洗浄・シーリング・付帯部の内容は同じです。違うのは外壁・屋根に塗る塗料です。1年あたりの金額は、耐用年数の目安で割ったものです。保証の年数は業者によって異なります。</p>':'';
   return r;
 }
 $('#tiers').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;grade=b.dataset.g;render()});
@@ -755,7 +782,7 @@ function initMap(){
   window.addEventListener('resize',drawMap);
 }
 function onMapClick(ll){
-  if(clickMode==='pick'){pickAt(ll.lat,ll.lng,true);return}
+  if(clickMode==='pick'){pin={lat:ll.lat,lng:ll.lng};pickAt(ll.lat,ll.lng,true);drawMap();return}
   bld=null;l2=null;autoFl=null;pts.push(ll);drawTrace()}
 let gSync=false,gDrag=false;
 function gReadPath(){return gPoly.getPath().getArray().map(q=>({lat:q.lat(),lng:q.lng()}))}
@@ -820,7 +847,7 @@ async function startTrace(lat,lng,title,src,approx){
     V={lat,lng,z:19};pin={lat,lng};pts=[];bld=null;l2=null;autoFl=null;gMoved=false;
     if(src==='google'){
       $('#map').hidden=false;$('#lmap').hidden=true;
-      $('#p2sub').innerHTML=approx?'Googleの航空写真を表示しています。<b>赤いピンの付近にあるご自宅</b>の屋根をご確認ください。':'Googleの航空写真を表示しています。<b>赤いピンの位置にあるご自宅</b>の屋根をご確認ください。';
+      $('#p2sub').innerHTML='Googleの航空写真を表示しています。<b>ピンの位置がご自宅の屋根と合っているか</b>ご確認ください。ずれている場合は、<b>ご自宅の屋根をタップ</b>すると、ピンと計測する屋根がそこに移動します。';
       if(!gm){gm=new google.maps.Map($('#map'),{mapTypeId:'satellite',tilt:0,zoom:approx?20:21,center:{lat,lng},streetViewControl:false,fullscreenControl:false,mapTypeControl:false,rotateControl:false,clickableIcons:false,gestureHandling:'greedy'});
         gm.addListener('click',e=>onMapClick({lat:e.latLng.lat(),lng:e.latLng.lng()}))}
       else{gm.setCenter({lat,lng});gm.setZoom(approx?20:21)}
@@ -832,9 +859,9 @@ async function startTrace(lat,lng,title,src,approx){
     $('#msg').textContent='';go(2);
     $('#where').textContent=place;
     $('#hint').textContent=approx
-      ?'※ このご住所は番地付近までの精度です。ピンの近くにご自宅がない場合は、地図を動かして、ご自宅の屋根をタップしてください。'
+      ?'※ このご住所は番地付近までの精度です。住所から出したピンは、数十mずれることがあります。ピンの近くにご自宅がない場合は、地図を動かして、ご自宅の屋根をタップしてください。'
       :src==='google'
-      ?'※ オレンジ色の枠が写真の屋根と1〜2mずれている場合は、枠をドラッグして合わせてください（面積は変わりません）。形が違うときは「角を動かして形を調整する」を押してください。'
+      ?'※ 住所から出したピンは、少しずれることがあります。ご自宅と違う建物が選ばれているときは、ご自宅の屋根をタップしてください。オレンジ色の枠が写真の屋根と1〜2mずれている場合は、枠をドラッグして合わせてください（面積は変わりません）。形が違うときは「角を動かして形を調整する」を押してください。'
       :'※ このご住所は番地付近までの精度となります。ピンの位置がずれている場合は、地図をドラッグしてご自宅を探してください。';
     $('#flNote').textContent='';
     // 3D都市モデルは市町村の一部だけ整備されている場合があるため、地点ごとに確認する
@@ -1273,7 +1300,7 @@ function drawCT(q){
     (sb?`<tr><td>諸経費</td><td class="num">一式</td><td class="num">${q.keihi}%</td><td class="num">${yen(q.kei)}</td></tr><tr><td>消費税（10%）</td><td></td><td></td><td class="num">${yen(q.tax)}</td></tr>`:'')+
     `<tr><td><b>合計（税込）</b></td><td></td><td></td><td class="num"><b>${yen(tot)}</b></td></tr>`;
   const anyPaint=$('#cWall').checked||($('#cRoof').checked&&q.roofA>0);
-  $('#tiers').innerHTML=anyPaint?Object.keys(GR).map(g=>`<button class="tier${g===grade?' sel':''}" data-g="${g}">${g==='fu'?'<span class="badge">人気</span>':''}<h4>${GR[g].n}</h4><div class="p">${man(q.tots[g])}</div><div class="y">${GR[g].y}</div><div class="pp">1年あたり 約${man(q.tots[g]/GR[g].life)}</div><div class="f">${GR[g].f}</div></button>`).join('')+'<p class="note" style="grid-column:1/-1;margin:0">どのグレードも、足場・洗浄・シーリング・付帯部の内容は同じです。違うのは外壁・屋根に塗る塗料です。1年あたりの金額は、耐用年数の目安で割ったものです。保証の年数は業者によって異なります。</p>':'';
+  $('#tiers').innerHTML=anyPaint?Object.keys(GR).map(g=>`<button class="tier${g===grade?' sel':''}" data-g="${g}">${g==='fu'?'<span class="badge">おすすめ</span>':''}<h4>${GR[g].n}</h4><div class="p">${man(q.tots[g])}</div><div class="y">${GR[g].y}</div><div class="pp">1年あたり 約${man(q.tots[g]/GR[g].life)}</div><div class="f">${GR[g].f}</div></button>`).join('')+'<p class="note" style="grid-column:1/-1;margin:0">どのグレードも、足場・洗浄・シーリング・付帯部の内容は同じです。違うのは外壁・屋根に塗る塗料です。1年あたりの金額は、耐用年数の目安で割ったものです。保証の年数は業者によって異なります。</p>':'';
   $('#varNote').textContent='数量は、航空写真と地図から測った面積で計算しています。〔現地で確定〕の項目は、傷み具合を見ないと決められないため、現地調査で金額が決まります。';
   $('#varNote').hidden=!q.lines.some(l=>varyOf(l[0]));
   $('#basis').textContent=`算出の根拠：屋根 ${m2(q.roofA)}、外壁 ${m2(q.wallA)}、屋上・ベランダ ${m2(q.flatA)} として、${CT.name}の単価で計算しました。`+(sb?'':'項目ごとの単価と金額は、この業者の方針により表示していません。');
@@ -1303,16 +1330,30 @@ function applyCT(){
   if(Array.isArray(CT.works)){$('#cWall').checked=CT.works.includes('wall');$('#cRoof').checked=CT.works.includes('roof');$('#cFlat').checked=CT.works.includes('flat')}
   syncQ();render();
 }
+const extrasText=()=>[...document.querySelectorAll('#extras input:checked')].map(e=>e.value).join('、');
+function lineURL(){
+  const id=String(window.YANE_LINE||'').trim();if(!id)return'';
+  const W=[$('#cWall').checked&&'外壁塗装',$('#cRoof').checked&&'屋根塗装',$('#cFlat').checked&&'屋上・ベランダ防水'].filter(Boolean),x=extrasText();
+  let tot='';try{tot=CT?(ctQ?yen(ctQ.q.tots[grade]):''):man(compute(grade).tot)}catch(e){}
+  const t=['ヤネミル岡山で概算を見て、相談したいです。','ご住所：'+(place||'（未入力）'),'ご希望の工事：'+(W.join('・')||'—')+'（'+GR[grade].n+'）',tot&&'概算：約'+tot,x&&'気になること：'+x,'（屋根・外壁・ベランダの写真をこのあと送ります）'].filter(Boolean).join('\n');
+  return 'https://line.me/R/oaMessage/'+encodeURIComponent(id)+'/?'+encodeURIComponent(t)}
+function applyOwn(){
+  $('#leadBox').hidden=false;$('#soonBox').hidden=true;$('#ldCopy').hidden=true;
+  $('#leadT').textContent='ヤネミル岡山に無料で相談する（現地調査・正式なお見積もり）';
+  $('#ldNote').textContent='「この内容で相談を送る」を押すと、ご入力の内容・ご住所・この概算の内容が、ヤネミル岡山の運営者に届きます。運営者からご連絡し、お打合せのうえ、ご希望に応じて現地調査とお見積もりを行います（現地調査・施工を担当する施工業者にも、そのために必要な範囲で共有します）。ご相談・お見積もりは無料で、ご契約を求めることはございません。';
+  if(window.YANE_LINE){$('#ldLine').hidden=false}}
+document.addEventListener('click',e=>{const a=e.target.closest('#ldLine');if(a)a.href=lineURL()},true);
 $('#ldSend').addEventListener('click',async()=>{
   const b=$('#ldSend'),n=$('#ldNote'),contact=$('#ldTel').value.trim();
   if(!contact){n.textContent='電話番号かメールアドレスをご入力ください。';n.style.color='#c0392b';$('#ldTel').focus();return}
   b.disabled=true;b.textContent='送信中…';n.style.color='';
-  try{await api({action:'lead',c:CID,grade,state:snap(true),name:$('#ldName').value,contact,message:$('#ldMsg').value});
-    b.textContent='送信しました';n.textContent='ご相談を'+CT.name+'に送信しました。担当者からのご連絡をお待ちください。'}
+  const x=extrasText(),msg=[x&&'【あわせて気になること】'+x,$('#ldMsg').value.trim()].filter(Boolean).join('\n');
+  try{await api({action:'lead',c:CT?CID:'yanemiru',grade,state:snap(true),name:$('#ldName').value,contact,message:msg});
+    b.textContent='送信しました';n.textContent=CT?'ご相談を'+CT.name+'に送信しました。担当者からのご連絡をお待ちください。':'ご相談を受け付けました。ヤネミル岡山の運営者からご連絡いたします。'+(window.YANE_LINE?'屋根・外壁・ベランダの写真を「LINEで相談する」から送っていただくと、お打合せがスムーズです。':'')}
   catch(e){b.disabled=false;b.textContent='この内容で相談を送る';n.style.color='#c0392b';n.textContent=e.message==='busy'?'ただいま送信が混み合っています。しばらくしてからもう一度お試しください。':'送信できませんでした。通信の状態をご確認のうえ、もう一度お試しください。'}
 });
 $('#ldCopy').addEventListener('click',async()=>{const b=$('#ldCopy');try{await navigator.clipboard.writeText(leadText());b.textContent='コピーしました'}catch(e){b.textContent='コピーできませんでした'}setTimeout(()=>{b.textContent='内容をコピーする'},2000)});
-if(CID)api({action:'info',c:CID}).then(i=>{CT=i;applyCT()}).catch(()=>{$('#msg').textContent='この業者のページは見つかりませんでした。通常の概算を表示しています。'});
+if(CID)api({action:'info',c:CID}).then(i=>{CT=i;applyCT()}).catch(()=>{$('#msg').textContent='この業者のページは見つかりませんでした。通常の概算を表示しています。';applyOwn()});else applyOwn();
 $('#expP').addEventListener('click',()=>{const d={};for(const k of Object.keys(DEF))if(P[k]!==DEF[k])d[k]=P[k];const o=$('#expOut');o.hidden=false;o.value=JSON.stringify(d);o.focus();o.select()});
 if(/[?&]admin\b/.test(location.search))$('#admin').hidden=false;
 renderPrices();renderRegions();renderLeads();segs=DEMO.map(toSeg);
