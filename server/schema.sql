@@ -71,3 +71,7 @@ alter table public.contractors add column if not exists reg_fails integer not nu
 revoke select on public.contractors from authenticated;
 grant select (id, name, tel, works, show_breakdown, active, created_at) on public.contractors to authenticated;
 -- 登録コードの発行：update public.contractors set reg_code_hash = encode(sha256(convert_to('コード（大文字）','UTF8')),'hex'), reg_fails = 0 where id = '業者ID';
+
+-- ===== 本サイト（?c= なし）の相談の受付先（2026-12-08 追加）=====
+insert into public.contractors (id, name, works, region, show_breakdown) values ('yanemiru', 'ヤネミル岡山', '["wall","roof","flat"]', true, false) on conflict (id) do nothing;
+insert into public.contractor_prices (contractor_id, prices) values ('yanemiru', '{}') on conflict (contractor_id) do nothing;
