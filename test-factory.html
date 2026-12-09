@@ -1253,7 +1253,7 @@ function takeShape(mp,T,pick){ // 計算結果（複数の形）から1つを選
 const bigMsg=(a,pl)=>'<b>大きな建物（屋根 約'+Math.round(a).toLocaleString('ja-JP')+'㎡）を'+(pl?'3D都市モデル':'国土地理院の地図データ')+'から読み込みました。</b>工場・倉庫などでは、隣の棟までまとめて1つの建物になっていることがあります。航空写真とオレンジ色の範囲を見比べて、広すぎるときは下の<b>「屋根の範囲を調整する」</b>で整えてください。';
 function fitShape(){ // 大きな建物を選んだときは、建物全体が見えるように地図の縮尺を合わせる
   if(pts.length<3)return;
-  if(basemap==='google'&&gm){const b=new google.maps.LatLngBounds();pts.forEach(q=>b.extend(q));gm.fitBounds(b,30);return}
+  if(basemap==='google'&&gm){const b=new google.maps.LatLngBounds();pts.forEach(q=>b.extend(q));gm.fitBounds(b,{top:110,right:30,bottom:30,left:30});return}
   const el=$('#lmap'),W=el.clientWidth-60,H=el.clientHeight-60;if(W<=0)return;
   const la=pts.map(q=>q.lat),ln=pts.map(q=>q.lng);let z=21;
   for(;z>15;z--){const a=proj(Math.max(...la),Math.min(...ln),z),b=proj(Math.min(...la),Math.max(...ln),z);if(b.x-a.x<=W&&b.y-a.y<=H)break}
@@ -1354,11 +1354,11 @@ async function bigNear(lat,lng){
 function traceSegs(){
   if(mode!=='trace')return;
   const l2f=l2?l2.segs.filter(s=>s.pitch<5).reduce((a,s)=>a+s.ground,0):0;
-  if(!$('#tBal').disabled&&l2f<2){const v=$('#tBal').value;balUser=v==='u'?4*JO:(+v||0)*JO}
+  if(!$('#tBal').disabled&&l2f<2){const v=$('#tBal').value;balUser=v==='u'?(polyArea(pts)>BIG_ROOF?0:4*JO):(+v||0)*JO} // 大きな建物（工場など）は、わからないときベランダを足さない
   const g=netArea(),flat=$('#tShape').value==='flat',pv=$('#tPitch').value,sun=pv==='4u'&&g>BIG_ROOF?3:(parseFloat(pv)||4),bal=l2f>=2?0:balUser;
   const l2flat=l2?l2.segs.filter(s=>s.pitch<5).reduce((a,s)=>a+s.ground,0):0;
   $('#tPitch').disabled=flat||!!l2;$('#tShape').disabled=!!l2;$('#tBal').disabled=l2flat>=2;
-  $('#tBalM').textContent=l2flat>=2?'3Dデータで約'+Math.round(l2flat)+'㎡を計測':($('#tBal').value==='u'?'4畳くらいとして概算':'');
+  $('#tBalM').textContent=l2flat>=2?'3Dデータで約'+Math.round(l2flat)+'㎡を計測':($('#tBal').value==='u'?(polyArea(pts)>BIG_ROOF?'大きな建物のため、ベランダなしとして概算':'4畳くらいとして概算'):'');
   segs=[];
   if(l2){segs=l2.segs.map(s=>toSeg({...s}));
     if(l2flat>=2){} // 3Dデータの平らな部分（屋上・ベランダ）を実測値として使う
@@ -1370,7 +1370,7 @@ function traceSegs(){
 function drawTrace(){
   traceSegs();drawMap();
   const g=netArea();$('#tArea').style.color='';eUI();
-  const ex=(holes.length?'（除いた部分 約'+m2(holesArea())+'を差し引き済み）':'')+($('#tShape').value!=='flat'&&$('#tPitch').value==='4u'&&g>BIG_ROOF&&!l2?'（傾きがわからないため、大きな建物の屋根は3寸として計算）':'');
+  const ex=(holes.length?'（屋根の中で除いた部分 約'+m2(holesArea())+'も差し引き済み）':'')+($('#tShape').value!=='flat'&&$('#tPitch').value==='4u'&&g>BIG_ROOF&&!l2?'（傾きがわからないため、大きな建物の屋根は3寸として計算）':'');
   if(basemap==='google'&&gMoved&&pts.length>=3){$('#tArea').textContent='屋根の水平投影面積：'+m2(g)+(editHist.length?'（範囲を調整済み）':'（枠の位置を調整済み）')+ex+(l2?'（屋根の形・勾配は3Dデータの実測値を使用）':'');render();return}
   $('#tArea').textContent=pts.length<3?`指定した角：${pts.length}か所（3か所以上で面積を算出します）`:`屋根の水平投影面積：${m2(g)}`+ex+(l2?'（屋根の形・勾配は3Dデータの実測値を使用）':'');
   render();
