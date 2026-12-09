@@ -94,6 +94,9 @@ h2{font-size:clamp(22px,3.4vw,32px);text-align:center;margin:0 0 8px;color:var(-
 .ebox button[aria-pressed=true]{background:#f26b1d;border-color:#f26b1d;color:#fff}
 .ebox button.go{background:#16704d;border-color:#16704d;color:#fff}
 .ebox p{margin:8px 0 0}
+#eHud{position:absolute;left:8px;right:58px;top:8px;z-index:4;background:rgba(255,255,255,.96);border:2px solid #d32f2f;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.55;color:#5a1d00;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#eHud p{margin:0}#eHud .hb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#eHud button{background:#fff;border:1.5px solid #e0a57c;border-radius:8px;padding:5px 10px;font-weight:800;font-size:13px;color:#7a3208;min-height:34px}#eHud button.go{background:#16704d;border-color:#16704d;color:#fff}
 .fln{font-size:12px;color:var(--sub);margin-left:6px}
 .areas span.auto2{border-color:#1f9d6b;color:#16704d;font-weight:700}
 .legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:0 0 16px}
@@ -250,7 +253,7 @@ footer th{color:#9fb5ca}
   <div class="pane" id="p2">
     <h2>こちらの屋根でお間違いないでしょうか</h2>
     <p class="sub" id="p2sub">航空写真から該当する屋根を特定しました。色付きの部分が計測対象の屋根です（<span style="color:var(--or)">■</span>傾斜屋根 <span style="color:var(--blue)">■</span>陸屋根・ベランダ）。</p>
-    <div class="mapbox"><div id="map" hidden></div><div id="lmap" hidden></div><div id="demo"></div><div id="map3d" hidden><div id="m3wrap"></div><div class="m3b"><button type="button" id="m3L">◀ 回す</button><button type="button" id="m3R">回す ▶</button><button type="button" id="m3X">写真に戻る</button></div></div></div>
+    <div class="mapbox"><div id="eHud" hidden><p id="eHudMsg"></p><div class="hb"><button type="button" class="go" id="eOk2" hidden>この範囲を除く</button><button type="button" id="eBack2" hidden>最後の点を消す</button><button type="button" id="eEnd2">調整を終える</button></div></div><div id="map" hidden></div><div id="lmap" hidden></div><div id="demo"></div><div id="map3d" hidden><div id="m3wrap"></div><div class="m3b"><button type="button" id="m3L">◀ 回す</button><button type="button" id="m3R">回す ▶</button><button type="button" id="m3X">写真に戻る</button></div></div></div>
     <div class="auto" id="autoBox" hidden></div>
     <div class="ebox" id="eBox" hidden><div class="eh">屋根の範囲を調整する <small>（工場・倉庫などで、隣の棟や別の屋根まで入っているとき）</small></div><div class="eb"><button type="button" id="eSplit" aria-pressed="false">✂ 線で切り分ける</button><button type="button" id="eCut" aria-pressed="false">▭ 一部を除く</button><button type="button" id="eUndo" hidden>↶ 1つ前の形に戻す</button></div><p id="eMsg"></p><div class="eb" id="eAct" hidden><button type="button" class="go" id="eOk" hidden>この範囲を除く</button><button type="button" id="eBack" hidden>最後の点を消す</button><button type="button" id="eEnd">調整を終える</button></div></div>
     <div class="cands" id="candBox" hidden></div>
@@ -1253,7 +1256,8 @@ function pushHist(){editHist.push({pts:pts.slice(),holes:holes.map(h=>h.slice())
 function setEdit(m){ // m: 'split'（線で切り分ける）/ 'cut'（一部を除く）/ null（終える）
   cutPts=[];gEdit=false;
   if(m){if(clickMode!=='split'&&clickMode!=='cut')preEdit=clickMode;clickMode=m}else if(clickMode==='split'||clickMode==='cut')clickMode=preEdit||'pick';
-  loadPC().catch(e=>{$('#eMsg').textContent=e.message});eUI();drawMap()}
+  loadPC().catch(e=>{$('#eMsg').textContent=e.message});eUI();drawMap();
+  if(m){const r=document.querySelector('.mapbox').getBoundingClientRect();if(r.top<60||r.bottom>innerHeight)window.scrollTo({top:scrollY+r.top-70,behavior:'smooth'})}}
 let preEdit='pick';
 function eUI(){
   const box=$('#eBox');if(!box)return;
@@ -1262,7 +1266,9 @@ function eUI(){
   $('#eSplit').setAttribute('aria-pressed',String(m==='split'));$('#eCut').setAttribute('aria-pressed',String(m==='cut'));
   $('#eUndo').hidden=!editHist.length;
   const act=m==='split'||m==='cut';$('#eAct').hidden=!act;
-  $('#eOk').hidden=!(m==='cut'&&cutPts.length>=3);$('#eBack').hidden=!(act&&cutPts.length>0&&!(m==='split'&&cutPts.length>=2));
+  $('#eOk').hidden=$('#eOk2').hidden=!(m==='cut'&&cutPts.length>=3);$('#eBack').hidden=$('#eBack2').hidden=!(act&&cutPts.length>0&&!(m==='split'&&cutPts.length>=2));
+  $('#eHud').hidden=!act; // 地図の上にも、今やることを短く出す（スマホで地図を見ながら操作できるように）
+  $('#eHudMsg').innerHTML=m==='split'?(cutPts.length<2?`<b>✂ 棟の境目に線を引きます。</b>線の${cutPts.length?'終わり':'始まり'}をタップ（${cutPts.length+1}/2）`:'<b>残したい屋根の側をタップしてください。</b>'):m==='cut'?`<b>▭ 除く部分の角を順にタップ</b>（今 ${cutPts.length} か所${cutPts.length>=3?'。囲えたら「この範囲を除く」':''}）`:'';
   $('#eMsg').innerHTML=m==='split'
     ?(cutPts.length<2?`<b>棟の境目に沿って、線の${cutPts.length?'終わり':'始まり'}をタップしてください。</b>（${cutPts.length+1}/2）航空写真で、屋根の色やつなぎ目が変わるところが境目です。`
       :'<b>残したい屋根の側をタップしてください。</b>線の反対側が範囲から外れます。')
@@ -1288,7 +1294,6 @@ async function editClick(ll){
 async function applyCut(){
   if(cutPts.length<3)return;
   try{const pc=await loadPC(),T=lxy(pts[0].lat);
-    const keep=pts.length?{lat:pts.reduce((s,p)=>s+p.lat,0)/pts.length,lng:pts.reduce((s,p)=>s+p.lng,0)/pts.length}:null;
     const mp=pc.difference(shapeXY(T),[closeR(cutPts.map(T.to))]);
     pushHist();
     if(!takeShape(mp,T,null)){editHist.pop();$('#eMsg').textContent='屋根がすべて除かれてしまうため、この範囲は除けません。';return}
@@ -1317,7 +1322,8 @@ function gEditDraw(){ // Googleの航空写真で、調整中の線・点を描�
 $('#eSplit').addEventListener('click',()=>setEdit(clickMode==='split'?null:'split'));
 $('#eCut').addEventListener('click',()=>setEdit(clickMode==='cut'?null:'cut'));
 $('#eEnd').addEventListener('click',()=>setEdit(null));
-$('#eOk').addEventListener('click',applyCut);
+$('#eOk').addEventListener('click',applyCut);$('#eOk2').addEventListener('click',applyCut);
+$('#eEnd2').addEventListener('click',()=>setEdit(null));$('#eBack2').addEventListener('click',()=>{cutPts.pop();eUI();drawMap()});
 $('#eBack').addEventListener('click',()=>{cutPts.pop();eUI();drawMap()});
 $('#eUndo').addEventListener('click',()=>{const h=editHist.pop();if(!h)return;pts=h.pts;holes=h.holes;l2=h.l2;gMoved=h.gMoved;cutPts=[];drawTrace();eUI()});
 // ご住所の位置に大きな建物（工場・倉庫など）があるのに、住宅の大きさの建物が選ばれたときは、その建物も選べるようにする
