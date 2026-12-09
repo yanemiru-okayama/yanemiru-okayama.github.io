@@ -95,6 +95,7 @@ h2{font-size:clamp(22px,3.4vw,32px);text-align:center;margin:0 0 8px;color:var(-
 .ebox button.go{background:#16704d;border-color:#16704d;color:#fff}
 .ebox p{margin:8px 0 0}
 #eHud{position:absolute;left:8px;right:58px;top:8px;z-index:4;background:rgba(255,255,255,.96);border:2px solid #d32f2f;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.55;color:#5a1d00;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+@media(max-width:700px){.mapbox.editing{aspect-ratio:auto;height:68vh}#eHud{font-size:12px;right:52px}}
 #eHud p{margin:0}#eHud .hb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #eHud button{background:#fff;border:1.5px solid #e0a57c;border-radius:8px;padding:5px 10px;font-weight:800;font-size:13px;color:#7a3208;min-height:34px}#eHud button.go{background:#16704d;border-color:#16704d;color:#fff}
 .fln{font-size:12px;color:var(--sub);margin-left:6px}
@@ -1274,6 +1275,7 @@ function eUI(){
   $('#eUndo').hidden=!editHist.length;
   const act=m==='split'||m==='cut';$('#eAct').hidden=!act;
   $('#eOk').hidden=$('#eOk2').hidden=!(m==='cut'&&cutPts.length>=3);$('#eBack').hidden=$('#eBack2').hidden=!(act&&cutPts.length>0&&!(m==='split'&&cutPts.length>=2));
+  {const mb=document.querySelector('.mapbox');if(mb.classList.contains('editing')!==act){mb.classList.toggle('editing',act);setTimeout(drawMap,60)}} // スマホでは、調整中だけ地図を縦に大きくする
   $('#eHud').hidden=!act; // 地図の上にも、今やることを短く出す（スマホで地図を見ながら操作できるように）
   $('#eHudMsg').innerHTML=m==='split'?(cutPts.length<2?`<b>✂ 棟の境目に線を引きます。</b>線の${cutPts.length?'終わり':'始まり'}をタップ（${cutPts.length+1}/2）`:'<b>残したい屋根の側をタップしてください。</b>'):m==='cut'?`<b>▭ 除く部分の角を順にタップ</b>（今 ${cutPts.length} か所${cutPts.length>=3?'。囲えたら「この範囲を除く」':''}）`:'';
   $('#eMsg').innerHTML=m==='split'
