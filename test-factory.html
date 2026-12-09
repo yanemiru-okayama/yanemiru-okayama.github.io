@@ -1191,7 +1191,7 @@ async function pickAt(lat,lng,byClick){
       const gb=await gsiBuildingAt(lat,lng,byClick?6:45,!byClick);
       if(seq!==pickSeq)return;
       if(gb){resetEdits();pts=gb.ring.slice();gMoved=false;gEdit=false;gOrig={pts:pts.slice(),bld:null,l2:null,fl:null};bld=null;l2=null;autoFl=null;$('#flNote').textContent='（お選びください）';
-        if(gb.area>BIG_ROOF)autoMsg('warn',bigMsg(gb.area,false));
+        if(gb.area>BIG_ROOF){autoMsg('warn',bigMsg(gb.area,false));setTimeout(fitShape,0)}
         else if(gb.area<HOUSE_MIN)autoMsg('warn','<b>選ばれた建物は約'+Math.round(gb.area)+'㎡と小さく、物置や車庫の可能性があります。</b>地図上でご自宅の屋根をクリックして選び直してください。');
         else autoMsg('ok','<b>建物の形を、国土地理院の地図データから読み込みました。</b>屋根の面積 約'+Math.round(gb.area)+'㎡。この地域には建物の高さのデータがないため、<b>階数と屋根の形を下の欄でお選びください。</b><br>'+(byClick?'':(basemap==='google'&&!approxPin?'<b>ご住所の位置にある建物を選んでいます。</b>':'<b>ご住所の地点に近い建物を選んでいます。</b>番地までのご住所では、近くの別の建物が選ばれることがあります。'))+'別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。');
         drawTrace();nearCheck(gb.ring);return}
@@ -1202,7 +1202,7 @@ async function pickAt(lat,lng,byClick){
     $('#flNote').textContent=b.storeys?'（建物データより）':'（建物の高さ約'+b.height.toFixed(1)+'mから推定）';
     if(b.area<HOUSE_MIN){autoMsg('warn','<b>選ばれた建物は約'+Math.round(b.area)+'㎡と小さく、物置や車庫の可能性があります。</b>地図上でご自宅の屋根をクリックして選び直してください。');drawTrace();return}
     nearCheck(b.ring);
-    if(b.area>BIG_ROOF){autoMsg('warn',bigMsg(b.area,true));drawTrace();return}
+    if(b.area>BIG_ROOF){autoMsg('warn',bigMsg(b.area,true));drawTrace();fitShape();return}
     autoMsg('ok','<b>屋根の形と階数を自動で読み込みました。</b>屋根の面積 約'+Math.round(b.area)+'㎡、建物の高さ 約'+b.height.toFixed(1)+'m（推定'+fl+'階建て）。<br>別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。階数・屋根の形は下の欄で変更できます。');
     drawTrace();
     if(plateauLod2For(place)){
@@ -1251,6 +1251,13 @@ function takeShape(mp,T,pick){ // 計算結果（複数の形）から1つを選
   const un=r=>r.slice(0,-1).map(T.back);
   pts=un(best[0]);holes=best.slice(1).filter(h=>ringA(h)>=0.5).map(un);return true}
 const bigMsg=(a,pl)=>'<b>大きな建物（屋根 約'+Math.round(a).toLocaleString('ja-JP')+'㎡）を'+(pl?'3D都市モデル':'国土地理院の地図データ')+'から読み込みました。</b>工場・倉庫などでは、隣の棟までまとめて1つの建物になっていることがあります。航空写真とオレンジ色の範囲を見比べて、広すぎるときは下の<b>「屋根の範囲を調整する」</b>で整えてください。';
+function fitShape(){ // 大きな建物を選んだときは、建物全体が見えるように地図の縮尺を合わせる
+  if(pts.length<3)return;
+  if(basemap==='google'&&gm){const b=new google.maps.LatLngBounds();pts.forEach(q=>b.extend(q));gm.fitBounds(b,30);return}
+  const el=$('#lmap'),W=el.clientWidth-60,H=el.clientHeight-60;if(W<=0)return;
+  const la=pts.map(q=>q.lat),ln=pts.map(q=>q.lng);let z=21;
+  for(;z>15;z--){const a=proj(Math.max(...la),Math.min(...ln),z),b=proj(Math.min(...la),Math.max(...ln),z);if(b.x-a.x<=W&&b.y-a.y<=H)break}
+  V={lat:(Math.max(...la)+Math.min(...la))/2,lng:(Math.max(...ln)+Math.min(...ln))/2,z};drawMap()}
 function resetEdits(){holes=[];cutPts=[];editHist=[];if(clickMode==='split'||clickMode==='cut')clickMode='pick';eUI()}
 function pushHist(){editHist.push({pts:pts.slice(),holes:holes.map(h=>h.slice()),l2,gMoved});if(editHist.length>30)editHist.shift()}
 function setEdit(m){ // m: 'split'（線で切り分ける）/ 'cut'（一部を除く）/ null（終える）
