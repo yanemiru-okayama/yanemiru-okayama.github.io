@@ -87,6 +87,17 @@ h2{font-size:clamp(22px,3.4vw,32px);text-align:center;margin:0 0 8px;color:var(-
 .auto.info{background:#eef5fc;border:1px solid #c5dcf2;color:#1d4f80}
 .auto.warn{background:#fff8e6;border:1px solid #f3d48a;color:#7a5200}
 .auto b{font-weight:800}
+.ebox{border:1.5px solid #f3c9a8;background:#fff7f0;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.7}
+.ebox .eh{font-weight:800;color:#8a3c0b}.ebox .eh small{font-weight:600;color:#9a6a4a}
+.ebox .eb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ebox button{background:#fff;border:1.5px solid #e0a57c;border-radius:10px;padding:9px 14px;font-weight:800;font-size:15px;color:#7a3208;min-height:44px}
+.ebox button[aria-pressed=true]{background:#f26b1d;border-color:#f26b1d;color:#fff}
+.ebox button.go{background:#16704d;border-color:#16704d;color:#fff}
+.ebox p{margin:8px 0 0}
+#eHud{position:absolute;left:8px;right:58px;top:8px;z-index:4;background:rgba(255,255,255,.96);border:2px solid #d32f2f;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.55;color:#5a1d00;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+@media(max-width:700px){.mapbox.editing{aspect-ratio:auto;height:68vh}#eHud{font-size:12px;right:52px}}
+#eHud p{margin:0}#eHud .hb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#eHud button{background:#fff;border:1.5px solid #e0a57c;border-radius:8px;padding:5px 10px;font-weight:800;font-size:13px;color:#7a3208;min-height:34px}#eHud button.go{background:#16704d;border-color:#16704d;color:#fff}
 .fln{font-size:12px;color:var(--sub);margin-left:6px}
 .areas span.auto2{border-color:#1f9d6b;color:#16704d;font-weight:700}
 .legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:0 0 16px}
@@ -243,8 +254,9 @@ footer th{color:#9fb5ca}
   <div class="pane" id="p2">
     <h2>こちらの屋根でお間違いないでしょうか</h2>
     <p class="sub" id="p2sub">航空写真から該当する屋根を特定しました。色付きの部分が計測対象の屋根です（<span style="color:var(--or)">■</span>傾斜屋根 <span style="color:var(--blue)">■</span>陸屋根・ベランダ）。</p>
-    <div class="mapbox"><div id="map" hidden></div><div id="lmap" hidden></div><div id="demo"></div><div id="map3d" hidden><div id="m3wrap"></div><div class="m3b"><button type="button" id="m3L">◀ 回す</button><button type="button" id="m3R">回す ▶</button><button type="button" id="m3X">写真に戻る</button></div></div></div>
+    <div class="mapbox"><div id="eHud" hidden><p id="eHudMsg"></p><div class="hb"><button type="button" class="go" id="eOk2" hidden>この範囲を除く</button><button type="button" id="eBack2" hidden>最後の点を消す</button><button type="button" id="eEnd2">調整を終える</button></div></div><div id="map" hidden></div><div id="lmap" hidden></div><div id="demo"></div><div id="map3d" hidden><div id="m3wrap"></div><div class="m3b"><button type="button" id="m3L">◀ 回す</button><button type="button" id="m3R">回す ▶</button><button type="button" id="m3X">写真に戻る</button></div></div></div>
     <div class="auto" id="autoBox" hidden></div>
+    <div class="ebox" id="eBox" hidden><div class="eh">屋根の範囲を調整する <small>（工場・倉庫などで、隣の棟や別の屋根まで入っているとき）</small></div><div class="eb"><button type="button" id="eSplit" aria-pressed="false">✂ 線で切り分ける</button><button type="button" id="eCut" aria-pressed="false">▭ 一部を除く</button><button type="button" id="eUndo" hidden>↶ 1つ前の形に戻す</button></div><p id="eMsg"></p><div class="eb" id="eAct" hidden><button type="button" class="go" id="eOk" hidden>この範囲を除く</button><button type="button" id="eBack" hidden>最後の点を消す</button><button type="button" id="eEnd">調整を終える</button></div></div>
     <div class="cands" id="candBox" hidden></div>
     <div class="trace" id="trace" hidden>
       <div id="tGuide"></div>
@@ -782,7 +794,9 @@ function initMap(){
   window.addEventListener('resize',drawMap);
 }
 function onMapClick(ll){
-  if(clickMode==='pick'){pin={lat:ll.lat,lng:ll.lng};pickAt(ll.lat,ll.lng,true);drawMap();return}
+  if(clickMode==='split'||clickMode==='cut'){editClick(ll);return}
+  if(clickMode==='pick'){if(editHist.length&&pts.length>=3&&plInside(ll,pts))return; // 範囲を調整したあとは、屋根の中のタップで選び直さない
+    pin={lat:ll.lat,lng:ll.lng};pickAt(ll.lat,ll.lng,true);drawMap();return}
   bld=null;l2=null;autoFl=null;pts.push(ll);drawTrace()}
 let gSync=false,gDrag=false;
 function gReadPath(){return gPoly.getPath().getArray().map(q=>({lat:q.lat(),lng:q.lng()}))}
@@ -792,19 +806,21 @@ function drawG(){ // Googleの航空写真の上に、屋根の枠・角・ピ�
     // 写真と建物データのずれを直せるように、枠ごとドラッグ（形はそのまま）と、角の移動（形を変える）に対応
     gPoly.addListener('dragstart',()=>{gDrag=true});
     gPoly.addListener('dragend',()=>{gDrag=false;pts=gReadPath();gMoved=true;drawTrace()});
-    gPoly.addListener('click',e=>{if(clickMode==='trace'&&pts.length<3)onMapClick({lat:e.latLng.lat(),lng:e.latLng.lng()})})}
+    gPoly.addListener('click',e=>{if((clickMode==='trace'&&pts.length<3)||clickMode==='split'||clickMode==='cut'||(clickMode==='pick'&&!editHist.length))onMapClick({lat:e.latLng.lat(),lng:e.latLng.lng()})})}
   const done=pts.length>=3;
-  gSync=true;gPoly.setPath(pts.length>=2?pts:[]);gSync=false;
-  gPoly.setOptions({draggable:done,editable:done&&gEdit});
+  gSync=true;if(holes.length&&done)gPoly.setPaths([pts,...holes.map(h=>h.slice().reverse())]);else gPoly.setPath(pts.length>=2?pts:[]);gSync=false;
+  const ed=clickMode==='split'||clickMode==='cut';
+  gPoly.setOptions({draggable:done&&!ed&&!holes.length,editable:done&&gEdit&&!ed&&!holes.length});
   $('#gBtns').hidden=!done;$('#gEditBtn').textContent=gEdit?'形の調整を終える':'角を動かして形を調整する';$('#gReset').hidden=!gOrig;
   const path=gPoly.getPath(),onEdit=()=>{if(gSync||gDrag)return;pts=gReadPath();bld=null;l2=null;autoFl=null;gMoved=true;drawTrace()};
   ['set_at','insert_at','remove_at'].forEach(ev=>google.maps.event.addListener(path,ev,onEdit));
   gDots.forEach(d=>d.setMap(null));
+  gEditDraw();
   gDots=(done?[]:pts).map(p=>new google.maps.Marker({map:gm,position:p,clickable:false,icon:{path:google.maps.SymbolPath.CIRCLE,scale:6,fillColor:'#ffffff',fillOpacity:1,strokeColor:'#f26b1d',strokeWeight:3}}));
   if(pin){if(!gPin)gPin=new google.maps.Marker({map:gm,clickable:false});gPin.setPosition(pin)}
 }
 $('#gEditBtn').addEventListener('click',()=>{gEdit=!gEdit;drawG()});
-$('#gReset').addEventListener('click',()=>{if(!gOrig)return;pts=gOrig.pts.slice();bld=gOrig.bld;l2=gOrig.l2;autoFl=gOrig.fl;gMoved=false;gEdit=false;drawTrace()});
+$('#gReset').addEventListener('click',()=>{if(!gOrig)return;resetEdits();pts=gOrig.pts.slice();bld=gOrig.bld;l2=gOrig.l2;autoFl=gOrig.fl;gMoved=false;gEdit=false;drawTrace()});
 function zoomBy(d){V.z=Math.max(15,Math.min(21,V.z+d));drawMap()}
 function drawMap(){
   if(basemap==='google'&&mode==='trace'){drawG();return}
@@ -820,7 +836,8 @@ function drawMap(){
   for(const k in tiles)if(!used[k]){tiles[k].remove();delete tiles[k]}
   const P=ll=>{const q=proj(ll.lat,ll.lng,V.z);return[q.x-ox,q.y-oy]};
   let svg='';
-  if(pts.length>=2)svg+=`<polygon points="${pts.map(p=>P(p).join(',')).join(' ')}" fill="#f26b1d" fill-opacity=".4" stroke="#fff" stroke-width="2"/>`;
+  if(pts.length>=2)svg+=`<path d="${[pts,...(pts.length>=3?holes:[])].map(r=>'M'+r.map(p=>P(p).join(',')).join('L')+'Z').join('')}" fill-rule="evenodd" fill="#f26b1d" fill-opacity=".4" stroke="#fff" stroke-width="2"/>`;
+  svg+=svgEdit(P,W,H);
   pts.forEach(p=>{const[x,y]=P(p);svg+=`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#f26b1d" stroke-width="3"/>`});
   if(pin){const[x,y]=P(pin);svg+=`<circle cx="${x}" cy="${y}" r="8" fill="#f26b1d" stroke="#fff" stroke-width="2.5"/>`}
   el.querySelector('.ov').innerHTML=svg;
@@ -867,7 +884,7 @@ async function startTrace(lat,lng,title,src,approx){
     // 3D都市モデルは市町村の一部だけ整備されている場合があるため、地点ごとに確認する
     {const u=plateauSetFor(place);plCovered=false;if(u){try{plCovered=(await plContentsAt(u,lng*Math.PI/180,lat*Math.PI/180,[])).length>0}catch(x){plCovered=false}}}
     setClickMode('pick');$('#candBox').hidden=true;
-    pickAt(lat,lng,false).then(()=>{if(approx||src!=='google')candUI(lat,lng)});
+    resetEdits();pickAt(lat,lng,false).then(()=>{if(approx||src!=='google')candUI(lat,lng);bigNear(lat,lng)});
   }catch(e){$('#msg').textContent='エラー：'+e.message}
 }
 // ===== PLATEAU（国土交通省 3D都市モデル）から建物の輪郭・高さを取得 =====
@@ -1159,7 +1176,7 @@ function setClickMode(m){clickMode=m;
   $('#tMode').hidden=false;
   $('#tMode').textContent=m==='pick'?'手動で囲う':'自動計測に戻す';
 }
-$('#tMode').addEventListener('click',()=>{if(clickMode==='pick'){setClickMode('trace');bld=null;l2=null;autoFl=null;pts=[];drawTrace();autoMsg('info','手動計測に切り替えました。屋根の角を順番にクリックしてください。')}else{setClickMode('pick');pickAt((pin||V).lat,(pin||V).lng,false)}});
+$('#tMode').addEventListener('click',()=>{resetEdits();if(clickMode==='pick'){setClickMode('trace');bld=null;l2=null;autoFl=null;pts=[];drawTrace();autoMsg('info','手動計測に切り替えました。屋根の角を順番にクリックしてください。')}else{setClickMode('pick');pickAt((pin||V).lat,(pin||V).lng,false)}});
 async function pickAt(lat,lng,byClick){
   const seq=++pickSeq;
   autoMsg('info','建物データから屋根の形を読み込んでいます…');
@@ -1174,17 +1191,19 @@ async function pickAt(lat,lng,byClick){
     if(!b){ // 3D都市モデルがない地域や見つからない場合は、国土地理院の建物の輪郭を使う
       const gb=await gsiBuildingAt(lat,lng,byClick?6:45,!byClick);
       if(seq!==pickSeq)return;
-      if(gb){pts=gb.ring.slice();gMoved=false;gEdit=false;gOrig={pts:pts.slice(),bld:null,l2:null,fl:null};bld=null;l2=null;autoFl=null;$('#flNote').textContent='（お選びください）';
-        if(gb.area<HOUSE_MIN)autoMsg('warn','<b>選ばれた建物は約'+Math.round(gb.area)+'㎡と小さく、物置や車庫の可能性があります。</b>地図上でご自宅の屋根をクリックして選び直してください。');
+      if(gb){resetEdits();pts=gb.ring.slice();gMoved=false;gEdit=false;gOrig={pts:pts.slice(),bld:null,l2:null,fl:null};bld=null;l2=null;autoFl=null;$('#flNote').textContent='（お選びください）';
+        if(gb.area>BIG_ROOF){autoMsg('warn',bigMsg(gb.area,false));setTimeout(fitShape,0)}
+        else if(gb.area<HOUSE_MIN)autoMsg('warn','<b>選ばれた建物は約'+Math.round(gb.area)+'㎡と小さく、物置や車庫の可能性があります。</b>地図上でご自宅の屋根をクリックして選び直してください。');
         else autoMsg('ok','<b>建物の形を、国土地理院の地図データから読み込みました。</b>屋根の面積 約'+Math.round(gb.area)+'㎡。この地域には建物の高さのデータがないため、<b>階数と屋根の形を下の欄でお選びください。</b><br>'+(byClick?'':(basemap==='google'&&!approxPin?'<b>ご住所の位置にある建物を選んでいます。</b>':'<b>ご住所の地点に近い建物を選んでいます。</b>番地までのご住所では、近くの別の建物が選ばれることがあります。'))+'別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。');
         drawTrace();nearCheck(gb.ring);return}
       autoMsg('warn','この位置に建物データが見つかりませんでした。'+(byClick?'屋根の中央付近をクリックしてください。':'地図上でご自宅の屋根をクリックしてください。')+'見つからない場合は「手動で囲う」をお使いください。');pts=[];drawTrace();return}
-    pts=b.ring.slice();gMoved=false;gEdit=false;bld=b;l2=null;
+    resetEdits();pts=b.ring.slice();gMoved=false;gEdit=false;bld=b;l2=null;
     const fl=Math.min(20,plEstFloors(b));$('#floors').value=String(fl);autoFl=fl;gOrig={pts:pts.slice(),bld:b,l2:null,fl};
     $('#tShape').value=b.height>=12?'flat':'pitch';
     $('#flNote').textContent=b.storeys?'（建物データより）':'（建物の高さ約'+b.height.toFixed(1)+'mから推定）';
     if(b.area<HOUSE_MIN){autoMsg('warn','<b>選ばれた建物は約'+Math.round(b.area)+'㎡と小さく、物置や車庫の可能性があります。</b>地図上でご自宅の屋根をクリックして選び直してください。');drawTrace();return}
     nearCheck(b.ring);
+    if(b.area>BIG_ROOF){autoMsg('warn',bigMsg(b.area,true));drawTrace();fitShape();return}
     autoMsg('ok','<b>屋根の形と階数を自動で読み込みました。</b>屋根の面積 約'+Math.round(b.area)+'㎡、建物の高さ 約'+b.height.toFixed(1)+'m（推定'+fl+'階建て）。<br>別の建物が選ばれている場合は、地図上でご自宅の屋根をクリックしてください。階数・屋根の形は下の欄で変更できます。');
     drawTrace();
     if(plateauLod2For(place)){
@@ -1208,14 +1227,141 @@ function polyArea(p){ // ㎡（真上から見た面積）
   if(p.length<3)return 0;const lat0=p[0].lat*Math.PI/180,kx=111320*Math.cos(lat0),ky=110540;
   let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=(a.lng*kx)*(b.lat*ky)-(b.lng*kx)*(a.lat*ky)}return Math.abs(s)/2;
 }
+// ===== 大きな建物（工場・倉庫など）の屋根の範囲を調整する：線で切り分ける・一部を除く =====
+// 地図のデータでは、つながった工場の棟がまとめて1つの建物になっていることがあるため、お客様が航空写真を見ながら範囲を整えられるようにする
+const BIG_ROOF=500; // これより大きい屋根は、住宅ではない大きな建物として扱う（㎡）
+let holes=[],cutPts=[],editHist=[],PCL=null;
+function loadPC(){
+  if(window.polygonClipping)return Promise.resolve(window.polygonClipping);
+  if(!PCL)PCL=new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js';
+    s.onload=()=>window.polygonClipping?ok(window.polygonClipping):ng(new Error('図形の計算部品を読み込めませんでした'));
+    s.onerror=()=>{PCL=null;ng(new Error('図形の計算部品を読み込めませんでした'))};document.head.appendChild(s)});
+  return PCL}
+const holesArea=()=>holes.reduce((a,h)=>a+polyArea(h),0);
+function netArea(){return Math.max(0,polyArea(pts)-holesArea())}
+function lxy(lat0){const kx=111320*Math.cos(lat0*Math.PI/180),ky=110540;return{to:p=>[p.lng*kx,p.lat*ky],back:q=>({lat:q[1]/ky,lng:q[0]/kx})}}
+const ringA=r=>{let s=0;for(let i=0;i<r.length-1;i++)s+=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];return Math.abs(s)/2};
+const ringIn=(q,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+const closeR=r=>[...r,r[0]];
+function shapeXY(T){return[closeR(pts.map(T.to)),...holes.map(h=>closeR(h.map(T.to)))]}
+function takeShape(mp,T,pick){ // 計算結果（複数の形）から1つを選んで、屋根の範囲にする
+  const net=poly=>ringA(poly[0])-poly.slice(1).reduce((a,h)=>a+ringA(h),0);
+  const ok=mp.filter(poly=>poly[0].length>=4&&net(poly)>=1);if(!ok.length)return false;
+  let best=null;if(pick){const q=T.to(pick);best=ok.find(poly=>ringIn(q,poly[0])&&!poly.slice(1).some(h=>ringIn(q,h)))||null}
+  if(!best)best=ok.reduce((a,b)=>net(b)>net(a)?b:a);
+  const un=r=>r.slice(0,-1).map(T.back);
+  pts=un(best[0]);holes=best.slice(1).filter(h=>ringA(h)>=0.5).map(un);return true}
+const bigMsg=(a,pl)=>'<b>大きな建物（屋根 約'+Math.round(a).toLocaleString('ja-JP')+'㎡）を'+(pl?'3D都市モデル':'国土地理院の地図データ')+'から読み込みました。</b>工場・倉庫などでは、隣の棟までまとめて1つの建物になっていることがあります。航空写真とオレンジ色の範囲を見比べて、広すぎるときは下の<b>「屋根の範囲を調整する」</b>で整えてください。';
+function fitShape(){ // 大きな建物を選んだときは、建物全体が見えるように地図の縮尺を合わせる
+  if(pts.length<3)return;
+  if(basemap==='google'&&gm){const b=new google.maps.LatLngBounds();pts.forEach(q=>b.extend(q));const hh=$('#map').clientHeight||300;gm.fitBounds(b,{top:Math.min(110,hh*.25),right:20,bottom:20,left:20});return}
+  const el=$('#lmap'),W=el.clientWidth-60,H=el.clientHeight-60;if(W<=0)return;
+  const la=pts.map(q=>q.lat),ln=pts.map(q=>q.lng);let z=21;
+  for(;z>15;z--){const a=proj(Math.max(...la),Math.min(...ln),z),b=proj(Math.min(...la),Math.max(...ln),z);if(b.x-a.x<=W&&b.y-a.y<=H)break}
+  V={lat:(Math.max(...la)+Math.min(...la))/2,lng:(Math.max(...ln)+Math.min(...ln))/2,z};drawMap()}
+function resetEdits(){holes=[];cutPts=[];editHist=[];if(clickMode==='split'||clickMode==='cut')clickMode='pick';eUI()}
+function pushHist(){editHist.push({pts:pts.slice(),holes:holes.map(h=>h.slice()),l2,gMoved});if(editHist.length>30)editHist.shift()}
+function setEdit(m){ // m: 'split'（線で切り分ける）/ 'cut'（一部を除く）/ null（終える）
+  cutPts=[];gEdit=false;
+  if(m){if(clickMode!=='split'&&clickMode!=='cut')preEdit=clickMode;clickMode=m}else if(clickMode==='split'||clickMode==='cut')clickMode=preEdit||'pick';
+  loadPC().catch(e=>{$('#eMsg').textContent=e.message});eUI();drawMap();
+  if(m&&!editHist.length)setTimeout(fitShape,150); // 地図の大きさが変わったあとに、建物全体が見えるように合わせ直す
+  if(m){const r=document.querySelector('.mapbox').getBoundingClientRect();if(r.top<60||r.bottom>innerHeight)window.scrollTo({top:scrollY+r.top-70,behavior:'smooth'})}}
+let preEdit='pick';
+function eUI(){
+  const box=$('#eBox');if(!box)return;
+  const big=pts.length>=3&&(polyArea(pts)>BIG_ROOF||editHist.length>0),m=clickMode;
+  box.hidden=!(big||m==='split'||m==='cut');
+  $('#eSplit').setAttribute('aria-pressed',String(m==='split'));$('#eCut').setAttribute('aria-pressed',String(m==='cut'));
+  $('#eUndo').hidden=!editHist.length;
+  const act=m==='split'||m==='cut';$('#eAct').hidden=!act;
+  $('#eOk').hidden=$('#eOk2').hidden=!(m==='cut'&&cutPts.length>=3);$('#eBack').hidden=$('#eBack2').hidden=!(act&&cutPts.length>0&&!(m==='split'&&cutPts.length>=2));
+  {const mb=document.querySelector('.mapbox');if(mb.classList.contains('editing')!==act){mb.classList.toggle('editing',act);setTimeout(drawMap,60)}} // スマホでは、調整中だけ地図を縦に大きくする
+  $('#eHud').hidden=!act; // 地図の上にも、今やることを短く出す（スマホで地図を見ながら操作できるように）
+  $('#eHudMsg').innerHTML=m==='split'?(cutPts.length<2?`<b>✂ 棟の境目に線を引きます。</b>線の${cutPts.length?'終わり':'始まり'}をタップ（${cutPts.length+1}/2）`:'<b>残したい屋根の側をタップしてください。</b>'):m==='cut'?`<b>▭ 除く部分の角を順にタップ</b>（今 ${cutPts.length} か所${cutPts.length>=3?'。囲えたら「この範囲を除く」':''}）`:'';
+  $('#eMsg').innerHTML=m==='split'
+    ?(cutPts.length<2?`<b>棟の境目に沿って、線の${cutPts.length?'終わり':'始まり'}をタップしてください。</b>（${cutPts.length+1}/2）航空写真で、屋根の色やつなぎ目が変わるところが境目です。`
+      :'<b>残したい屋根の側をタップしてください。</b>線の反対側が範囲から外れます。')
+    :m==='cut'
+    ?`<b>除きたい部分（別の屋根・屋上の機械・隣の棟など）の角を、順番にタップしてください。</b>${cutPts.length?'今 '+cutPts.length+' か所。':''}${cutPts.length>=3?'囲えたら「この範囲を除く」を押してください。':'3か所以上で囲めます。'}`
+    :editHist.length?`範囲を調整しました。屋根の面積 約${Math.round(netArea())}㎡（真上から見た広さ）。必要なら続けて調整できます。`
+    :'地図のデータでは、つながった工場・倉庫の棟が、まとめて1つの建物になっていることがあります。オレンジ色の範囲が広すぎるときは、<b>「線で切り分ける」</b>で棟の境目に線を引くか、<b>「一部を除く」</b>で別の屋根を囲って除いてください。';
+}
+async function editClick(ll){
+  if(clickMode==='split'&&cutPts.length>=2){ // 3回目のタップ：残す側を選ぶ
+    try{const pc=await loadPC();
+      const T=lxy(pts[0].lat),a=T.to(cutPts[0]),b=T.to(cutPts[1]),q=T.to(ll);
+      let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy);if(L<1){cutPts=[];eUI();drawMap();return}
+      dx/=L;dy/=L;let nx=-dy,ny=dx;if((q[0]-a[0])*nx+(q[1]-a[1])*ny<0){nx=-nx;ny=-ny}
+      const R=5000,half=[[a[0]-dx*R,a[1]-dy*R],[a[0]+dx*R,a[1]+dy*R],[a[0]+dx*R+nx*R,a[1]+dy*R+ny*R],[a[0]-dx*R+nx*R,a[1]-dy*R+ny*R]];
+      const mp=pc.intersection(shapeXY(T),[closeR(half)]);
+      pushHist();
+      if(!takeShape(mp,T,ll)){editHist.pop();$('#eMsg').textContent='タップした側に屋根が残りませんでした。線を引き直してください。';cutPts=[];drawMap();return}
+      l2=null;gMoved=true;cutPts=[];drawTrace();eUI()}
+    catch(e){$('#eMsg').textContent=e.message}
+    return}
+  cutPts.push(ll);eUI();drawMap()}
+async function applyCut(){
+  if(cutPts.length<3)return;
+  try{const pc=await loadPC(),T=lxy(pts[0].lat);
+    const mp=pc.difference(shapeXY(T),[closeR(cutPts.map(T.to))]);
+    pushHist();
+    if(!takeShape(mp,T,null)){editHist.pop();$('#eMsg').textContent='屋根がすべて除かれてしまうため、この範囲は除けません。';return}
+    l2=null;gMoved=true;cutPts=[];drawTrace();eUI()}
+  catch(e){$('#eMsg').textContent=e.message}}
+function svgEdit(P){ // 国土地理院の地図で、調整中の線・点を描く
+  if(clickMode!=='split'&&clickMode!=='cut'||!cutPts.length)return'';
+  const xy=cutPts.map(P);let s='';
+  if(clickMode==='split'&&xy.length>=2){const[a,b]=xy,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,k=3000/L;
+    s+=`<line x1="${a[0]-dx*k}" y1="${a[1]-dy*k}" x2="${b[0]+dx*k}" y2="${b[1]+dy*k}" stroke="#d32f2f" stroke-width="3" stroke-dasharray="10 6"/>`}
+  if(clickMode==='cut'&&xy.length>=2)s+=`<polygon points="${xy.map(p=>p.join(',')).join(' ')}" fill="#555" fill-opacity=".45" stroke="#d32f2f" stroke-width="3"/>`;
+  xy.forEach(([x,y])=>{s+=`<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#d32f2f" stroke-width="3"/>`});
+  return s}
+let gCutLine=null,gCutPoly=null,gCutDots=[];
+function gEditDraw(){ // Googleの航空写真で、調整中の線・点を描く
+  if(!gm)return;
+  const on=(clickMode==='split'||clickMode==='cut')&&cutPts.length;
+  if(!gCutLine){gCutLine=new google.maps.Polyline({map:gm,clickable:false,strokeColor:'#d32f2f',strokeWeight:3,strokeOpacity:0,zIndex:5,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:1,scale:3},offset:'0',repeat:'14px'}]});
+    gCutPoly=new google.maps.Polygon({map:gm,clickable:false,strokeColor:'#d32f2f',strokeWeight:3,fillColor:'#555555',fillOpacity:.45,zIndex:5})}
+  let line=[];
+  if(on&&clickMode==='split'&&cutPts.length>=2){const T=lxy(cutPts[0].lat),a=T.to(cutPts[0]),b=T.to(cutPts[1]),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,k=600/L;
+    line=[T.back([a[0]-dx*k,a[1]-dy*k]),T.back([b[0]+dx*k,b[1]+dy*k])]}
+  gCutLine.setPath(line);gCutPoly.setPath(on&&clickMode==='cut'&&cutPts.length>=2?cutPts:[]);
+  gCutDots.forEach(d=>d.setMap(null));
+  gCutDots=(on?cutPts:[]).map(p=>new google.maps.Marker({map:gm,position:p,clickable:false,zIndex:6,icon:{path:google.maps.SymbolPath.CIRCLE,scale:7,fillColor:'#ffffff',fillOpacity:1,strokeColor:'#d32f2f',strokeWeight:3}}))}
+$('#eSplit').addEventListener('click',()=>setEdit(clickMode==='split'?null:'split'));
+$('#eCut').addEventListener('click',()=>setEdit(clickMode==='cut'?null:'cut'));
+$('#eEnd').addEventListener('click',()=>setEdit(null));
+$('#eOk').addEventListener('click',applyCut);$('#eOk2').addEventListener('click',applyCut);
+$('#eEnd2').addEventListener('click',()=>setEdit(null));$('#eBack2').addEventListener('click',()=>{cutPts.pop();eUI();drawMap()});
+$('#eBack').addEventListener('click',()=>{cutPts.pop();eUI();drawMap()});
+$('#eUndo').addEventListener('click',()=>{const h=editHist.pop();if(!h)return;pts=h.pts;holes=h.holes;l2=h.l2;gMoved=h.gMoved;cutPts=[];drawTrace();eUI()});
+// ご住所の位置に大きな建物（工場・倉庫など）があるのに、住宅の大きさの建物が選ばれたときは、その建物も選べるようにする
+async function bigNear(lat,lng){
+  const seq=pickSeq;let bs;try{bs=await gsiBuildingsAt(lat,lng)}catch(e){return}
+  if(seq!==pickSeq||polyArea(pts)>BIG_ROOF)return;
+  const kx=111320*Math.cos(lat*Math.PI/180),ky=110540,pt={lat,lng};let best=null,bd=1e9;
+  for(const b of bs){if(b.area<=BIG_ROOF)continue;let d=0;
+    if(!plInside(pt,b.ring)){d=1e9;for(let i=0;i<b.ring.length;i++)d=Math.min(d,segDist(pt,b.ring[i],b.ring[(i+1)%b.ring.length],kx,ky))}
+    if(d<bd){bd=d;best=b}}
+  if(!best||bd>20)return;
+  const box=$('#autoBox');if(box.hidden)return;
+  box.insertAdjacentHTML('beforeend','<div style="margin-top:8px">ご住所のすぐそばに、<b>大きな建物（屋根 約'+Math.round(best.area).toLocaleString('ja-JP')+'㎡）</b>があります。工場・倉庫・店舗などの屋根をお調べの場合は、地図でその屋根をタップするか、<button type="button" class="sm" id="bigPick" style="margin-left:4px">その建物を選ぶ</button></div>');
+  $('#bigPick').addEventListener('click',()=>{let c=pt;
+    if(!plInside(pt,best.ring)){ // 建物の中で、ピンにいちばん近い点を選ぶ
+      let bp=null,bdd=1e9;for(const v of best.ring){const d=Math.hypot((v.lng-lng)*kx,(v.lat-lat)*ky);if(d<bdd){bdd=d;bp=v}}
+      const cx=best.ring.reduce((s,p)=>s+p.lng,0)/best.ring.length,cy=best.ring.reduce((s,p)=>s+p.lat,0)/best.ring.length;
+      const t=Math.min(1,3/Math.max(1,Math.hypot((cx-bp.lng)*kx,(cy-bp.lat)*ky)));c={lat:bp.lat+(cy-bp.lat)*t,lng:bp.lng+(cx-bp.lng)*t};
+      if(!plInside(c,best.ring))c={lat:cy,lng:cx}}
+    pin={lat:c.lat,lng:c.lng};$('#candBox').hidden=true;pickAt(c.lat,c.lng,true);drawMap()})}
 function traceSegs(){
   if(mode!=='trace')return;
   const l2f=l2?l2.segs.filter(s=>s.pitch<5).reduce((a,s)=>a+s.ground,0):0;
-  if(!$('#tBal').disabled&&l2f<2){const v=$('#tBal').value;balUser=v==='u'?4*JO:(+v||0)*JO}
-  const g=polyArea(pts),flat=$('#tShape').value==='flat',sun=parseFloat($('#tPitch').value)||4,bal=l2f>=2?0:balUser;
+  if(!$('#tBal').disabled&&l2f<2){const v=$('#tBal').value;balUser=v==='u'?(polyArea(pts)>BIG_ROOF?0:4*JO):(+v||0)*JO} // 大きな建物（工場など）は、わからないときベランダを足さない
+  const g=netArea(),flat=$('#tShape').value==='flat',pv=$('#tPitch').value,sun=pv==='4u'&&g>BIG_ROOF?3:(parseFloat(pv)||4),bal=l2f>=2?0:balUser;
   const l2flat=l2?l2.segs.filter(s=>s.pitch<5).reduce((a,s)=>a+s.ground,0):0;
   $('#tPitch').disabled=flat||!!l2;$('#tShape').disabled=!!l2;$('#tBal').disabled=l2flat>=2;
-  $('#tBalM').textContent=l2flat>=2?'3Dデータで約'+Math.round(l2flat)+'㎡を計測':($('#tBal').value==='u'?'4畳くらいとして概算':'');
+  $('#tBalM').textContent=l2flat>=2?'3Dデータで約'+Math.round(l2flat)+'㎡を計測':($('#tBal').value==='u'?(polyArea(pts)>BIG_ROOF?'大きな建物のため、ベランダなしとして概算':'4畳くらいとして概算'):'');
   segs=[];
   if(l2){segs=l2.segs.map(s=>toSeg({...s}));
     if(l2flat>=2){} // 3Dデータの平らな部分（屋上・ベランダ）を実測値として使う
@@ -1226,13 +1372,14 @@ function traceSegs(){
 }
 function drawTrace(){
   traceSegs();drawMap();
-  const g=polyArea(pts);$('#tArea').style.color='';
-  if(basemap==='google'&&gMoved&&pts.length>=3){$('#tArea').textContent='屋根の水平投影面積：'+m2(g)+'（枠の位置を調整済み）'+(l2?'（屋根の形・勾配は3Dデータの実測値を使用）':'');render();return}
-  $('#tArea').textContent=pts.length<3?`指定した角：${pts.length}か所（3か所以上で面積を算出します）`:`屋根の水平投影面積：${m2(g)}`+(l2?'（屋根の形・勾配は3Dデータの実測値を使用）':'');
+  const g=netArea();$('#tArea').style.color='';eUI();
+  const ex=(holes.length?'（屋根の中で除いた部分 約'+m2(holesArea())+'も差し引き済み）':'')+($('#tShape').value!=='flat'&&$('#tPitch').value==='4u'&&g>BIG_ROOF&&!l2?'（傾きがわからないため、大きな建物の屋根は3寸として計算）':'');
+  if(basemap==='google'&&gMoved&&pts.length>=3){$('#tArea').textContent='屋根の水平投影面積：'+m2(g)+(editHist.length?'（範囲を調整済み）':'（枠の位置を調整済み）')+ex+(l2?'（屋根の形・勾配は3Dデータの実測値を使用）':'');render();return}
+  $('#tArea').textContent=pts.length<3?`指定した角：${pts.length}か所（3か所以上で面積を算出します）`:`屋根の水平投影面積：${m2(g)}`+ex+(l2?'（屋根の形・勾配は3Dデータの実測値を使用）':'');
   render();
 }
-$('#tUndo').addEventListener('click',()=>{bld=null;l2=null;autoFl=null;pts.pop();drawTrace()});
-$('#tClear').addEventListener('click',()=>{bld=null;l2=null;autoFl=null;pts=[];$('#tBal').disabled=false;drawTrace()});
+$('#tUndo').addEventListener('click',()=>{bld=null;l2=null;autoFl=null;holes=[];pts.pop();drawTrace()});
+$('#tClear').addEventListener('click',()=>{bld=null;l2=null;autoFl=null;pts=[];resetEdits();$('#tBal').disabled=false;drawTrace()});
 
 // ===== 受け取り情報（試作版：端末内に保存） =====
 $('#toResult').addEventListener('click',()=>{
