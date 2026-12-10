@@ -511,7 +511,7 @@ const REG_DEF={'岡山市':1.0,'倉敷市':1.0,'津山市':1.02,'玉野市':1.01
 let REG={...REG_DEF,...store.get('yane_region',{})};
 const effWall=()=>wallType==='unknown'?((document.getElementById('qAge')||{}).value==='31'?'mortar':'siding'):wallType;
 const cityOf=t=>CITIES.find(c=>(t||'').includes(c))||null;
-let wallType='siding',bShape='same',exWp='unknown';
+let wallType='siding',bShape='same',exWp='unknown',shapeUser=false,shapeAuto=false;
 const EXN={ur:'ウレタン',frp:'FRP',pvc:'塩ビシート',rub:'ゴムシート',as:'アスファルト',con:'押さえコンクリート'};
 // 今の防水の種類から改修工法を決める（屋上は業者設定、ベランダはウレタン→密着・FRP→FRP、ほかは標準）。押さえコンクリートは表面の塗り直しができない
 const wpMethod=roofTop=>{const qb=$('#qBal').value;if(qb==='tc'&&exWp!=='con')return'tc';if(exWp==='unknown')return roofTop?P.wpRoof:P.wpBal;if(roofTop)return P['ex_'+exWp]||P.wpRoof;return exWp==='ur'?'um':exWp==='frp'?'frp':(P['ex_'+exWp]||P.wpBal)};
@@ -550,7 +550,7 @@ function geom(fl,roofA,pit){
   let eaveH,src;
   if(Htop){rise=Math.min(rise,Htop*0.45);eaveH=Math.max(2.4,Htop-rise);src=l2?'lod2':'lod1'}
   else{eaveH=fl*P.floorH+0.3;src='floors'}
-  const lower=src==='floors'&&fl>=2&&bShape==='lower',ur=P.upperR;
+  const lower=src!=='lod2'&&fl>=2&&bShape==='lower',ur=P.upperR;
   const wall=l2&&usePl?l2.wall
     :lower?periW*(P.floorH+0.3)+periW*ur*(fl-1)*P.floorH+(pg>0?0.5*shortW*ur*rise:0) // 1階は全周、2階より上は外周を小さく
     :periW*eaveH+(pg>0?0.5*shortW*rise:0);
@@ -652,10 +652,11 @@ $('#tMat').addEventListener('click',e=>{const b=e.target.closest('button[data-m]
   render()});
 ['#rType','#oCar','#oShed','#oNear','#oSolar'].forEach(x=>$(x).addEventListener('change',()=>{syncQ();render()}));
 $('#lines').addEventListener('click',e=>{const b=e.target.closest('.qd');if(!b)return;const d=b.nextElementSibling;d.hidden=!d.hidden;b.setAttribute('aria-expanded',String(!d.hidden))});
+$('#bShape').addEventListener('change',()=>{shapeUser=true;shapeAuto=false});
 ['#qAge','#qLast','#qBal','#bShape'].forEach(s=>$(s).addEventListener('change',()=>{bShape=$('#bShape').value==='lower'?'lower':'same';syncQ();render()}));
 function syncQ(){
   const fl=+$('#floors').value,r=compute(grade);
-  $('#shapeRow').hidden=!(fl>=2&&r.G.src==='floors');
+  $('#shapeRow').hidden=!(fl>=2&&r.G.src!=='lod2');
   $('#rTypeRow').hidden=!(r.roofA>0);
   $('#obsNote').textContent=($('#oCar').checked?'カーポートは、屋根を外して足場を組む場合があります（大きさや向きで5〜7万円ほど）。':'')+($('#oSolar').checked?'太陽光パネルは、屋根塗装のときに取り外して戻す場合、20万円ほどかかります。':'');
   $('#shapeNote').textContent=$('#bShape').value==='unknown'?'総2階として概算します。':'';
@@ -1190,7 +1191,7 @@ async function solarRefine(ring,seq,needFloors){
     const all=sp.roofSegmentStats,tot=all.reduce((a,s)=>a+s.stats.areaMeters2,0);
     const big=all.filter(s=>s.stats.areaMeters2>=Math.max(5,tot*0.08));
     const pit=big.filter(s=>s.pitchDegrees>=5&&s.pitchDegrees<=45),pitG=pit.reduce((a,s)=>a+s.stats.groundAreaMeters2,0),bigG=big.reduce((a,s)=>a+s.stats.groundAreaMeters2,0)||1;
-    const when=d.imageryDate?`${d.imageryDate.year}年${d.imageryDate.month}月`:'';const said=[];
+    let solLow=0;const when=d.imageryDate?`${d.imageryDate.year}年${d.imageryDate.month}月`:'';const said=[];
     if(!l2){
       if(pitG/bigG<0.2){$('#tShape').value='flat';said.push('平らな屋根（陸屋根）')}
       else if(pit.length){
@@ -1201,19 +1202,25 @@ async function solarRefine(ring,seq,needFloors){
         if($('#rType'))$('#rType').value=rt;
         said.push('屋根の傾き 約'+sun.toFixed(1)+'寸（'+{hip:'寄棟',gable:'切妻',shed:'片流れ'}[rt]+'）')}
     }
+    // 1階だけの屋根（下屋）：いちばん高い屋根より1.8m以上低い屋根面の広さ。高品質のデータのときだけ（中品質は高さの誤差が大きい）
+    if(d.imageryQuality==='HIGH'&&!shapeUser&&!l2){
+      const lay=all.filter(s=>s.stats.areaMeters2>=Math.max(3,tot*0.04)&&s.pitchDegrees<=45),top=Math.max(...lay.map(s=>s.planeHeightAtCenterMeters));
+      const lg=lay.filter(s=>s.planeHeightAtCenterMeters<top-1.8&&s.planeHeightAtCenterMeters>top-6).reduce((a,s)=>a+s.stats.groundAreaMeters2,0),tg=lay.reduce((a,s)=>a+s.stats.groundAreaMeters2,0)||1;
+      solLow=lg/tg}
     // 高さ：高品質のデータのときだけ。海抜の値から国土地理院の地面の標高を引く
     if(needFloors&&d.imageryQuality==='HIGH'&&big.length){
       try{const e=await (await fetch(`https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon=${d.center.longitude}&lat=${d.center.latitude}&outtype=JSON`)).json();
         const h=Math.max(...big.map(s=>s.planeHeightAtCenterMeters))-(+e.elevation);
         if(seq===pickSeq&&isFinite(h)&&h>2&&h<20){const fl=h<5.2?1:h<9.5?2:3;$('#floors').value=String(fl);autoFl=fl;$('#flNote').textContent='（航空写真の高さ約'+h.toFixed(1)+'mから推定）';said.push('建物の高さ 約'+h.toFixed(1)+'m（推定'+fl+'階建て）')}}catch(x){}
     }
+    if(seq===pickSeq&&solLow>=0.3&&+$('#floors').value>=2&&!shapeUser){$('#bShape').value='lower';bShape='lower';shapeAuto=true;said.push('1階だけの屋根（下屋）が屋根全体の約'+Math.round(solLow*100)+'%あるため「1階が大きい」形')}
     if(seq!==pickSeq||!said.length)return;
     traceSegs();syncQ();render();
     $('#autoBox').innerHTML+='<br><b>Googleの航空写真の3Dデータ'+(when?'（'+when+'撮影）':'')+'から、'+said.join('、')+'を読み取りました。</b>違う場合は下の欄で変更できます。';
   }catch(e){/* 読み取れない場合は、これまでどおりお客様に選んでいただく */}
 }
 async function pickAt(lat,lng,byClick){
-  const seq=++pickSeq;
+  const seq=++pickSeq;shapeUser=false;if(shapeAuto){shapeAuto=false;$('#bShape').value='same';bShape='same'}
   autoMsg('info','建物データから屋根の形を読み込んでいます…');
   try{
     let b=null;
