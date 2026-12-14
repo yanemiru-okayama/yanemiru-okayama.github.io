@@ -90,6 +90,14 @@ export default {
       await db.from("contractors").update({ owner: uid, reg_code_hash: null, reg_fails: 0 }).eq("id", row.id);
       return json({ ok: true });
     }
+    // サイトの使われ方の記録：段階の名前だけを保存する（住所・名前・連絡先・IPは保存しない）
+    if (b.action === "ev") {
+      const EVS = ["start", "addr", "addr_ng", "step2", "step3", "result", "demo", "cta", "lead", "line"];
+      const ev = String(b.ev ?? "");
+      if (!EVS.includes(ev)) return json({ error: "ev" }, 400);
+      const { error } = await db.from("events").insert({ ev, c: str(b.c, 40).toLowerCase().replace(/[^a-z0-9-]/g, ""), x: str(b.x, 20).replace(/[^a-z0-9-]/g, ""), m: b.m === "sp" ? "sp" : "pc" });
+      return error ? json({ error: "save" }, 500) : json({ ok: true });
+    }
     const c = str(b.c, 40).toLowerCase();
     if (!/^[a-z0-9-]{2,40}$/.test(c)) return json({ error: "not found" }, 404);
     const { data: ct } = await db.from("contractors").select("id,name,tel,works,region,show_breakdown,active").eq("id", c).maybeSingle();
