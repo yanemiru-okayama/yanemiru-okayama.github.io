@@ -498,6 +498,9 @@ const LBL={roof_si:'屋根 シリコン（円/㎡）',roof_fu:'屋根 フッ素�
 // 業者ごとのページ：?c=<ID> を付けると、その業者の名前で概算を出す。単価はサーバー（Supabase）にだけ置き、金額の計算もサーバーで行う
 const CID=(new URLSearchParams(location.search).get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),PKEY='yane_prices2';
 const API='https://neiozjuzublgftzqeyfo.supabase.co/functions/v1/quote';
+// ===== 使われ方の記録：どの段階まで進んだかだけを送る（ご住所・お名前・連絡先は送らない）=====
+const EVS=new Set();
+function track(ev,x){try{if(EVS.has(ev))return;EVS.add(ev);fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({action:'ev',ev,c:CID||'yanemiru',x:x||'',m:matchMedia('(max-width:899px)').matches?'sp':'pc'})}).catch(()=>{})}catch(e){}}
 const api=async b=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'error');return j};
 let CT=null; // {name,tel,works,show_breakdown}：サーバーから読み込めたときだけ入る
 const BASEP=()=>({...DEF});
@@ -685,6 +688,7 @@ function go(n){
   if(n===1){$('#wiz').classList.remove('on');try{ctaSync()}catch(e){}window.scrollTo({top:0,behavior:'smooth'});$('#addr').focus();return}
   $('#wiz').classList.add('on');
   [2,3,4].forEach(i=>$('#p'+i).classList.toggle('on',i===n));
+  if(mode!=='demo')track(n===4?'result':'step'+n);
   syncQ();
   [...$('#prog').children].forEach((d,i)=>{d.className=i+1<n?'done':i+1===n?'cur':''});
   render();
@@ -702,6 +706,7 @@ function drawDemo(){
   DEMO.map((d,i)=>{const y=d.y*0.62-4,h=d.h*0.62;return `<rect x="${d.x}" y="${y}" width="${d.w}" height="${h}" fill="${d.pitch<5?'#2f8fd8':'#f26b1d'}" fill-opacity=".85" stroke="#fff" stroke-width=".5"/><text x="${d.x+d.w/2}" y="${y+h/2+1.6}" font-size="4" text-anchor="middle" fill="#fff" font-weight="700">${i+1}</text>`}).join('')+`</svg>`;
 }
 function showDemo(){
+  track('demo');
   mode='demo';basemap='gsi';segs=DEMO.map(toSeg);place='';$('#autoBox').hidden=true;$('#flNote').textContent='';$('#map').hidden=true;$('#lmap').hidden=true;$('#trace').hidden=true;$('#demo').hidden=false;drawDemo();
   $('#p2sub').innerHTML=SUB_AUTO;
   $('#where').innerHTML='サンプル：倉敷市内の2階建て住宅（架空）<span class="tag">デモ</span>';
@@ -813,10 +818,10 @@ async function run(){
   if(outOfArea(a)){$('#msg').textContent='申し訳ございません。現在は岡山県内のご住所のみ対応しております。';return}
   { const rest=a.replace(/\s/g,'').replace(/^岡山県/,'').replace(new RegExp('^('+Object.keys(REG_DEF).join('|')+')'),'').replace(/^(北|中|東|南)区/,'');
     if(rest.length<2){$('#msg').textContent='町名と番地までご入力ください（例：倉敷市玉島中央町1-2-3）';return} }
-  $('#msg').textContent='ご住所を検索しています…';
+  $('#msg').textContent='ご住所を検索しています…';track('start');
   // まず地番・住居番号の位置データで探す（ご住所はこのサイトの外へ送らない）。見つからないときは国土地理院の住所検索
   {let ab=null;try{ab=await abrGeocode(a)}catch(x){ab=null}
-   if(ab){basemap='gsi';await startTrace(ab.lat,ab.lng,ab.title,'gsi',ab.level!=='exact');return}}
+   if(ab){basemap='gsi';track('addr','abr-'+ab.level);await startTrace(ab.lat,ab.lng,ab.title,'gsi',ab.level!=='exact');return}}
   let g=null;
   if(GKEY()){try{ // まずGoogleで検索。屋根の位置まで分かったときだけGoogleの航空写真で進める
     await loadMaps(GKEY());
@@ -921,8 +926,8 @@ async function gsiRun(a,useG){
     const hit=list.find(f=>/^岡山県/.test(f.properties.title))||null;
     if(!hit)throw new Error(list.length?'岡山県内で該当するご住所が見つかりませんでした':'ご住所が見つかりませんでした。番地までご入力ください');
     const [lng,lat]=hit.geometry.coordinates;
-    await startTrace(lat,lng,hit.properties.title,useG?'google':'gsi',true);
-  }catch(e){$('#msg').textContent='エラー：'+e.message}
+    track('addr','gsi');await startTrace(lat,lng,hit.properties.title,useG?'google':'gsi',true);
+  }catch(e){track('addr_ng');$('#msg').textContent='エラー：'+e.message}
 }
 async function startTrace(lat,lng,title,src,approx){
   try{approxPin=!!approx;
@@ -1587,7 +1592,7 @@ function applyCT(){
   syncQ();render();
 }
 // ===== 相談ボタン：概算の金額のそばと画面下から、相談フォームへ移動する =====
-document.addEventListener('click',e=>{if(!e.target.closest('[data-tolead]'))return;const f=$('#leadBox');if(f.hidden)return;f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#ldName').focus({preventScroll:true}),500)});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-tolead]'))return;track('cta');const f=$('#leadBox');if(f.hidden)return;f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#ldName').focus({preventScroll:true}),500)});
 let leadSeen=false;
 try{new IntersectionObserver(es=>{leadSeen=es.some(x=>x.isIntersecting);ctaSync()}).observe($('#leadBox'))}catch(e){}
 function ctaSync(){const on=$('#p4').classList.contains('on')&&$('#wiz').classList.contains('on')&&!$('#leadBox').hidden&&$('#ldSend').textContent!=='送信しました';
@@ -1604,14 +1609,14 @@ function applyOwn(){
   $('#leadT').textContent='ヤネミル岡山に無料で相談する（現地調査・正式なお見積もり）';
   $('#ldNote').textContent='「この内容で相談を送る」を押すと、ご入力の内容・ご住所・この概算の内容が、ヤネミル岡山の運営者に届きます。運営者からご連絡し、お打合せのうえ、ご希望に応じて現地調査とお見積もりを行います（現地調査・施工を担当する施工業者にも、そのために必要な範囲で共有します）。ご相談・お見積もりは無料で、ご契約を求めることはございません。';
   if(window.YANE_LINE){$('#ldLine').hidden=false}}
-document.addEventListener('click',e=>{const a=e.target.closest('#ldLine');if(a)a.href=lineURL()},true);
+document.addEventListener('click',e=>{const a=e.target.closest('#ldLine');if(a){a.href=lineURL();track('line')}},true);
 $('#ldSend').addEventListener('click',async()=>{
   const b=$('#ldSend'),n=$('#ldNote'),contact=$('#ldTel').value.trim();
   if(!contact){n.textContent='電話番号かメールアドレスをご入力ください。';n.style.color='#c0392b';$('#ldTel').focus();return}
   b.disabled=true;b.textContent='送信中…';n.style.color='';
   const x=extrasText(),msg=[x&&'【あわせて気になること】'+x,$('#ldMsg').value.trim()].filter(Boolean).join('\n');
   try{await api({action:'lead',c:CT?CID:'yanemiru',grade,state:snap(true),name:$('#ldName').value,contact,message:msg});
-    b.textContent='送信しました';try{ctaSync()}catch(e){}n.textContent=CT?'ご相談を'+CT.name+'に送信しました。担当者からのご連絡をお待ちください。':'ご相談を受け付けました。ヤネミル岡山の運営者からご連絡いたします。'+(window.YANE_LINE?'屋根・外壁・ベランダの写真を「LINEで相談する」から送っていただくと、お打合せがスムーズです。':'')}
+    b.textContent='送信しました';track('lead');try{ctaSync()}catch(e){}n.textContent=CT?'ご相談を'+CT.name+'に送信しました。担当者からのご連絡をお待ちください。':'ご相談を受け付けました。ヤネミル岡山の運営者からご連絡いたします。'+(window.YANE_LINE?'屋根・外壁・ベランダの写真を「LINEで相談する」から送っていただくと、お打合せがスムーズです。':'')}
   catch(e){b.disabled=false;b.textContent='この内容で相談を送る';n.style.color='#c0392b';n.textContent=e.message==='busy'?'ただいま送信が混み合っています。しばらくしてからもう一度お試しください。':'送信できませんでした。通信の状態をご確認のうえ、もう一度お試しください。'}
 });
 $('#ldCopy').addEventListener('click',async()=>{const b=$('#ldCopy');try{await navigator.clipboard.writeText(leadText());b.textContent='コピーしました'}catch(e){b.textContent='コピーできませんでした'}setTimeout(()=>{b.textContent='内容をコピーする'},2000)});
