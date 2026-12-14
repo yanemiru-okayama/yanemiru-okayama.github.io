@@ -75,3 +75,20 @@ grant select (id, name, tel, works, show_breakdown, active, created_at) on publi
 -- ===== 本サイト（?c= なし）の相談の受付先（2026-12-08 追加）=====
 insert into public.contractors (id, name, works, region, show_breakdown) values ('yanemiru', 'ヤネミル岡山', '["wall","roof","flat"]', true, false) on conflict (id) do nothing;
 insert into public.contractor_prices (contractor_id, prices) values ('yanemiru', '{}') on conflict (contractor_id) do nothing;
+
+-- ===== サイトの使われ方の記録（2026-12-14 追加）：どの段階まで進んだかだけ。住所・名前・連絡先・IPは入れない =====
+create table if not exists public.events (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  ev text not null check (char_length(ev) <= 20),
+  c text check (c is null or char_length(c) <= 40),
+  x text check (x is null or char_length(x) <= 20),
+  m text check (m in ('sp', 'pc'))
+);
+create index if not exists events_created on public.events (created_at desc);
+alter table public.events enable row level security;
+revoke all on public.events from anon, authenticated;
+grant all on public.events to service_role;
+grant usage, select on all sequences in schema public to service_role;
+-- 集計の例（直近7日、段階ごとの人数）：
+-- select ev, count(*) from public.events where created_at > now() - interval '7 days' and c = 'yanemiru' group by ev order by count(*) desc;
