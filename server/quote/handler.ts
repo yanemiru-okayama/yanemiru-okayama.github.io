@@ -128,6 +128,17 @@ export default {
         summary: { grade, works, ...areas, floors: S.dom["#floors"].value, wallType: S.wallType, exWp: S.exWp, roofMat: S.roofMat, age: S.dom["#qAge"].value, last: S.dom["#qLast"].value, lines: r.L.map((l: unknown[]) => [l[0], l[1], l[3] || "", l[2]]) },
       });
       if (error) return json({ error: "save" }, 500);
+      // 相談が来たことを運営者のGmailに知らせる（Google Apps Script 経由）。通知に失敗しても、相談の受付は成功のまま
+      const NURL = Deno.env.get("NOTIFY_URL"), NSEC = Deno.env.get("NOTIFY_SECRET");
+      if (NURL && NSEC) {
+        try {
+          const GN: Record<string, string> = { si: "シリコン", fu: "フッ素", mu: "無機" };
+          await fetch(NURL, {
+            method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(8000),
+            body: JSON.stringify({ secret: NSEC, lead: { contractor: c, contractor_name: ct.name, name: str(b.name, 80).trim(), contact, address: S.place, works: works.join("・"), grade: GN[grade] || grade, total: Math.round(r.tot), message: str(b.message, 1000).trim() } }),
+          });
+        } catch (_n) { /* 通知だけの失敗 */ }
+      }
       return json({ ok: true, total: Math.round(r.tot) });
     }
     return json({ error: "action" }, 400);
