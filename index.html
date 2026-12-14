@@ -334,7 +334,7 @@ footer th{color:#9fb5ca}
     </div>
     <p class="note" id="qNote"></p>
     <div class="free">✓ 概算の確認だけなら、お名前やご連絡先のご入力は不要です。</div>
-    <div class="shield">🔒 <span>概算の表示では、ご住所は住所検索（国土地理院）と地図の表示にのみ使用し、保存いたしません。保存するのは、概算画面から「相談を送る」を選ばれた場合だけです。</span></div>
+    <div class="shield">🔒 <span>概算の表示では、ご住所は位置の検索（当サイト内の住所データ・国土地理院）と地図の表示にのみ使用し、保存いたしません。保存するのは、概算画面から「相談を送る」を選ばれた場合だけです。</span></div>
     <p class="note" id="err3" style="color:#c0392b;font-weight:700"></p>
     <div class="btns"><button class="ghost" data-go="2">← 戻る</button><button class="cta" id="toResult">概算を確認する →</button></div>
   </div>
@@ -444,7 +444,7 @@ footer th{color:#9fb5ca}
 
 <footer><div class="wrap">
   <p class="flinks"><a href="for-business.html">業者の方へ</a><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a></p>
-  <p>© ヤネミル岡山（試作版）　表示金額はすべて概算です。<br>出典：国土地理院（航空写真・住所検索・建物の形）、国土交通省 Project PLATEAU 3D都市モデル（CC BY 4.0）を加工して作成。地域の相場の調整：総務省・経済産業省「令和3年経済センサス‐活動調査」を加工して作成</p>
+  <p>© ヤネミル岡山（試作版）　表示金額はすべて概算です。<br>出典：国土地理院（航空写真・住所検索・建物の形）、デジタル庁「アドレス・ベース・レジストリ」をもとにした Geolonia「住所データ v2」（CC BY 4.0。地番の位置は法務省「登記所備付地図データ」による）、国土交通省 Project PLATEAU 3D都市モデル（CC BY 4.0）を加工して作成。地域の相場の調整：総務省・経済産業省「令和3年経済センサス‐活動調査」を加工して作成</p>
   <details id="admin" hidden><summary>業者向け設定（単価・APIキー）</summary>
     <p style="margin:10px 0 4px">単価（円/㎡）。変更はこの端末に保存されます。</p>
     <div class="prices" id="prices"></div>
@@ -741,6 +741,64 @@ async function measure(lat,lng,label){
     $('#where').textContent=place;$('#hint').textContent='別の建物が選択されている場合は、地図上で正しい屋根をクリックしてください。';
   }catch(e){out.textContent='エラー：'+e.message}
 }
+// ===== 地番・住居番号の位置（デジタル庁 アドレス・ベース・レジストリ／Geolonia 住所データv2、CC BY 4.0）=====
+// addr/cities.json：市区町村の一覧。addr/c/<市区町村コード>.json：町字の一覧（i=町字ID, o=大字・町, c=丁目, k=小字, J/H=地番・住居表示の入ったファイル番号）
+// addr/s/<番号>.txt：「#市区町村コード/町字ID/J or H」の見出しのあとに「番号,経度,緯度」（(経度-133)×10^6, (緯度-34)×10^6）
+const ABR={cities:null,city:{},shard:{}};
+const KNUM={'〇':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+function kanjiToNum(s){let n=0,cur=0;for(const ch of s){if(ch==='十'){n+=(cur||1)*10;cur=0}else if(ch in KNUM)cur=cur*10+KNUM[ch];else return NaN}return n+cur}
+function abrNorm(s){
+  s=s.normalize('NFKC').replace(/\s/g,'').replace(/^〒?\d{3}-?\d{4}/,'');
+  s=s.replace(/(\d)[‐‑‒–—―−ー－ｰ~〜]/g,'$1-').replace(/[‐‑‒–—―−－]/g,'-');
+  s=s.replace(/([〇一二三四五六七八九十]+)丁目/g,(m,k)=>{const n=kanjiToNum(k);return isNaN(n)?m:n+'丁目'});
+  return s.replace(/^岡山県/,'');
+}
+async function abrJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()}
+async function abrRows(code,e,kind){
+  const sh=e[kind];if(sh===undefined)return null;
+  if(!ABR.shard[sh]){const r=await fetch('addr/s/'+sh+'.txt');if(!r.ok)return null;ABR.shard[sh]=await r.text()}
+  const T=ABR.shard[sh],head='#'+code+'/'+e.i+'/'+kind+'\n',i=T.indexOf(head);if(i<0)return null;
+  const j=T.indexOf('\n#',i+head.length);
+  return T.slice(i+head.length,j<0?undefined:j).split('\n').filter(Boolean).map(l=>{const f=l.split(',');return{n:f[0],lng:133+f[1]/1e6,lat:34+f[2]/1e6}});
+}
+async function abrGeocode(input){
+  if(!ABR.cities)ABR.cities=await abrJSON('addr/cities.json');
+  const s=abrNorm(input);
+  // 市区町村（郡名は省略してもよい）
+  let city=null,rest='';
+  for(const c of ABR.cities)for(const n of [c.name,c.name.replace(c.county,'')])if(n&&s.startsWith(n)&&(!city||n.length>city.n.length)){city={...c,n};rest=s.slice(n.length)}
+  if(!city)return null;
+  if(!ABR.city[city.code])ABR.city[city.code]=await abrJSON('addr/c/'+city.code+'.json');
+  const ents=ABR.city[city.code],O=x=>x.o.replace(/^大字/,'');
+  rest=rest.replace(/^大字/,'');
+  const bare=rest.replace(/字/g,'');
+  // 町字：いちばん長く一致する名前を選ぶ
+  let best=null,bl=0;
+  for(const e of ents){
+    const names=[O(e)+(e.c?e.c+'丁目':'')+e.k];
+    if(O(e)&&(e.c||e.k))names.push(O(e)); // 丁目を数字だけで書いた住所（例：新倉敷駅前5-122-4）のため
+    for(const n of names)if(n)for(const r of [rest,bare])if(r.startsWith(n)&&n.length>bl){best={e,used:n,r};bl=n.length}
+  }
+  if(!best){const v=ents.find(x=>!x.o&&!x.k&&!x.c);if(!v)return null;best={e:v,used:'',r:bare}} // 大字のない村など
+  let e=best.e,tail=best.r.slice(best.used.length);
+  if(best.used&&best.used===O(e)){const m=tail.match(/^-?(\d+)-/),e2=m&&ents.find(x=>O(x)===O(e)&&x.c===+m[1]&&!x.k);
+    if(e2){e=e2;tail=tail.slice(m[0].length)}else if(e.c||e.k){const e3=ents.find(x=>O(x)===O(e)&&!x.c&&!x.k);if(!e3)return null;e=e3}}
+  if(!/^-?\d/.test(tail))return null; // 町名の続きが数字でない（データにない町名の可能性）ときは使わない
+  const nums=(tail.replace(/番地|番|号|の/g,'-').match(/\d+/g)||[]).map(Number);
+  if(!nums.length)return null;
+  const town='岡山県'+city.name+O(e)+(e.c?e.c+'丁目':'')+e.k;
+  const kinds=e.H!==undefined&&(nums.length>=2||/号/.test(tail))?['H','J']:['J','H'];
+  const rows={};for(const k of kinds)rows[k]=await abrRows(city.code,e,k);
+  const out=(q,level,kind)=>({lat:q.lat,lng:q.lng,level,kind,title:town+q.n+(kind==='J'?'（地番）':'')});
+  // 1) 番号がすべて一致　2) 先頭の2つが一致
+  for(const w of [nums.slice(0,3).join('-'),nums.length>=2?nums.slice(0,2).join('-'):null])if(w)for(const k of kinds){const q=rows[k]&&rows[k].find(x=>x.n===w);if(q)return out(q,'exact',k)}
+  // 3) 先頭の番号だけ一致：同じ番号の土地がまとまっているときだけ、その中心を使う
+  for(const k of kinds){if(!rows[k])continue;
+    const a=rows[k].filter(q=>q.n===String(nums[0])||q.n.startsWith(nums[0]+'-'));if(!a.length)continue;
+    const c={lng:a.reduce((s,q)=>s+q.lng,0)/a.length,lat:a.reduce((s,q)=>s+q.lat,0)/a.length},kx=111320*Math.cos(c.lat*Math.PI/180);
+    if(Math.max(...a.map(q=>Math.hypot((q.lat-c.lat)*110540,(q.lng-c.lng)*kx)))<=60)return out({...c,n:String(nums[0])},'block',k)}
+  return null;
+}
 // Google Maps Platformは使わない（2026/12/13）。Solar APIは太陽光の用途に限られ、Googleの航空写真の上で屋根をなぞることも規約で禁止されているため。
 // 住所検索・航空写真・建物の形は国土地理院、高さはPLATEAUだけで計測する。
 const GKEY=()=>'';
@@ -753,6 +811,9 @@ async function run(){
   { const rest=a.replace(/\s/g,'').replace(/^岡山県/,'').replace(new RegExp('^('+Object.keys(REG_DEF).join('|')+')'),'').replace(/^(北|中|東|南)区/,'');
     if(rest.length<2){$('#msg').textContent='町名と番地までご入力ください（例：倉敷市玉島中央町1-2-3）';return} }
   $('#msg').textContent='ご住所を検索しています…';
+  // まず地番・住居番号の位置データで探す（ご住所はこのサイトの外へ送らない）。見つからないときは国土地理院の住所検索
+  {let ab=null;try{ab=await abrGeocode(a)}catch(x){ab=null}
+   if(ab){basemap='gsi';await startTrace(ab.lat,ab.lng,ab.title,'gsi',ab.level!=='exact');return}}
   let g=null;
   if(GKEY()){try{ // まずGoogleで検索。屋根の位置まで分かったときだけGoogleの航空写真で進める
     await loadMaps(GKEY());
@@ -873,7 +934,7 @@ async function startTrace(lat,lng,title,src,approx){
       else{gm.setCenter({lat,lng});gm.setZoom(approx?20:21)}
     }else{
       $('#map').hidden=true;$('#lmap').hidden=false;
-      $('#p2sub').innerHTML='国土地理院の航空写真を表示しています。<b>オレンジ色のピン付近にあるご自宅</b>を探し、屋根を囲ってください。';
+      $('#p2sub').innerHTML='国土地理院の航空写真を表示しています。<b>ピンの位置にある建物</b>を自動で選んでいます。ご自宅と違う場合は、<b>ご自宅の屋根をタップ</b>してください。';
       if(!lmap){initMap();lmap=true}
     }
     $('#msg').textContent='';go(2);
@@ -882,7 +943,7 @@ async function startTrace(lat,lng,title,src,approx){
       ?'※ このご住所は番地付近までの精度です。住所から出したピンは、数十mずれることがあります。ピンの近くにご自宅がない場合は、地図を動かして、ご自宅の屋根をタップしてください。'
       :src==='google'
       ?'※ 住所から出したピンは、少しずれることがあります。ご自宅と違う建物が選ばれているときは、ご自宅の屋根をタップしてください。オレンジ色の枠が写真の屋根と1〜2mずれている場合は、枠をドラッグして合わせてください（面積は変わりません）。形が違うときは「角を動かして形を調整する」を押してください。'
-      :'※ このご住所は番地付近までの精度となります。ピンの位置がずれている場合は、地図をドラッグしてご自宅を探してください。';
+      :'※ 地番・住居番号の位置にピンを立てています。土地の中心に立つため、敷地の広いお宅では建物から少し離れることがあります。ご自宅と違う建物が選ばれているときは、ご自宅の屋根をタップしてください。';
     $('#flNote').textContent='';
     // 3D都市モデルは市町村の一部だけ整備されている場合があるため、地点ごとに確認する
     {const u=plateauSetFor(place);plCovered=false;if(u){try{plCovered=(await plContentsAt(u,lng*Math.PI/180,lat*Math.PI/180,[])).length>0}catch(x){plCovered=false}}}
