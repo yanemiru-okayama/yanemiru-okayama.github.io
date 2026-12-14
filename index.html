@@ -334,7 +334,7 @@ footer th{color:#9fb5ca}
     </div>
     <p class="note" id="qNote"></p>
     <div class="free">✓ 概算の確認だけなら、お名前やご連絡先のご入力は不要です。</div>
-    <div class="shield">🔒 <span>概算の表示では、ご住所は住所検索（Google・国土地理院）と地図の表示にのみ使用し、保存いたしません。保存するのは、概算画面から「相談を送る」を選ばれた場合だけです。</span></div>
+    <div class="shield">🔒 <span>概算の表示では、ご住所は住所検索（国土地理院）と地図の表示にのみ使用し、保存いたしません。保存するのは、概算画面から「相談を送る」を選ばれた場合だけです。</span></div>
     <p class="note" id="err3" style="color:#c0392b;font-weight:700"></p>
     <div class="btns"><button class="ghost" data-go="2">← 戻る</button><button class="cta" id="toResult">概算を確認する →</button></div>
   </div>
@@ -444,7 +444,7 @@ footer th{color:#9fb5ca}
 
 <footer><div class="wrap">
   <p class="flinks"><a href="for-business.html">業者の方へ</a><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a></p>
-  <p>© ヤネミル岡山（試作版）　表示金額はすべて概算です。<br>出典：Google（住所検索・航空写真）、国土地理院（航空写真・住所検索・建物の形）、国土交通省 Project PLATEAU 3D都市モデル（CC BY 4.0）を加工して作成。地域の相場の調整：総務省・経済産業省「令和3年経済センサス‐活動調査」を加工して作成</p>
+  <p>© ヤネミル岡山（試作版）　表示金額はすべて概算です。<br>出典：国土地理院（航空写真・住所検索・建物の形）、国土交通省 Project PLATEAU 3D都市モデル（CC BY 4.0）を加工して作成。地域の相場の調整：総務省・経済産業省「令和3年経済センサス‐活動調査」を加工して作成</p>
   <details id="admin" hidden><summary>業者向け設定（単価・APIキー）</summary>
     <p style="margin:10px 0 4px">単価（円/㎡）。変更はこの端末に保存されます。</p>
     <div class="prices" id="prices"></div>
@@ -453,7 +453,7 @@ footer th{color:#9fb5ca}
     <p style="margin:18px 0 4px">地域による調整（倉敷市＝1.00）。半径25km以内の建設業の事業所数（経済センサス）と、岡山市・倉敷市・津山市からの距離で作った値です。変更はこの端末に保存されます。</p>
     <div class="prices" id="regions"></div>
     <button id="resetReg">地域の調整を初期値に戻す</button>
-    <p style="margin:18px 0 4px">Google Maps Platform のAPIキー（Maps JavaScript API・Geocoding API・Solar API を有効にしたもの）。この端末にだけ保存されます。</p>
+    <p style="margin:18px 0 4px">Google Maps Platform のAPIキー（現在は使用していません）。</p>
     <input id="key" type="password" placeholder="AIza..." style="width:min(420px,100%)"> <button id="saveKey">保存</button>
     <p style="margin:18px 0 4px">受け取った問い合わせ（試作版なので、この端末のブラウザ内にだけ保存されます）</p>
     <div id="leads"></div>
@@ -741,7 +741,9 @@ async function measure(lat,lng,label){
     $('#where').textContent=place;$('#hint').textContent='別の建物が選択されている場合は、地図上で正しい屋根をクリックしてください。';
   }catch(e){out.textContent='エラー：'+e.message}
 }
-const GKEY=()=>(window.YANE_GKEY||getKey()||'').trim();
+// Google Maps Platformは使わない（2026/12/13）。Solar APIは太陽光の用途に限られ、Googleの航空写真の上で屋根をなぞることも規約で禁止されているため。
+// 住所検索・航空写真・建物の形は国土地理院、高さはPLATEAUだけで計測する。
+const GKEY=()=>'';
 let basemap='gsi',gm=null,gPoly=null,gPin=null,gDots=[],gMoved=false,gEdit=false,gOrig=null;
 const GOOD=['ROOFTOP','RANGE_INTERPOLATED'];
 async function run(){
