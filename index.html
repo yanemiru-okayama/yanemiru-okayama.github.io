@@ -604,6 +604,8 @@ function compute(g){
       if(m==='ut'||m==='sh')L.push(['脱気筒',Math.max(1,Math.ceil(flatA/100)),P.dakki,'箇所'])}}
   if(doW&&wallA>P.bigA&&P.bigR<100){const sc=L.filter(l=>l[3]!=='式'&&!/防水|端末|改修用|脱気/.test(l[0])).reduce((a,l)=>a+l[1]*l[2],0),k=(wallA-P.bigA)*(1-P.bigR/100)/wallA;
     L.push([`大きな家の割引（外壁${P.bigA}㎡を超える分）`,1,-Math.round(sc*k),'式'])}
+  const MK=1.15; // 現場管理・保証の費用として、施工の原価に15%を上乗せした金額を表示する
+  for(const l of L)l[2]*=MK;
   const base=L.reduce((a,l)=>a+l[1]*l[2],0),city=cityOf(place),rf=CT&&!CT.region?1:(city?(+REG[city]||1):1),adj=base*(rf-1);
   const sub=base+adj,kei=sub*P.keihi/100,tax=(sub+kei)*0.1;
   return{L,base,adj,city,rf,sub,kei,tax,tot:sub+kei+tax,roofA,wallA,flatA,G,kawara:roofMat==='kawara'&&roofA>0};
@@ -629,7 +631,7 @@ function render(){
   $('#segs').innerHTML=segs.map((s,i)=>`<tr><td>${i+1}${s.flat?'（陸屋根）':''}</td><td class="num">${s.pitch.toFixed(0)}°${s.flat?'':'（'+(Math.tan(s.pitch*Math.PI/180)*10).toFixed(1)+'寸）'}</td><td>${s.flat?'—':dir(s.az)+'向き'}</td><td class="num">${m2(s.ground)}</td><td class="num">${m2(s.area)}</td></tr>`).join('');
   if(!r.tot){$('#total').textContent='—';$('#range').textContent='工事内容を1つ以上お選びください';$('#lines').innerHTML='';$('#tiers').innerHTML='';return r}
   $('#total').textContent=CT?'計算中…':man(r.tot);
-  if(CT)$('#range').textContent=`${CT.name}の単価で計算した概算です。正式な金額は、現地調査のうえでお見積もりします。`;else $('#range').textContent=`業者による目安の幅：${man(r.tot*P.lo/100)}（安めの業者）〜 ${man(r.tot*P.hi/100)}（高めの専門店）。真ん中の金額は、岡山の塗装会社が公開している施工事例・料金表（13社）の中間に合わせています。同じ広さの家でも、業者によって2倍近く差があります。`;
+  if(CT)$('#range').textContent=`${CT.name}の単価で計算した概算です。正式な金額は、現地調査のうえでお見積もりします。`;else $('#range').textContent=`業者による目安の幅：${man(r.tot*P.lo/100)}（安めの業者）〜 ${man(r.tot*P.hi/100)}（高めの専門店）。真ん中の金額は、岡山の塗装会社が公開している施工事例・料金表（13社）をもとに、現場管理と保証の費用まで含めて計算しています。同じ広さの家でも、業者によって2倍近く差があります。`;
   $('#rTitle').textContent=(place?place+' の':'')+'概算金額（税込）';
   { const fl=+$('#floors').value,foot=segs.reduce((a,x)=>a+x.ground,0),w=[];
     if(fl>=4)w.push('4階建て以上の建物は、足場や工事の内容が大きく変わるため、この概算は目安としてご覧ください。');
