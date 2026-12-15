@@ -19,6 +19,7 @@ button.b:disabled{opacity:.6;cursor:default}
 button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;background:#fff;color:var(--navy);cursor:pointer}
 .msg{font-size:14px;margin:10px 0 0;min-height:1.4em}
 .msg.ok{color:#16704d}.msg.ng{color:#c0392b}
+a.g{display:inline-block;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;background:#fff;color:var(--navy);text-decoration:none}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .url{font-size:14px;word-break:break-all;background:var(--bg);border-radius:8px;padding:8px 12px;margin:8px 0}
 .lead-item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px}
@@ -82,6 +83,15 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
       <p style="margin:0;font-size:14px;font-weight:700">御社専用の概算ページ</p>
       <p class="url"><a id="pageUrl" target="_blank" rel="noopener"></a></p>
       <p class="note" style="margin:0">このアドレスをホームページやチラシのQRコードなどでご案内ください。お客様が概算を出して「相談を送る」を押すと、下の一覧に届きます。</p>
+    </div>
+
+    <div class="box" id="teamBox">
+      <h2>見積書ソフトを会社で共有</h2>
+      <p class="lead">共有リンクを職人さん・社員さんにLINEなどで送ると、<a href="mitsumori.html">見積書ソフト</a>の単価と保存した見積もりが、会社の全員で同じになります。受け取った人はリンクを開くだけで、登録もパスワードもいりません。社長ご自身は、このページにログインしたまま見積書ソフトを開けば、そのまま会社の単価で使えます。</p>
+      <p class="url" id="teamUrl" hidden></p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="b" id="teamMake" type="button">共有リンクを作る</button><button class="g" id="teamCopy" type="button" hidden>リンクをコピー</button><a class="g" id="teamLine" hidden target="_blank" rel="noopener">LINEで送る</a><button class="g" id="teamStop" type="button" hidden>共有を止める</button></div>
+      <p class="note" id="teamNote" style="margin:10px 0 0"></p>
+      <p class="msg" id="teamMsg" role="status"></p>
     </div>
 
     <div class="box">
@@ -158,7 +168,7 @@ async function start(session){
   const w=Array.isArray(me.works)?me.works:[];$('#wWall').checked=w.includes('wall');$('#wRoof').checked=w.includes('roof');$('#wFlat').checked=w.includes('flat');
   $('#sBreak').checked=!!me.show_breakdown;
   show('#dash');
-  await Promise.all([loadLeads(),loadPrices()]);
+  await Promise.all([loadLeads(),loadPrices(),loadTeam()]);
 }
 
 const WORKN={wall:'外壁塗装',roof:'屋根塗装',flat:'屋上・ベランダ防水'},GRN={si:'シリコン',fu:'フッ素',mu:'無機'};
@@ -200,6 +210,31 @@ async function loadPrices(){
     tb.append(tr);
   }
 }
+
+async function loadTeam(){
+  const {data,error}=await sb.rpc('shop_token_info');
+  if(error){$('#teamNote').textContent='共有の状態を読み込めませんでした。';return}
+  const has=!!(data&&data.has);
+  $('#teamMake').textContent=has?'共有リンクを作り直す':'共有リンクを作る';$('#teamStop').hidden=!has;
+  $('#teamNote').textContent=has?'共有リンクは '+new Date(data.created_at).toLocaleDateString('ja-JP')+' に作りました。リンクは安全のため、作ったときにしか表示されません。なくした場合や、辞めた人に使わせたくない場合は「作り直す」を押してください。前のリンクは使えなくなり、全員に新しいリンクを送り直すことになります。':'まだ共有リンクはありません。';
+}
+$('#teamMake').addEventListener('click',async()=>{
+  if(!$('#teamStop').hidden&&!confirm('作り直すと、今の共有リンクは使えなくなります。全員に新しいリンクを送り直す必要があります。よろしいですか？'))return;
+  const {data,error}=await sb.rpc('shop_new_token');
+  if(error||!data){say('#teamMsg','作れませんでした。時間をおいて、もう一度お試しください。',false);return}
+  const u=new URL('mitsumori.html',location.href);u.search='';u.hash='join='+data;const url=u.href;
+  $('#teamUrl').hidden=false;$('#teamUrl').textContent=url;
+  $('#teamCopy').hidden=false;$('#teamCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);say('#teamMsg','コピーしました。',true)}catch(x){say('#teamMsg','コピーできませんでした。上のアドレスを長押ししてコピーしてください。',false)}};
+  const l=$('#teamLine');l.hidden=false;l.href='https://line.me/R/msg/text/?'+encodeURIComponent(me.name+'の見積書ソフトです。開くと会社の単価で見積書が作れます。\n'+url);
+  say('#teamMsg','共有リンクを作りました。このリンクは今しか表示されません。すぐに送るか、コピーして控えてください。',true);
+  await loadTeam();
+});
+$('#teamStop').addEventListener('click',async()=>{
+  if(!confirm('共有を止めると、職人さんの端末では会社の単価と見積もりが見られなくなります（社長ご自身は、このページにログインしていれば引き続き使えます）。止めますか？'))return;
+  const {error}=await sb.rpc('shop_stop_token');
+  if(error){say('#teamMsg','止められませんでした。時間をおいて、もう一度お試しください。',false);return}
+  $('#teamUrl').hidden=true;$('#teamCopy').hidden=true;$('#teamLine').hidden=true;say('#teamMsg','共有を止めました。',true);await loadTeam();
+});
 
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();const b=$('#send'),m=$('#email').value.trim(),pw=$('#pw').value;if(!m||!pw)return;
