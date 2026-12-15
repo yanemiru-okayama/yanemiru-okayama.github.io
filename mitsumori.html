@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>数量表・見積書をつくる｜ヤネミル岡山</title>
+<link rel="stylesheet" href="style.css">
+<style>
+[hidden]{display:none!important}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 18px}
+.box h2{font-size:19px;margin:0 0 4px}
+.box .lead{margin:0 0 12px;font-size:14px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
+.fg label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;color:var(--navy)}
+.fg label small{font-weight:400;color:var(--sub)}
+.fg input,.fg select{font:inherit;font-size:16px;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;width:100%}
+.fg .wide{grid-column:1/-1}
+.qt{width:100%;border-collapse:collapse;font-size:14px}
+.qt th{font-size:12px;color:var(--sub);text-align:left;padding:6px 4px;border-bottom:2px solid var(--line)}
+.qt td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:middle}
+.qt tr.sec td{background:var(--bg);font-weight:800;color:var(--navy)}
+.qt input{font:inherit;font-size:16px;width:100%;padding:6px 6px;border:1.5px solid var(--line);border-radius:6px;text-align:right}
+.qt input.nm{text-align:left}
+.qt input.man{border-color:var(--or);background:#fff7f2}
+.qt td.u{color:var(--sub);white-space:nowrap;width:2.6em}
+.qt td.a{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qt .rs{border:0;background:none;color:var(--or2);font-size:12px;padding:0;cursor:pointer;text-decoration:underline}
+@media(max-width:640px){
+ .qt thead{display:none}
+ .qt tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line)}
+ .qt tr.sec{display:block;padding:0;border:0}
+ .qt td{border:0;padding:0}
+ .qt td.n{grid-column:1/-1;font-weight:700}
+ .qt td.u{display:none}
+ .qt td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--sub)}
+ .qt td.a{align-self:end}
+}
+.tot{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-top:12px;font-size:15px}
+.tot b{font-size:22px;color:var(--or2)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button.b{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 22px;background:var(--or);color:#fff;cursor:pointer}
+button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:10px 18px;background:#fff;color:var(--navy);cursor:pointer}
+.hint{font-size:13px;color:var(--sub);margin:8px 0 0}
+.from{background:#eefaf4;border:1px solid #bfe8d4;color:#16704d;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 14px}
+/* 印刷用の書類 */
+#doc{display:none}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{font-size:11pt;line-height:1.5;background:#fff}
+ header,footer,.phero,#app{display:none!important}
+ #doc{display:block;color:#000}
+}
+#doc h1{text-align:center;font-size:20pt;letter-spacing:.3em;margin:0 0 6mm;border-bottom:2px solid #000;padding-bottom:2mm}
+#doc .top{display:flex;justify-content:space-between;gap:8mm}
+#doc .to{font-size:14pt;border-bottom:1px solid #000;padding-bottom:1mm;min-width:70mm}
+#doc .co{text-align:right;font-size:10pt;white-space:pre-wrap}
+#doc .co b{font-size:12pt}
+#doc dl{display:grid;grid-template-columns:22mm 1fr;gap:1mm 3mm;margin:5mm 0;font-size:10.5pt}
+#doc dt{color:#333}#doc dd{margin:0}
+#doc .gt{font-size:15pt;font-weight:800;border:2px solid #000;padding:2mm 4mm;display:inline-block;margin:2mm 0 5mm}
+#doc table{width:100%;border-collapse:collapse;font-size:10pt}
+#doc th,#doc td{border:1px solid #000;padding:1.2mm 2mm}
+#doc th{background:#e8e8e8;font-weight:700}
+#doc td.r{text-align:right;white-space:nowrap}
+#doc tr.s td{background:#f3f3f3;font-weight:700}
+#doc .sum td{font-weight:700}
+#doc .rm{margin-top:5mm;font-size:9.5pt;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16 16 5l13 11" fill="none" stroke="#f26b1d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 14v13h18V14" fill="none" stroke="#0f2a44" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="19" r="3.2" fill="none" stroke="#0f2a44" stroke-width="2.4"/></svg>ヤネミル<small>岡山</small></a>
+  <nav class="gnav"><a href="for-business.html">業者の方へ</a><a href="gyosha.html">業者ログイン</a></nav>
+</div></header>
+
+<div class="phero"><div class="wrap">
+  <h1>数量表・見積書をつくる</h1>
+  <p>現場で外周と軒の高さを入れるだけで、外壁塗装の数量表と見積書がスマホで出せます。入力した内容と単価は、この端末の中にだけ保存されます。</p>
+</div></div>
+
+<section class="gray" id="app"><div class="wrap">
+
+  <div class="from" id="from" hidden></div>
+
+  <div class="box" id="geoBox">
+    <h2>① 建物の寸法</h2>
+    <p class="lead">ヤネミルの概算から来た場合は、計測した値が入っています。<b>現場で測った外周と軒の高さに直すと、正確になります。</b></p>
+    <div class="fg">
+      <label>外周（m）<small>建物のまわりを一周した長さ</small><input id="P" type="number" inputmode="decimal" step="0.1" min="0"></label>
+      <label>階数<select id="F"><option value="1">平屋</option><option value="2" selected>2階建て</option><option value="3">3階建て</option></select></label>
+      <label>軒の高さ（m）<small>地面から軒先まで</small><input id="H" type="number" inputmode="decimal" step="0.1" min="0"></label>
+      <label>屋根の形<select id="T"><option value="gable" selected>切妻（2方向）</option><option value="hip">寄棟（4方向）</option><option value="shed">片流れ（1方向）</option><option value="flat">陸屋根（平ら）</option></select></label>
+      <label>建物の短い辺（m）<small>妻側の幅。空欄なら外周から推定</small><input id="S" type="number" inputmode="decimal" step="0.1" min="0"></label>
+      <label>屋根の勾配（寸）<input id="K" type="number" inputmode="decimal" step="0.5" min="0" value="4"></label>
+      <label>軒の出（m）<small>軒天の奥行き</small><input id="E" type="number" inputmode="decimal" step="0.05" min="0" value="0.6"></label>
+      <label>窓・ドアの割合（%）<small>外壁に対する開口部</small><input id="O" type="number" inputmode="decimal" step="1" min="0" max="60" value="17"></label>
+      <label>縦樋の本数<input id="D" type="number" inputmode="numeric" step="1" min="0" value="4"></label>
+      <label>足場：外周に足す長さ（m）<input id="AP" type="number" inputmode="decimal" step="0.5" min="0" value="4"></label>
+      <label>足場：高さに足す長さ（m）<input id="AH" type="number" inputmode="decimal" step="0.1" min="0" value="0.8"></label>
+    </div>
+    <p class="hint" id="geoNote"></p>
+  </div>
+
+  <div class="box">
+    <h2>② 数量と単価</h2>
+    <p class="lead">数量は①から自動で計算します。現場で違うときは、その数字を直接書きかえてください（オレンジの枠になります）。単価は、ご自分の値段に変えてください。この端末に保存されます。</p>
+    <table class="qt" id="qt">
+      <thead><tr><th>項目</th><th>数量</th><th></th><th>単価（円）</th><th>金額</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="btns"><button class="g" type="button" id="addRow">＋ 行を追加</button></div>
+    <div class="fg" style="margin-top:12px">
+      <label>諸経費（%）<input id="KH" type="number" inputmode="decimal" step="0.5" min="0" value="0"></label>
+      <label>値引き（円）<input id="NB" type="number" inputmode="numeric" step="1000" min="0" value="0"></label>
+    </div>
+    <div class="tot" id="tot"></div>
+  </div>
+
+  <div class="box">
+    <h2>③ 見積書に載せる内容</h2>
+    <div class="fg">
+      <label>宛名<input id="toName" type="text" placeholder="例）山田 太郎"></label>
+      <label class="wide">工事場所<input id="site" type="text" placeholder="例）岡山県倉敷市玉島…"></label>
+      <label>工事名<input id="work" type="text" value="外壁塗装工事"></label>
+      <label>見積日<input id="date" type="date"></label>
+      <label>有効期限（日）<input id="valid" type="number" inputmode="numeric" min="1" value="30"></label>
+      <label class="wide">備考<input id="memo" type="text" placeholder="例）塗料：フッ素（3回塗り）。足場・付帯部込み。"></label>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>④ 自分の会社・屋号</h2>
+    <p class="lead">一度入れれば、この端末に保存されます。</p>
+    <div class="fg">
+      <label>会社名・屋号<input id="coName" type="text" placeholder="例）〇〇塗装"></label>
+      <label>代表者<input id="coRep" type="text"></label>
+      <label class="wide">住所<input id="coAddr" type="text"></label>
+      <label>電話<input id="coTel" type="tel"></label>
+      <label>登録番号（インボイス）<input id="coInv" type="text" placeholder="T から始まる番号（任意）"></label>
+    </div>
+  </div>
+
+  <div class="btns">
+    <button class="b" type="button" id="printEst">見積書を印刷・PDF保存</button>
+    <button class="g" type="button" id="printQty">数量表だけ印刷</button>
+    <button class="g" type="button" id="reset">数量を自動に戻す</button>
+  </div>
+  <p class="hint">PDFにするとき：印刷の画面で「PDFとして保存」（iPhoneは共有ボタン →「プリント」→ 2本指で広げる）を選んでください。</p>
+</div></section>
+
+<div id="doc"></div>
+
+<footer><div class="wrap">
+  <p class="flinks"><a href="index.html">概算を試す</a><a href="for-business.html">業者の方へ</a><a href="gyosha.html">業者ログイン</a><a href="privacy.html">プライバシーポリシー</a></p>
+  <p>© ヤネミル岡山（試作版）</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=v=>Math.round(v).toLocaleString('ja-JP');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+
+// 行の定義：数量の自動計算と、仮の単価（ご自分の単価に変えてください）
+const ROWS=[
+ {sec:'仮設工事'},
+ {k:'ashiba',n:'足場架設工事',u:'㎡',p:650},
+ {k:'mesh',n:'飛散防止メッシュシート',u:'㎡',p:150},
+ {sec:'外壁塗装工事'},
+ {k:'wash',n:'高圧洗浄',u:'㎡',p:150},
+ {k:'yojo',n:'開口部養生',u:'㎡',p:300},
+ {k:'shita',n:'下地調整（外壁クラック補修等）',u:'式',p:30000},
+ {k:'c1',n:'下塗り（軒天含む）',u:'㎡',p:600},
+ {k:'c2',n:'中塗り（軒天含む）',u:'㎡',p:700},
+ {k:'c3',n:'上塗り（軒天含む）',u:'㎡',p:700},
+ {sec:'付帯物塗装工事'},
+ {k:'tate',n:'雨樋塗装（縦樋）',u:'m',p:900},
+ {k:'noki',n:'雨樋塗装（軒樋）',u:'m',p:950},
+ {k:'nokiten',n:'軒天・母屋塗装（木部）',u:'式',p:30000},
+ {k:'hafu',n:'破風・鼻隠し塗装（木部）',u:'m',p:1000},
+ {k:'tetsu',n:'小庇・壁通気口塗装【鉄部】',u:'式',p:15000}];
+
+let man=store.get('ym_man',{}),price=store.get('ym_price',{}),extra=store.get('ym_extra',[]);
+
+// ===== ヤネミルの概算から来たとき（#p=外周&h=軒高&s=短辺&k=寸&f=階数&t=形&a=住所）=====
+{const h=new URLSearchParams(location.hash.slice(1));
+ if(h.has('p')){const set=(id,k)=>{if(h.get(k)!==null&&h.get(k)!=='')$(id).value=h.get(k)};
+  set('#P','p');set('#H','h');set('#S','s');set('#K','k');set('#F','f');set('#T','t');
+  if(h.get('a'))$('#site').value=h.get('a');
+  man={};store.set('ym_man',man);
+  $('#from').hidden=false;$('#from').textContent='ヤネミルの概算で計測した値を入れました（外周 約'+h.get('p')+'m・軒の高さ 約'+h.get('h')+'m）。地図のデータなので、別の建物が混ざっていることがあります。現場で測った外周と軒の高さに直してください。';
+  history.replaceState(null,'',location.pathname)}
+ else{const g=store.get('ym_geo',null);if(g)for(const id in g){const e=$(id);if(e)e.value=g[id]}}}
+for(const [id,k] of [['#coName','name'],['#coRep','rep'],['#coAddr','addr'],['#coTel','tel'],['#coInv','inv']]){$(id).value=store.get('ym_co',{})[k]||''}
+if(!$('#date').value)$('#date').value=new Date().toISOString().slice(0,10);
+if(!$('#P').value)$('#P').value=30;
+if(!$('#H').value)$('#H').value=(+$('#F').value*2.8+0.3).toFixed(1);
+
+// ===== 数量の自動計算 =====
+function auto(){
+  const P=num('#P'),H=num('#H'),t=$('#T').value,k=num('#K')/10,eave=num('#E'),open=num('#O')/100;
+  const S=num('#S')||P/4.8; // 空欄なら、縦横比1:1.4の長方形として短辺を推定
+  const th=Math.atan(k);
+  const rise=t==='gable'?S/2*k:t==='shed'?S*k:0;           // 妻壁の三角の高さ
+  const gableA=(t==='gable'||t==='shed')?S*rise:0;           // 妻壁の三角（両側の合計）
+  const wallG=P*H+gableA;                                    // 外壁（窓込み）
+  const sofit=t==='flat'?0:P*eave;                           // 軒天
+  const wash=wallG+sofit, openA=wallG*open, coat=wash-openA;
+  const ashiba=(P+num('#AP'))*(H+num('#AH')); // 実際の現場（金光町・数量表あり）で合わせた式
+  const longSide=Math.max(0,P/2-S);
+  const nokiToi=t==='hip'||t==='flat'?P:t==='gable'?2*longSide:longSide;
+  const hafu=t==='hip'?P:t==='gable'?2*longSide+2*S/Math.cos(th):t==='shed'?longSide+2*S/Math.cos(th)+S:0;
+  return{S,rise,gableA,wallG,sofit,
+    q:{ashiba,mesh:ashiba,wash,yojo:openA,shita:1,c1:coat,c2:coat,c3:coat,tate:num('#D')*H,noki:nokiToi,nokiten:1,hafu,tetsu:1}};
+}
+const r1=v=>Math.round(v*10)/10;
+
+function build(){
+  const A=auto(),tb=$('#rows');tb.innerHTML='';
+  const all=[...ROWS,...(extra.length?[{sec:'追加'}]:[]),...extra.map((x,i)=>({...x,k:'x'+i,extra:i}))];
+  for(const r of all){
+    const tr=document.createElement('tr');
+    if(r.sec){tr.className='sec';tr.innerHTML=`<td colspan="5">${esc(r.sec)}</td>`;tb.append(tr);continue}
+    const isX=r.extra!=null,autoQ=isX?null:(r.u==='式'?1:r1(A.q[r.k]));
+    const q=isX?r.q:(man[r.k]!=null?man[r.k]:autoQ),p=isX?r.p:(price[r.k]!=null?price[r.k]:r.p);
+    tr.innerHTML=`<td class="n">${isX?`<input class="nm" data-x="${r.extra}" data-f="n" value="${esc(r.n)}" aria-label="項目名">`:esc(r.n)}${!isX&&man[r.k]!=null?` <button type="button" class="rs" data-r="${r.k}">自動（${autoQ}）に戻す</button>`:''}</td>
+      <td data-l="数量（${esc(r.u)}）"><input type="number" inputmode="decimal" step="0.1" value="${q}" ${isX?`data-x="${r.extra}" data-f="q"`:`data-q="${r.k}"`} class="${!isX&&man[r.k]!=null?'man':''}" aria-label="${esc(r.n)}の数量"></td>
+      <td class="u">${isX?`<input class="nm" data-x="${r.extra}" data-f="u" value="${esc(r.u)}" aria-label="単位" style="width:3em">`:esc(r.u)}</td>
+      <td data-l="単価（円）"><input type="number" inputmode="numeric" step="10" value="${p}" ${isX?`data-x="${r.extra}" data-f="p"`:`data-p="${r.k}"`} aria-label="${esc(r.n)}の単価"></td>
+      <td class="a" data-l="金額" data-a="${r.k}"></td>`;
+    tb.append(tr)}
+  $('#geoNote').textContent=`計算に使った値：短い辺 約${r1(A.S)}m・妻壁の三角 約${r1(A.gableA)}㎡・外壁（窓込み） 約${r1(A.wallG)}㎡・軒天 約${r1(A.sofit)}㎡。足場は（外周＋${num('#AP')}m）×（軒の高さ＋${num('#AH')}m）で計算しています。`;
+  calc();
+}
+function lines(){
+  const A=auto(),L=[];let cur=null;
+  for(const r of ROWS){if(r.sec){cur={sec:r.sec,items:[]};L.push(cur);continue}
+    const q=man[r.k]!=null?man[r.k]:(r.u==='式'?1:r1(A.q[r.k])),p=price[r.k]!=null?price[r.k]:r.p;
+    cur.items.push({k:r.k,n:r.n,u:r.u,q,p,a:Math.round(q*p)})}
+  if(extra.length){cur={sec:'追加',items:[]};L.push(cur);extra.forEach((x,i)=>cur.items.push({k:'x'+i,n:x.n,u:x.u,q:+x.q||0,p:+x.p||0,a:Math.round((+x.q||0)*(+x.p||0))}))}
+  return L}
+function totals(L){const sub=L.reduce((a,s)=>a+s.items.reduce((b,i)=>b+i.a,0),0),kei=Math.round(sub*num('#KH')/100),nb=num('#NB'),pre=sub+kei-nb,tax=Math.round(pre*0.1);return{sub,kei,nb,pre,tax,tot:pre+tax}}
+function calc(){
+  const L=lines();for(const s of L)for(const i of s.items){const c=document.querySelector(`[data-a="${i.k}"]`);if(c)c.textContent='¥'+yen(i.a)}
+  const t=totals(L);
+  $('#tot').innerHTML=`<span>小計 ¥${yen(t.sub)}</span>${t.kei?`<span>諸経費 ¥${yen(t.kei)}</span>`:''}${t.nb?`<span>値引き −¥${yen(t.nb)}</span>`:''}<span>消費税（10%） ¥${yen(t.tax)}</span><span>合計（税込） <b>¥${yen(t.tot)}</b></span>`;
+  store.set('ym_geo',Object.fromEntries(['#P','#F','#H','#T','#S','#K','#E','#O','#D','#AP','#AH','#KH','#NB'].map(id=>[id,$(id).value])));
+}
+// 入力の変化
+document.querySelectorAll('#geoBox input, #geoBox select').forEach(e=>e.addEventListener('input',build));
+$('#F').addEventListener('change',()=>{$('#H').value=(+$('#F').value*2.8+0.3).toFixed(1);build()});
+['#KH','#NB'].forEach(id=>$(id).addEventListener('input',calc));
+$('#rows').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.q){const v=parseFloat(t.value);if(isFinite(v)){man[t.dataset.q]=v;t.classList.add('man');store.set('ym_man',man);calc();
+    const nc=t.closest('tr').querySelector('td.n');if(!nc.querySelector('.rs'))nc.insertAdjacentHTML('beforeend',` <button type="button" class="rs" data-r="${t.dataset.q}">自動に戻す</button>`)}}
+  else if(t.dataset.p){const v=parseFloat(t.value);if(isFinite(v)){price[t.dataset.p]=v;store.set('ym_price',price);calc()}}
+  else if(t.dataset.x!=null){const x=extra[+t.dataset.x];x[t.dataset.f]=t.dataset.f==='n'||t.dataset.f==='u'?t.value:parseFloat(t.value)||0;store.set('ym_extra',extra);calc()}});
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;delete man[b.dataset.r];store.set('ym_man',man);build()});
+$('#addRow').addEventListener('click',()=>{extra.push({n:'',u:'式',q:1,p:0});store.set('ym_extra',extra);build();const ins=document.querySelectorAll('[data-f="n"]');ins[ins.length-1]?.focus()});
+$('#reset').addEventListener('click',()=>{man={};store.set('ym_man',man);build()});
+const coSave=()=>store.set('ym_co',{name:$('#coName').value,rep:$('#coRep').value,addr:$('#coAddr').value,tel:$('#coTel').value,inv:$('#coInv').value});
+['#coName','#coRep','#coAddr','#coTel','#coInv'].forEach(id=>$(id).addEventListener('input',coSave));
+
+// ===== 印刷用の書類 =====
+const qf=(q,u)=>u==='式'?'1':(Math.round(q*10)/10).toLocaleString('ja-JP',{maximumFractionDigits:1});
+function doc(withPrice){
+  const L=lines(),t=totals(L),d=$('#date').value?new Date($('#date').value+'T00:00:00'):new Date();
+  const fmt=x=>`${x.getFullYear()}年${x.getMonth()+1}月${x.getDate()}日`,lim=new Date(d);lim.setDate(lim.getDate()+(num('#valid')||30));
+  const co=[`<b>${esc($('#coName').value)}</b>`,$('#coRep').value&&'代表 '+esc($('#coRep').value),esc($('#coAddr').value),$('#coTel').value&&'TEL '+esc($('#coTel').value),$('#coInv').value&&'登録番号 '+esc($('#coInv').value)].filter(Boolean).join('\n');
+  const head=`<tr><th>項目</th><th>数量</th><th>単位</th>${withPrice?'<th>単価</th><th>金額</th>':''}</tr>`;
+  const body=L.map(s=>`<tr class="s"><td colspan="${withPrice?5:3}">${esc(s.sec)}</td></tr>`+s.items.map(i=>`<tr><td>${esc(i.n)}</td><td class="r">${qf(i.q,i.u)}</td><td>${esc(i.u)}</td>${withPrice?`<td class="r">${yen(i.p)}</td><td class="r">${yen(i.a)}</td>`:''}</tr>`).join('')).join('');
+  const sum=withPrice?`<tr class="sum"><td colspan="4" class="r">小計</td><td class="r">${yen(t.sub)}</td></tr>${t.kei?`<tr class="sum"><td colspan="4" class="r">諸経費</td><td class="r">${yen(t.kei)}</td></tr>`:''}${t.nb?`<tr class="sum"><td colspan="4" class="r">値引き</td><td class="r">−${yen(t.nb)}</td></tr>`:''}<tr class="sum"><td colspan="4" class="r">消費税（10%）</td><td class="r">${yen(t.tax)}</td></tr><tr class="sum"><td colspan="4" class="r">合計（税込）</td><td class="r">${yen(t.tot)}</td></tr>`:'';
+  $('#doc').innerHTML=`<h1>${withPrice?'御見積書':'数量表'}</h1>
+   <div class="top"><div>${$('#toName').value?`<div class="to">${esc($('#toName').value)} 様</div>`:''}${withPrice?'<p>下記のとおり御見積申し上げます。</p>':''}</div><div class="co">${fmt(d)}\n${co}</div></div>
+   <dl><dt>工事名</dt><dd>${esc($('#work').value)}</dd>${$('#site').value?`<dt>工事場所</dt><dd>${esc($('#site').value)}</dd>`:''}${withPrice?`<dt>有効期限</dt><dd>${fmt(lim)}まで</dd>`:''}</dl>
+   ${withPrice?`<div class="gt">御見積金額（税込） ¥${yen(t.tot)}</div>`:''}
+   <table>${head}${body}${sum}</table>
+   ${$('#memo').value?`<div class="rm">備考：${esc($('#memo').value)}</div>`:''}`;
+}
+$('#printEst').addEventListener('click',()=>{doc(true);window.print()});
+$('#printQty').addEventListener('click',()=>{doc(false);window.print()});
+window.addEventListener('beforeprint',()=>{if(!$('#doc').innerHTML)doc(true)});
+build();
+}
+</script>
+</body>
+</html>
