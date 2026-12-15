@@ -124,7 +124,7 @@ select,.f input[type=text],.f input[type=tel],.f input[type=email]{border:1.5px 
 .opt{color:var(--sub);font-size:11px;margin-left:4px;font-weight:400}
 .works{display:flex;gap:10px;flex-wrap:wrap}
 #rType,#bShape{max-width:100%}
-#shapeRow[hidden],#rTypeRow[hidden],.qs label[hidden]{display:none}
+#flRow[hidden],#shapeRow[hidden],#rTypeRow[hidden],.qs label[hidden]{display:none}
 .obs{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}.obs label{display:flex;align-items:center;gap:6px;font-weight:400}
 .qd{margin-left:6px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--sub);font-size:12px;line-height:18px;padding:0;cursor:pointer}
 .desc[hidden]{display:none}.bd .mq{display:none;font-size:11px;color:var(--sub);margin-top:2px}.desc{display:block;margin-top:4px;padding:6px 8px;background:#f4f7fa;border-radius:6px;font-size:12px;color:var(--ink);line-height:1.6}
@@ -299,7 +299,14 @@ footer th{color:#9fb5ca}
         <button type="button" role="radio" data-w="mortar" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#dcd5c8"/><path d="M8 8q2 1 4 0M30 14q3 2 5 0M18 24q2 1 4-1M46 26q2 1 3 0M48 7q2 1 4 0" fill="none" stroke="#b3aa9a" stroke-width="1.6"/></svg><span>モルタル<small>（継ぎ目のない塗り壁）</small></span></button>
         <button type="button" role="radio" data-w="unknown" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#e8edf2"/><text x="30" y="25" font-size="20" font-weight="700" text-anchor="middle" fill="#5b6775">?</text></svg><span>わからない</span></button>
       </div><p class="note" id="wallNote"></p></div>
-    <div class="row"><label for="floors">建物の階数</label>
+    <div class="matbox" id="flBox" hidden><div class="matlbl">建物の階数をお選びください（外壁と足場の金額が大きく変わります）</div>
+      <div class="mat" id="flBtns" role="radiogroup" aria-label="建物の階数">
+        <button type="button" role="radio" data-fl="1" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#eef3f7"/><path d="M16 18l14-9 14 9v12H16z" fill="#c9d6e2" stroke="#5b6775" stroke-width="1.4"/><rect x="27" y="22" width="6" height="8" fill="#5b6775"/></svg><span>平屋</span></button>
+        <button type="button" role="radio" data-fl="2" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#eef3f7"/><path d="M18 12l12-8 12 8v20H18z" fill="#c9d6e2" stroke="#5b6775" stroke-width="1.4"/><path d="M18 22h24" stroke="#5b6775" stroke-width="1.2"/><rect x="27" y="25" width="6" height="7" fill="#5b6775"/></svg><span>2階建て</span></button>
+        <button type="button" role="radio" data-fl="3" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#eef3f7"/><path d="M20 9l10-7 10 7v24H20z" fill="#c9d6e2" stroke="#5b6775" stroke-width="1.4"/><path d="M20 17h20M20 25h20" stroke="#5b6775" stroke-width="1.2"/><rect x="27" y="27" width="6" height="6" fill="#5b6775"/></svg><span>3階建て</span></button>
+        <button type="button" role="radio" data-fl="u" aria-checked="false"><svg viewBox="0 0 60 34" aria-hidden="true"><rect width="60" height="34" fill="#eef3f7"/><text x="30" y="25" font-size="20" font-weight="700" text-anchor="middle" fill="#5b6775">?</text></svg><span>わからない</span></button>
+      </div><p class="note" id="flNeed"></p></div>
+    <div class="row" id="flRow"><label for="floors">建物の階数</label>
       <select id="floors" aria-describedby="flNote"><option value="1">平屋</option><option value="2" selected>2階建て</option><option value="3">3階建て</option><option value="4">4階建て</option><option value="5">5階建て</option><option value="6">6階建て</option><option value="7">7階建て</option><option value="8">8階建て</option><option value="9">9階建て</option><option value="10">10階建て</option><option value="11">11階建て</option><option value="12">12階建て</option><option value="13">13階建て</option><option value="14">14階建て</option><option value="15">15階建て</option><option value="16">16階建て</option><option value="17">17階建て</option><option value="18">18階建て</option><option value="19">19階建て</option><option value="20">20階建て</option></select><span class="fln" id="flNote"></span></div>
     <div class="row" id="shapeRow"><label for="bShape">建物の形</label>
       <select id="bShape"><option value="same" selected>総2階（1階と2階が同じくらい）</option><option value="lower">1階が大きい（2階が小さい）</option><option value="unknown">わからない</option></select>
@@ -1614,7 +1621,7 @@ $('#ldSend').addEventListener('click',async()=>{
   const b=$('#ldSend'),n=$('#ldNote'),contact=$('#ldTel').value.trim();
   if(!contact){n.textContent='電話番号かメールアドレスをご入力ください。';n.style.color='#c0392b';$('#ldTel').focus();return}
   b.disabled=true;b.textContent='送信中…';n.style.color='';
-  const x=extrasText(),msg=[x&&'【あわせて気になること】'+x,$('#ldMsg').value.trim()].filter(Boolean).join('\n');
+  const x=extrasText(),msg=[x&&'【あわせて気になること】'+x,flLeadNote(),$('#ldMsg').value.trim()].filter(Boolean).join('\n');
   try{await api({action:'lead',c:CT?CID:'yanemiru',grade,state:snap(true),name:$('#ldName').value,contact,message:msg});
     b.textContent='送信しました';track('lead');try{ctaSync()}catch(e){}n.textContent=CT?'ご相談を'+CT.name+'に送信しました。担当者からのご連絡をお待ちください。':'ご相談を受け付けました。ヤネミル岡山の運営者からご連絡いたします。'+(window.YANE_LINE?'屋根・外壁・ベランダの写真を「LINEで相談する」から送っていただくと、お打合せがスムーズです。':'')}
   catch(e){b.disabled=false;b.textContent='この内容で相談を送る';n.style.color='#c0392b';n.textContent=e.message==='busy'?'ただいま送信が混み合っています。しばらくしてからもう一度お試しください。':'送信できませんでした。通信の状態をご確認のうえ、もう一度お試しください。'}
@@ -1623,6 +1630,33 @@ $('#ldCopy').addEventListener('click',async()=>{const b=$('#ldCopy');try{await n
 if(CID)api({action:'info',c:CID}).then(i=>{CT=i;applyCT()}).catch(()=>{$('#msg').textContent='この業者のページは見つかりませんでした。通常の概算を表示しています。';applyOwn()});else applyOwn();
 $('#expP').addEventListener('click',()=>{const d={};for(const k of Object.keys(DEF))if(P[k]!==DEF[k])d[k]=P[k];const o=$('#expOut');o.hidden=false;o.value=JSON.stringify(d);o.focus();o.select()});
 if(/[?&]admin\b/.test(location.search))$('#admin').hidden=false;
+
+// ===== 階数の選択（3D都市モデルで階数が分からない地域は、お客様に必ず選んでいただく）=====
+let flUser=false,flUnk=false;
+const flNeedPick=()=>mode==='trace'&&autoFl==null;
+function flSync(){
+  const need=flNeedPick();$('#flBox').hidden=!need;$('#flRow').hidden=need;
+  $('#flBtns').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(need&&flUser&&(b.dataset.fl==='u'?flUnk:(!flUnk&&b.dataset.fl===$('#floors').value)))));
+  if(!need){$('#flNeed').textContent=''}
+}
+function flLeadNote(){
+  if(!flNeedPick())return'';
+  if(!flUser)return'【階数】お客様が未選択（2階建てで概算）。現地で確認が必要';
+  return flUnk?'【階数】お客様は「わからない」を選択（2階建てで概算）。現地で確認が必要':'【階数】お客様が選択：'+$('#floors').options[$('#floors').selectedIndex].text;
+}
+$('#flBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-fl]');if(!b)return;
+  flUser=true;flUnk=b.dataset.fl==='u';$('#floors').value=flUnk?'2':b.dataset.fl;
+  const n=$('#flNeed');n.style.color='';n.textContent=flUnk?'2階建てとして概算します。階数は、ご相談のときに確認いたします。':'';
+  flSync();syncQ();render()});
+$('#floors').addEventListener('change',()=>{flUser=true;flUnk=false});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||+b.dataset.go!==3)return;
+  if(flNeedPick()&&!flUser&&pts.length>=3){e.stopImmediatePropagation();e.preventDefault();flSync();
+    const n=$('#flNeed');n.textContent='建物の階数をお選びください。外壁と足場の金額が大きく変わります。';n.style.color='#c0392b';
+    $('#flBox').scrollIntoView({behavior:'smooth',block:'center'})}},true);
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{flSync()}catch(x){}return r}}
+{const _g=go;go=function(){const r=_g.apply(this,arguments);try{flSync()}catch(x){}return r}}
+{const _s=startTrace;startTrace=function(){flUser=false;flUnk=false;return _s.apply(this,arguments)}}
+{const _p=pickAt;pickAt=function(){flUser=false;flUnk=false;return _p.apply(this,arguments)}}
 renderPrices();renderRegions();renderLeads();segs=DEMO.map(toSeg);
 }
 </script>
