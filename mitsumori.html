@@ -10,13 +10,24 @@
 [hidden]{display:none!important}
 .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 18px}
 .box h2{font-size:19px;margin:0 0 4px}
+.box h3{font-size:15px;margin:14px 0 6px;color:var(--navy)}
 .box .lead{margin:0 0 12px;font-size:14px}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
 .fg label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;color:var(--navy)}
 .fg label small{font-weight:400;color:var(--sub)}
 .fg input,.fg select{font:inherit;font-size:16px;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;width:100%}
 .fg .wide{grid-column:1/-1}
-.opts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+details.more{margin-top:12px}
+details.more summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--or2)}
+details.more .fg{margin-top:10px}
+.trades{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.trades label{display:flex;gap:8px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}
+.trades label:has(input:checked){border-color:var(--or);background:#fff6f0}
+.trades input{width:20px;height:20px;margin-top:2px;flex:none}
+.trades b{display:block;color:var(--navy);font-size:15px}
+.trades small{display:block;color:var(--sub);font-size:12px;line-height:1.45}
+.topt{border-top:1px dashed var(--line);margin-top:14px;padding-top:4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
 .opts label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;color:var(--navy);cursor:pointer;background:#fff}
 .opts label:has(input:checked){border-color:var(--or);background:#fff6f0}
 .opts input{width:18px;height:18px}
@@ -25,6 +36,7 @@
 .tpl button b{display:block;color:var(--navy);font-size:15px}
 .tpl button small{display:block;color:var(--sub);font-size:12px;line-height:1.5;margin-top:2px}
 .tpl button[aria-pressed=true]{border-color:var(--or);background:#fff6f0}
+.tplh{font-size:12px;font-weight:800;color:var(--sub);margin:4px 0 4px}
 .qt{width:100%;border-collapse:collapse;font-size:14px}
 .qt th{font-size:12px;color:var(--sub);text-align:left;padding:6px 4px;border-bottom:2px solid var(--line)}
 .qt td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:middle}
@@ -35,6 +47,7 @@
 .qt td.u{color:var(--sub);white-space:nowrap;width:2.6em}
 .qt td.a{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .qt .rs{border:0;background:none;color:var(--or2);font-size:12px;padding:0;cursor:pointer;text-decoration:underline}
+.qt tr.zero td.n{color:var(--sub)}
 @media(max-width:640px){
  .qt thead{display:none}
  .qt tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -47,6 +60,7 @@
 }
 .tot{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-top:12px;font-size:15px}
 .tot b{font-size:22px;color:var(--or2)}
+.bytr{font-size:13px;color:var(--sub);text-align:right;margin-top:6px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 button.b{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 22px;background:var(--or);color:#fff;cursor:pointer}
 button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:10px 18px;background:#fff;color:var(--navy);cursor:pointer}
@@ -79,6 +93,7 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
 #doc th{background:#e8e8e8;font-weight:700}
 #doc td.r{text-align:right;white-space:nowrap}
 #doc tr.s td{background:#f3f3f3;font-weight:700}
+#doc tr.st td{font-weight:700}
 #doc tr{break-inside:avoid}
 #doc .sum td{font-weight:700}
 #doc .rm{margin-top:5mm;font-size:9.5pt;white-space:pre-wrap}
@@ -92,51 +107,95 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
 
 <div class="phero"><div class="wrap">
   <h1>数量表・見積書をつくる</h1>
-  <p>現場で外周と軒の高さを入れるだけで、外壁・屋根塗装の数量表と見積書がスマホで出せます。入力した内容と単価は、この端末の中にだけ保存されます。</p>
+  <p>塗装・足場・屋根・防水・解体。現場で建物の寸法を1回入れるだけで、業種ごとの数量表と見積書がスマホで出せます。いくつかの工事を1枚の見積書にまとめることもできます。入力した内容と単価は、この端末の中にだけ保存されます。</p>
 </div></div>
 
 <section class="gray" id="app"><div class="wrap">
 
   <div class="from" id="from" hidden></div>
 
+  <div class="box" id="tradeBox">
+    <h2>① 工事の種類</h2>
+    <p class="lead">見積もる工事を選んでください。いくつでも選べて、1枚の見積書にまとまります。</p>
+    <div class="trades">
+      <label><input type="checkbox" id="tr_paint" data-s><span><b>塗装</b><small>外壁・屋根・付帯部の塗り替え</small></span></label>
+      <label><input type="checkbox" id="tr_ashi" data-s><span><b>足場（とび）</b><small>足場の組立・解体、メッシュシート</small></span></label>
+      <label><input type="checkbox" id="tr_roof" data-s><span><b>屋根・板金</b><small>カバー工法・葺き替え・雨樋交換</small></span></label>
+      <label><input type="checkbox" id="tr_bosui" data-s><span><b>防水</b><small>屋上・ベランダ（ウレタン・FRP・シート）</small></span></label>
+      <label><input type="checkbox" id="tr_kai" data-s><span><b>解体</b><small>木造・鉄骨・RCの建物と付帯物の撤去</small></span></label>
+    </div>
+
+    <div class="topt" data-for="paint"><h3>塗装の内容</h3>
+      <div class="opts">
+        <label><input type="checkbox" id="oRoof" data-s> 屋根も塗る</label>
+        <label><input type="checkbox" id="oSid" data-s> 外壁がサイディング（目地のコーキング）</label>
+        <label><input type="checkbox" id="oWin" data-s> 窓まわりのコーキング</label>
+        <label><input type="checkbox" id="oKiso" data-s> 基礎・水切りも塗る</label>
+        <label><input type="checkbox" id="oMaku" data-s> 幕板がある</label>
+        <label><input type="checkbox" id="oHisa" data-s> 小庇・換気フード類</label>
+      </div>
+    </div>
+    <div class="topt" data-for="ashi"><h3>足場の内容</h3>
+      <div class="opts">
+        <label><input type="checkbox" id="oDoro" data-s> 道路使用許可・交通誘導が必要</label>
+      </div>
+      <p class="hint">3階建ての割増と、6寸以上の屋根の屋根足場は自動で入ります。</p>
+    </div>
+    <div class="topt" data-for="roof"><h3>屋根の工事</h3>
+      <div class="fg">
+        <label>工法<select id="RW" data-s><option value="cover" selected>カバー工法（重ね葺き）</option><option value="fuki">葺き替え（撤去して新しく）</option></select></label>
+      </div>
+      <div class="opts"><label><input type="checkbox" id="oToi" data-s> 雨樋も交換する</label></div>
+    </div>
+    <div class="topt" data-for="bosui"><h3>防水の内容</h3>
+      <div class="fg">
+        <label>工法<select id="BW" data-s><option value="mit">ウレタン 密着工法</option><option value="tsuki">ウレタン 通気緩衝工法</option><option value="frp">FRP防水</option><option value="sheet">塩ビシート防水</option><option value="tc">トップコート塗り替えのみ</option></select></label>
+        <label>屋上・陸屋根（㎡）<small>空欄：陸屋根なら建物の面積</small><input id="BR" type="number" inputmode="decimal" step="0.1" min="0" data-s></label>
+        <label>ベランダ・バルコニー（㎡）<input id="BV" type="number" inputmode="decimal" step="0.1" min="0" data-s></label>
+      </div>
+    </div>
+    <div class="topt" data-for="kai"><h3>解体の条件</h3>
+      <div class="fg">
+        <label>前の道路の幅<select id="KD" data-s><option value="wide">4m以上</option><option value="mid">2m〜4m</option><option value="narrow">重機が入らない（手壊し）</option></select></label>
+        <label>隣の建物との間<select id="KN" data-s><option value="far">1m以上</option><option value="near">1m未満</option></select></label>
+      </div>
+      <p class="hint">解体の足場・防音養生は解体の中に入っています（「足場」を選ぶ必要はありません）。ブロック塀・土間・庭木などの付帯物は、③の表で数量を入れた行だけ見積書に載ります。</p>
+    </div>
+  </div>
+
   <div class="box" id="geoBox">
-    <h2>① 建物の寸法と工事の内容</h2>
+    <h2>② 建物の寸法</h2>
     <p class="lead">ヤネミルの概算から来た場合は、計測した値が入っています。<b>現場で測った外周と軒の高さに直すと、正確になります。</b></p>
     <div class="fg">
-      <label>外周（m）<small>建物のまわりを一周した長さ</small><input id="P" type="number" inputmode="decimal" step="0.1" min="0"></label>
-      <label>階数<select id="F"><option value="1">平屋</option><option value="2" selected>2階建て</option><option value="3">3階建て</option></select></label>
-      <label>軒の高さ（m）<small>地面から軒先まで</small><input id="H" type="number" inputmode="decimal" step="0.1" min="0"></label>
-      <label>屋根の形<select id="T"><option value="gable" selected>切妻（2方向）</option><option value="hip">寄棟（4方向）</option><option value="shed">片流れ（1方向）</option><option value="flat">陸屋根（平ら）</option></select></label>
-      <label>建物の短い辺（m）<small>妻側の幅。空欄なら外周から推定</small><input id="S" type="number" inputmode="decimal" step="0.1" min="0"></label>
-      <label>屋根の勾配（寸）<input id="K" type="number" inputmode="decimal" step="0.5" min="0" value="4"></label>
-      <label>軒の出（m）<small>軒天の奥行き</small><input id="E" type="number" inputmode="decimal" step="0.05" min="0" value="0.6"></label>
-      <label>窓・ドアの割合（%）<small>外壁に対する開口部</small><input id="O" type="number" inputmode="decimal" step="1" min="0" max="60" value="17"></label>
-      <label>縦樋の本数<input id="D" type="number" inputmode="numeric" step="1" min="0" value="4"></label>
-      <label>足場：外周に足す長さ（m）<input id="AP" type="number" inputmode="decimal" step="0.5" min="0" value="4"></label>
-      <label>足場：高さに足す長さ（m）<input id="AH" type="number" inputmode="decimal" step="0.1" min="0" value="0.8"></label>
-      <label id="roofAL">屋根の面積（㎡）<small>傾きを含めた実面積</small><input id="RA" type="number" inputmode="decimal" step="0.1" min="0"></label>
+      <label>外周（m）<small>建物のまわりを一周した長さ</small><input id="P" type="number" inputmode="decimal" step="0.1" min="0" data-s></label>
+      <label>階数<select id="F" data-s><option value="1">平屋</option><option value="2" selected>2階建て</option><option value="3">3階建て</option></select></label>
+      <label>軒の高さ（m）<small>地面から軒先まで</small><input id="H" type="number" inputmode="decimal" step="0.1" min="0" data-s></label>
+      <label>屋根の形<select id="T" data-s><option value="gable" selected>切妻（2方向）</option><option value="hip">寄棟（4方向）</option><option value="shed">片流れ（1方向）</option><option value="flat">陸屋根（平ら）</option></select></label>
+      <label>構造<select id="ST" data-s><option value="w" selected>木造</option><option value="s">鉄骨造</option><option value="r">鉄筋コンクリート造</option></select></label>
+      <label>延床面積（㎡）<small>空欄：外周と階数から推定</small><input id="YA" type="number" inputmode="decimal" step="0.1" min="0" data-s></label>
     </div>
-    <div class="opts" role="group" aria-label="工事の内容">
-      <label><input type="checkbox" id="oRoof"> 屋根も塗る</label>
-      <label><input type="checkbox" id="oSid"> 外壁がサイディング（目地のコーキング）</label>
-      <label><input type="checkbox" id="oWin"> 窓まわりのコーキング</label>
-      <label><input type="checkbox" id="oKiso"> 基礎・水切りも塗る</label>
-      <label><input type="checkbox" id="oMaku"> 幕板がある</label>
-      <label><input type="checkbox" id="oHisa"> 小庇・換気フード類</label>
-    </div>
+    <div class="opts"><label><input type="checkbox" id="oGeya" data-s> 1階に下屋（小さな屋根）がある</label></div>
+    <details class="more"><summary>くわしい寸法（わかれば）</summary>
+      <div class="fg">
+        <label>建物の短い辺（m）<small>妻側の幅。空欄なら外周から推定</small><input id="S" type="number" inputmode="decimal" step="0.1" min="0" data-s></label>
+        <label>屋根の勾配（寸）<input id="K" type="number" inputmode="decimal" step="0.5" min="0" value="4" data-s></label>
+        <label>軒の出（m）<small>軒天の奥行き</small><input id="E" type="number" inputmode="decimal" step="0.05" min="0" value="0.6" data-s></label>
+        <label>屋根の面積（㎡）<small>傾きを含めた実面積。空欄なら推定</small><input id="RA" type="number" inputmode="decimal" step="0.1" min="0" data-s></label>
+        <label>窓・ドアの割合（%）<small>外壁に対する開口部</small><input id="O" type="number" inputmode="decimal" step="1" min="0" max="60" value="17" data-s></label>
+        <label>縦樋の本数<input id="D" type="number" inputmode="numeric" step="1" min="0" value="4" data-s></label>
+        <label>足場：外周に足す長さ（m）<small>業界の標準は8m</small><input id="AP" type="number" inputmode="decimal" step="0.5" min="0" value="8" data-s></label>
+        <label>足場：高さに足す長さ（m）<input id="AH" type="number" inputmode="decimal" step="0.1" min="0" value="0" data-s></label>
+      </div>
+    </details>
     <p class="hint" id="geoNote"></p>
   </div>
 
   <div class="box">
-    <h2>② 数量と単価</h2>
-    <p class="lead">まず、自分の仕事に近い「単価のひな形」を選んでください。単価は1行ずつ自分の値段に変えられて、この端末に保存されます。数量は①から自動で計算し、現場で違うときは直接書きかえてください（オレンジの枠になります）。</p>
-    <div class="tpl" id="tpl">
-      <button type="button" data-t="home"><b>住宅の塗装店（元請け）</b><small>倉敷の住宅の実際の見積書（足場・付帯・コーキング込み）から作った単価</small></button>
-      <button type="button" data-t="labor"><b>手間請け（材料は元請けが支給）</b><small>1人親方向け。実際の手間請けの金額（2階建て・外壁約180㎡で約36万円）に合う単価</small></button>
-      <button type="button" data-t="corp"><b>会社（工場・ビル・公共）</b><small>実際の工場・ビルの見積書から。法定福利費と一般管理費を別に乗せる形</small></button>
-    </div>
-    <div class="fg" style="margin-bottom:12px">
-      <label>塗料<select id="G"><option value="si">シリコン</option><option value="fu" selected>フッ素</option><option value="mu">無機</option></select><small>ひな形の塗装単価に使います</small></label>
+    <h2>③ 数量と単価</h2>
+    <p class="lead">単価は「ひな形」から始まります。1行ずつ自分の値段に変えると、この端末に保存されます。数量は②から自動で計算し、現場で違うときは直接書きかえてください（オレンジの枠になります）。</p>
+    <div id="tplWrap"></div>
+    <div class="fg" style="margin-bottom:12px" data-for="paint">
+      <label>塗料<select id="G" data-s><option value="si">シリコン</option><option value="fu" selected>フッ素</option><option value="mu">無機</option></select><small>塗装のひな形の単価に使います</small></label>
     </div>
     <table class="qt" id="qt">
       <thead><tr><th>項目</th><th>数量</th><th></th><th>単価（円）</th><th>金額</th></tr></thead>
@@ -144,30 +203,31 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
     </table>
     <div class="btns"><button class="g" type="button" id="addRow">＋ 行を追加</button></div>
     <div class="fg" style="margin-top:12px">
-      <label>諸経費・一般管理費（%）<input id="KH" type="number" inputmode="decimal" step="0.5" min="0" value="0"></label>
-      <label>法定福利費（%）<small>社会保険料などの事業主負担</small><input id="FK" type="number" inputmode="decimal" step="0.1" min="0" value="0"></label>
-      <label>値引き（円）<input id="NB" type="number" inputmode="numeric" step="1000" min="0" value="0"></label>
+      <label>諸経費・一般管理費（%）<input id="KH" type="number" inputmode="decimal" step="0.5" min="0" value="4" data-s></label>
+      <label>法定福利費（%）<small>社会保険料などの事業主負担</small><input id="FK" type="number" inputmode="decimal" step="0.1" min="0" value="0" data-s></label>
+      <label>値引き（円）<input id="NB" type="number" inputmode="numeric" step="1000" min="0" value="0" data-s></label>
     </div>
     <div class="tot" id="tot"></div>
+    <div class="bytr" id="bytr"></div>
   </div>
 
   <div class="box">
-    <h2>③ 見積書に載せる内容</h2>
+    <h2>④ 見積書に載せる内容</h2>
     <div class="fg">
-      <label>宛名<input id="toName" type="text" placeholder="例）山田 太郎"></label>
-      <label class="wide">工事場所<input id="site" type="text" placeholder="例）岡山県倉敷市玉島…"></label>
-      <label>工事名<input id="work" type="text" value="外壁塗装工事"></label>
-      <label>見積日<input id="date" type="date"></label>
-      <label>有効期限（日）<input id="valid" type="number" inputmode="numeric" min="1" value="30"></label>
-      <label class="wide">備考<input id="memo" type="text" placeholder="例）塗料：フッ素（3回塗り）。足場・付帯部込み。"></label>
+      <label>宛名<input id="toName" type="text" placeholder="例）山田 太郎" data-s></label>
+      <label class="wide">工事場所<input id="site" type="text" placeholder="例）岡山県倉敷市玉島…" data-s></label>
+      <label>工事名<input id="work" type="text" data-s></label>
+      <label>見積日<input id="date" type="date" data-s></label>
+      <label>有効期限（日）<input id="valid" type="number" inputmode="numeric" min="1" value="30" data-s></label>
+      <label class="wide">備考<input id="memo" type="text" placeholder="例）塗料：フッ素（3回塗り）。足場・付帯部込み。" data-s></label>
     </div>
   </div>
 
   <div class="box">
-    <h2>④ 自分の会社・屋号</h2>
+    <h2>⑤ 自分の会社・屋号</h2>
     <p class="lead">一度入れれば、この端末に保存されます。</p>
     <div class="fg">
-      <label>会社名・屋号<input id="coName" type="text" placeholder="例）〇〇塗装"></label>
+      <label>会社名・屋号<input id="coName" type="text" placeholder="例）〇〇工業"></label>
       <label>代表者<input id="coRep" type="text"></label>
       <label class="wide">住所<input id="coAddr" type="text"></label>
       <label>電話<input id="coTel" type="tel"></label>
@@ -183,7 +243,7 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
   <p class="hint">PDFにするとき：印刷の画面で「PDFとして保存」（iPhoneは共有ボタン →「プリント」→ 2本指で広げる）を選んでください。</p>
 
   <div class="box" style="margin-top:18px">
-    <h2>⑤ 保存した見積もり</h2>
+    <h2>⑥ 保存した見積もり</h2>
     <p class="lead">現場ごとに保存して、あとで開き直せます。この端末の中にだけ保存されます。</p>
     <div class="btns" style="margin-top:0"><button class="g" type="button" id="saveEst">この見積もりを保存</button><button class="g" type="button" id="newEst">新しい見積もりを始める</button></div>
     <ul class="saved" id="saved"></ul>
@@ -204,146 +264,248 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const yen=v=>Math.round(v).toLocaleString('ja-JP');
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+const r1=v=>Math.round(v*10)/10;
+const TR=['paint','ashi','roof','bosui','kai'];
+const TRN={paint:'塗装',ashi:'足場',roof:'屋根・板金',bosui:'防水',kai:'解体'};
+const trOn=t=>$('#tr_'+t).checked;
+const BWN={mit:'ウレタン 密着工法',tsuki:'ウレタン 通気緩衝工法',frp:'FRP防水',sheet:'塩ビシート防水',tc:'トップコート塗り替え'};
 
-// 行の定義（op＝①でチェックしたときだけ出す行）
+// ===== 行の定義 =====
+// t＝業種、op＝出す条件（チェックボックスのid か 関数）、q＝数量の出し方（Aは②から計算した値）
+const ck=id=>()=>$('#'+id).checked;
 const ROWS=[
- {sec:'仮設工事'},
- {k:'ashiba',n:'足場架設工事',u:'㎡'},
- {k:'mesh',n:'飛散防止メッシュシート',u:'㎡'},
- {sec:'外壁塗装工事'},
- {k:'wash',n:'高圧洗浄',u:'㎡'},
- {k:'yojo',n:'開口部養生',u:'㎡'},
- {k:'shita',n:'下地調整（外壁クラック補修等）',u:'式'},
- {k:'c1',n:'下塗り（軒天含む）',u:'㎡'},
- {k:'c2',n:'中塗り（軒天含む）',u:'㎡'},
- {k:'c3',n:'上塗り（軒天含む）',u:'㎡'},
- {sec:'屋根塗装工事',op:'oRoof'},
- {k:'rwash',n:'屋根 高圧洗浄',u:'㎡',op:'oRoof'},
- {k:'r1',n:'屋根 下塗り',u:'㎡',op:'oRoof'},
- {k:'r2',n:'屋根 中塗り',u:'㎡',op:'oRoof'},
- {k:'r3',n:'屋根 上塗り',u:'㎡',op:'oRoof'},
- {sec:'シーリング工事',op:['oSid','oWin']},
- {k:'joint',n:'目地シーリング 打ち替え',u:'m',op:'oSid'},
- {k:'win',n:'窓まわりシーリング 増し打ち',u:'m',op:'oWin'},
- {sec:'付帯物塗装工事'},
- {k:'tate',n:'雨樋塗装（縦樋）',u:'m'},
- {k:'noki',n:'雨樋塗装（軒樋）',u:'m'},
- {k:'nokiten',n:'軒天・母屋塗装（木部）',u:'式'},
- {k:'hafu',n:'破風・鼻隠し塗装（木部）',u:'m'},
- {k:'tetsu',n:'小庇・壁通気口塗装【鉄部】',u:'式'},
- {k:'kiso',n:'基礎塗装',u:'m',op:'oKiso'},
- {k:'mizu',n:'水切り塗装',u:'m',op:'oKiso'},
- {k:'maku',n:'幕板塗装',u:'m',op:'oMaku'},
- {k:'hisa',n:'小庇・出窓天板塗装',u:'箇所',op:'oHisa'},
- {k:'duct',n:'換気ダクト・フード類塗装',u:'式',op:'oHisa'}];
+ {t:'ashi',sec:'仮設工事（足場）'},
+ {t:'ashi',k:'ashiba',n:'足場 組立・解体（くさび緊結式）',u:'㎡',q:A=>A.ashiba},
+ {t:'ashi',k:'mesh',n:'養生メッシュシート',u:'㎡',q:A=>A.ashiba},
+ {t:'ashi',k:'a3',n:'3階建て 割増',u:'㎡',q:A=>A.ashiba,op:A=>A.F>=3},
+ {t:'ashi',k:'yane',n:'屋根足場（勾配6寸以上）',u:'㎡',q:A=>A.roofA,op:A=>A.k>=0.6&&A.t!=='flat'&&(trOn('roof')||(trOn('paint')&&$('#oRoof').checked))},
+ {t:'ashi',k:'doro',n:'道路使用許可・交通誘導',u:'式',q:()=>1,op:ck('oDoro')},
+ {t:'ashi',k:'unpan',n:'足場材 運搬費',u:'式',q:()=>1},
 
-// 単価のひな形（実際の見積書から。会社名は出さない）
+ {t:'paint',sec:'外壁塗装工事'},
+ {t:'paint',k:'wash',n:'高圧洗浄',u:'㎡',q:A=>A.wash},
+ {t:'paint',k:'yojo',n:'開口部養生',u:'㎡',q:A=>A.openA},
+ {t:'paint',k:'shita',n:'下地調整（外壁クラック補修等）',u:'式',q:()=>1},
+ {t:'paint',k:'c1',n:'下塗り（軒天含む）',u:'㎡',q:A=>A.coat},
+ {t:'paint',k:'c2',n:'中塗り（軒天含む）',u:'㎡',q:A=>A.coat},
+ {t:'paint',k:'c3',n:'上塗り（軒天含む）',u:'㎡',q:A=>A.coat},
+ {t:'paint',sec:'屋根塗装工事',op:ck('oRoof')},
+ {t:'paint',k:'rwash',n:'屋根 高圧洗浄',u:'㎡',q:A=>A.roofA,op:ck('oRoof')},
+ {t:'paint',k:'r1',n:'屋根 下塗り',u:'㎡',q:A=>A.roofA,op:ck('oRoof')},
+ {t:'paint',k:'r2',n:'屋根 中塗り',u:'㎡',q:A=>A.roofA,op:ck('oRoof')},
+ {t:'paint',k:'r3',n:'屋根 上塗り',u:'㎡',q:A=>A.roofA,op:ck('oRoof')},
+ {t:'paint',sec:'シーリング工事',op:()=>$('#oSid').checked||$('#oWin').checked},
+ {t:'paint',k:'joint',n:'目地シーリング 打ち替え',u:'m',q:A=>A.netW*1.0,op:ck('oSid')},   // サイディングの目地は外壁1㎡あたり約1m
+ {t:'paint',k:'win',n:'窓まわりシーリング 増し打ち',u:'m',q:A=>A.netW*0.5,op:ck('oWin')}, // 窓まわりは約0.5m
+ {t:'paint',sec:'付帯物塗装工事'},
+ {t:'paint',k:'tate',n:'雨樋塗装（縦樋）',u:'m',q:A=>A.tateL},
+ {t:'paint',k:'noki',n:'雨樋塗装（軒樋）',u:'m',q:A=>A.nokiToi},
+ {t:'paint',k:'nokiten',n:'軒天・母屋塗装（木部）',u:'式',q:()=>1},
+ {t:'paint',k:'hafu',n:'破風・鼻隠し塗装（木部）',u:'m',q:A=>A.hafu},
+ {t:'paint',k:'tetsu',n:'小庇・壁通気口塗装【鉄部】',u:'式',q:()=>1},
+ {t:'paint',k:'kiso',n:'基礎塗装',u:'m',q:A=>A.P,op:ck('oKiso')},
+ {t:'paint',k:'mizu',n:'水切り塗装',u:'m',q:A=>A.P,op:ck('oKiso')},
+ {t:'paint',k:'maku',n:'幕板塗装',u:'m',q:A=>A.F>=2?A.P:0,op:ck('oMaku')},
+ {t:'paint',k:'hisa',n:'小庇・出窓天板塗装',u:'箇所',q:A=>Math.max(1,Math.round(A.coat/20)),op:ck('oHisa')},
+ {t:'paint',k:'duct',n:'換気ダクト・フード類塗装',u:'式',q:()=>1,op:ck('oHisa')},
+
+ {t:'roof',sec:A=>A.rw==='cover'?'屋根工事（カバー工法）':'屋根工事（葺き替え）'},
+ {t:'roof',k:'r_tekkyo',n:'既存 棟板金・貫板 撤去',u:'m',q:A=>A.ridge,op:A=>A.rw==='cover'},
+ {t:'roof',k:'r_tek2',n:'既存 屋根材 撤去・処分',u:'㎡',q:A=>A.roofA,op:A=>A.rw==='fuki'},
+ {t:'roof',k:'r_noji',n:'野地板（構造用合板）張り',u:'㎡',q:A=>A.roofA,op:A=>A.rw==='fuki'},
+ {t:'roof',k:'r_roofing',n:'ルーフィング（改質アスファルト）',u:'㎡',q:A=>A.roofA},
+ {t:'roof',k:'r_body',n:'屋根材 本体（ガルバリウム鋼板）',u:'㎡',q:A=>A.roofA},
+ {t:'roof',k:'r_mune',n:'棟板金（貫板共）',u:'m',q:A=>A.ridge},
+ {t:'roof',k:'r_noki',n:'軒先 水切り',u:'m',q:A=>A.eaveL},
+ {t:'roof',k:'r_kera',n:'ケラバ 水切り',u:'m',q:A=>A.rake},
+ {t:'roof',k:'r_misc',n:'役物・副資材',u:'式',q:()=>1},
+ {t:'roof',k:'r_haiki',n:'発生材 運搬・処分',u:'式',q:()=>1,op:A=>A.rw==='cover'},
+ {t:'roof',sec:'雨樋工事',op:ck('oToi')},
+ {t:'roof',k:'toi_noki',n:'軒樋 交換',u:'m',q:A=>A.nokiToi,op:ck('oToi')},
+ {t:'roof',k:'toi_tate',n:'竪樋 交換',u:'m',q:A=>A.tateL,op:ck('oToi')},
+
+ {t:'bosui',sec:A=>'防水工事（'+BWN[A.bw]+'）'},
+ {t:'bosui',k:'b_wash',n:'高圧洗浄・下地処理',u:'㎡',q:A=>A.bArea},
+ ...Object.keys(BWN).flatMap(m=>[
+  {t:'bosui',k:'b_hira_'+m,n:(m==='tc'?'トップコート':BWN[m])+' 平場',u:'㎡',q:A=>A.bArea,op:A=>A.bw===m},
+  {t:'bosui',k:'b_tachi_'+m,n:(m==='tc'?'トップコート':m==='tsuki'?'ウレタン 密着工法':BWN[m])+' 立上り',u:'㎡',q:A=>A.bTachi,op:A=>A.bw===m}]),
+ {t:'bosui',k:'b_dakki',n:'脱気筒',u:'箇所',q:A=>A.bDakki,op:A=>A.bw==='tsuki'},
+ {t:'bosui',k:'b_drain',n:'改修用ドレン',u:'箇所',q:A=>A.bDrain,op:A=>A.bw!=='tc'},
+
+ {t:'kai',sec:'解体工事'},
+ {t:'kai',k:'k_w',n:'建物本体 解体（木造・分別・処分費込み）',u:'坪',q:A=>A.tsubo,op:A=>A.st==='w'},
+ {t:'kai',k:'k_s',n:'建物本体 解体（鉄骨造・分別・処分費込み）',u:'坪',q:A=>A.tsubo,op:A=>A.st==='s'},
+ {t:'kai',k:'k_r',n:'建物本体 解体（RC造・分別・処分費込み）',u:'坪',q:A=>A.tsubo,op:A=>A.st==='r'},
+ {t:'kai',k:'k_yojo',n:'足場・防音養生シート',u:'㎡',q:A=>A.ashiba},
+ {t:'kai',k:'k_road',n:'前の道路が狭い割増（2〜4m）',u:'坪',q:A=>A.tsubo,op:()=>$('#KD').value==='mid'},
+ {t:'kai',k:'k_road2',n:'重機が入らない割増（手壊し）',u:'坪',q:A=>A.tsubo,op:()=>$('#KD').value==='narrow'},
+ {t:'kai',k:'k_near',n:'隣家が近い割増（1m未満）',u:'坪',q:A=>A.tsubo,op:()=>$('#KN').value==='near'},
+ {t:'kai',k:'k_asb',n:'アスベスト事前調査・届出',u:'式',q:()=>1},
+ {t:'kai',k:'k_juki',n:'重機回送費',u:'式',q:()=>1,op:()=>$('#KD').value!=='narrow'},
+ {t:'kai',k:'k_seichi',n:'整地（粗整地）',u:'㎡',q:A=>A.foot},
+ {t:'kai',sec:'付帯物の撤去'},
+ {t:'kai',k:'k_block',n:'ブロック塀 撤去',u:'㎡',q:()=>0},
+ {t:'kai',k:'k_doma',n:'土間コンクリート 撤去',u:'㎡',q:()=>0},
+ {t:'kai',k:'k_niwa',n:'庭木 撤去',u:'本',q:()=>0},
+ {t:'kai',k:'k_cp',n:'カーポート 撤去',u:'台',q:()=>0},
+ {t:'kai',k:'k_mono',n:'物置 撤去',u:'個',q:()=>0},
+ {t:'kai',k:'k_jo',n:'浄化槽 撤去',u:'基',q:()=>0},
+ {t:'kai',k:'k_zan',n:'残置物（家具・家電）処分',u:'式',q:()=>0}];
+const ROWT={};for(const r of ROWS)if(r.k)ROWT[r.k]=r.t;
+
+// ===== 単価のひな形 =====
+// 塗装：実際の見積書から（会社名は出さない）。ほかの業種：公開されている業者の単価表・相場から（2026年12月）
 const GRADE={home:{si:[600,700,700,700,800,800],fu:[700,900,900,700,1100,1100],mu:[700,1100,1100,800,1300,1300]},  // 外壁 下中上, 屋根 下中上
              corp:{si:[1100,1250,1250,1100,1250,1250],fu:[1100,1500,1500,1100,1600,1600],mu:[1100,1800,1800,1100,1900,1900]}};
 const TPL={
- home:{base:{ashiba:900,mesh:200,wash:150,yojo:300,shita:30000,rwash:150,joint:850,win:850,tate:900,noki:950,nokiten:30000,hafu:1000,tetsu:15000,kiso:800,mizu:700,maku:800,hisa:4000,duct:18000},kh:4,fk:0},
- labor:{base:{ashiba:0,mesh:0,wash:100,yojo:200,shita:10000,c1:450,c2:500,c3:500,rwash:100,r1:450,r2:500,r3:500,joint:500,win:400,tate:500,noki:500,nokiten:15000,hafu:500,tetsu:10000,kiso:400,mizu:350,maku:400,hisa:2000,duct:8000},kh:0,fk:0},
- corp:{base:{ashiba:1100,mesh:200,wash:200,yojo:400,shita:50000,rwash:200,joint:1200,win:1000,tate:1200,noki:1200,nokiten:40000,hafu:1300,tetsu:25000,kiso:1000,mizu:900,maku:1000,hisa:5000,duct:25000},kh:15,fk:10.5}};
-function tplPrices(t,g){const T=TPL[t],p={...T.base};const gr=GRADE[t]&&GRADE[t][g];if(gr){['c1','c2','c3','r1','r2','r3'].forEach((k,i)=>p[k]=gr[i])}return p}
+ paint:{
+  home:{n:'住宅の塗装店（元請け）',d:'倉敷の住宅の実際の見積書（付帯・コーキング込み）から作った単価',base:{wash:150,yojo:300,shita:30000,rwash:150,joint:850,win:850,tate:900,noki:950,nokiten:30000,hafu:1000,tetsu:15000,kiso:800,mizu:700,maku:800,hisa:4000,duct:18000},kh:4,fk:0},
+  labor:{n:'手間請け（材料は元請けが支給）',d:'1人親方向け。実際の手間請けの金額（2階建て・外壁約180㎡で約36万円）に合う単価',base:{wash:100,yojo:200,shita:10000,c1:450,c2:500,c3:500,rwash:100,r1:450,r2:500,r3:500,joint:500,win:400,tate:500,noki:500,nokiten:15000,hafu:500,tetsu:10000,kiso:400,mizu:350,maku:400,hisa:2000,duct:8000},kh:0,fk:0},
+  corp:{n:'会社（工場・ビル・公共）',d:'実際の工場・ビルの見積書から。法定福利費と一般管理費を別に乗せる形',base:{wash:200,yojo:400,shita:50000,rwash:200,joint:1200,win:1000,tate:1200,noki:1200,nokiten:40000,hafu:1300,tetsu:25000,kiso:1000,mizu:900,maku:1000,hisa:5000,duct:25000},kh:15,fk:10.5}},
+ ashi:{std:{n:'足場の相場（標準）',d:'くさび足場800円/㎡・メッシュ150円/㎡（運搬込み）。30坪2階建てで約22万円の相場に合う単価',base:{ashiba:800,mesh:150,a3:250,yane:700,doro:30000,unpan:0}},
+       big:{n:'足場（工場・ビル）',d:'実際の工場・ビルの見積書から。足場1,100円/㎡・メッシュ200円/㎡',base:{ashiba:1100,mesh:200,a3:250,yane:900,doro:50000,unpan:30000}}},
+ roof:{std:{n:'屋根・板金の相場（標準）',d:'板金店の公開単価表（本体6,000円/㎡・棟5,000円/m・軒先とケラバ1,500円/m）から',base:{r_tekkyo:1000,r_tek2:3000,r_noji:2000,r_roofing:1500,r_body:6000,r_mune:5000,r_noki:1500,r_kera:1500,r_misc:30000,r_haiki:30000,toi_noki:3500,toi_tate:3000}}},
+ bosui:{std:{n:'防水の相場（標準）',d:'防水店の公開料金（ウレタン10㎡で約5万円）と相場から',base:{b_wash:300,b_hira_mit:4000,b_tachi_mit:3500,b_hira_tsuki:6500,b_tachi_tsuki:3500,b_hira_frp:8000,b_tachi_frp:7000,b_hira_sheet:6500,b_tachi_sheet:6000,b_hira_tc:2500,b_tachi_tc:2500,b_dakki:18000,b_drain:20000}}},
+ kai:{std:{n:'解体の相場（標準）',d:'木造23,000円/坪、足場・防音養生800円/㎡。道路と隣家の割増は解体の一括見積サービスの公開データから',base:{k_w:23000,k_s:38000,k_r:55000,k_yojo:800,k_road:8000,k_road2:20000,k_near:5000,k_asb:50000,k_juki:30000,k_seichi:500,k_block:7500,k_doma:3000,k_niwa:20000,k_cp:55000,k_mono:25000,k_jo:100000,k_zan:0}}}};
+function tplPrices(tr,t,g){const T=TPL[tr][t],p={...T.base};if(tr==='paint'){const gr=GRADE[t]&&GRADE[t][g];if(gr)['c1','c2','c3','r1','r2','r3'].forEach((k,i)=>p[k]=gr[i])}return p}
+const DEF={...tplPrices('paint','home','fu'),...tplPrices('ashi','std'),...tplPrices('roof','std'),...tplPrices('bosui','std'),...tplPrices('kai','std')};
 
-let man=store.get('ym_man',{}),price=store.get('ym_price',null),extra=store.get('ym_extra',[]),tplNow=store.get('ym_tpl','');
-if(!price){price=tplPrices('home','fu');tplNow='home';store.set('ym_price',price);store.set('ym_tpl',tplNow);$('#KH').value=4}
-const FIELDS=['#P','#F','#H','#T','#S','#K','#E','#O','#D','#AP','#AH','#RA','#G','#KH','#FK','#NB','#toName','#site','#work','#date','#valid','#memo'];
-const OPTS=['oRoof','oSid','oWin','oKiso','oMaku','oHisa'];
+let man=store.get('ym_man',{}),price={...DEF,...store.get('ym_price',{})},extra=store.get('ym_extra',[]),tplNow=store.get('ym_tpl',null);
+if(typeof tplNow==='string')tplNow={paint:tplNow};
+if(!tplNow)tplNow={paint:'home',ashi:'std',roof:'std',bosui:'std',kai:'std'};
+for(const t of TR)if(tplNow[t]==null&&t!=='paint')tplNow[t]='std';
+store.set('ym_price',price);store.set('ym_tpl',tplNow);
+const SF=()=>[...document.querySelectorAll('[data-s]')];
+const getV=e=>e.type==='checkbox'?e.checked:e.value, setV=(e,v)=>{if(e.type==='checkbox')e.checked=!!v;else e.value=v};
+function snapshot(){const d={};for(const e of SF())d[e.id]=getV(e);d.workAuto=workAuto;return d}
+let workAuto=true;
 
-// ===== ヤネミルの概算から来たとき（#p=外周&h=軒高&s=短辺&k=寸&f=階数&t=形&r=屋根面積&a=住所）=====
-{const h=new URLSearchParams(location.hash.slice(1));
- const g=store.get('ym_geo',null);if(g){for(const id in g){const e=$(id);if(e&&!/^#(toName|site|memo)$/.test(id))e.value=g[id]}for(const o of OPTS)if(g[o]!=null)$('#'+o).checked=g[o]}
+// ===== 入力の復元・ヤネミルの概算から来たとき =====
+{const g=store.get('ym_geo3',null);
+ if(g){for(const e of SF())if(g[e.id]!=null&&!/^(toName|site|memo)$/.test(e.id))setV(e,g[e.id]);workAuto=g.workAuto!==false}
+ else{$('#tr_paint').checked=true;$('#tr_ashi').checked=true}
+ const h=new URLSearchParams(location.hash.slice(1));
  if(h.has('p')){const set=(id,k)=>{if(h.get(k)!==null&&h.get(k)!=='')$(id).value=h.get(k)};
-  set('#P','p');set('#H','h');$('#S').value=h.get('s')||'';set('#K','k');set('#F','f');set('#T','t');set('#RA','r');
+  set('#P','p');set('#H','h');$('#S').value=h.get('s')||'';set('#K','k');set('#F','f');set('#T','t');$('#RA').value=h.get('r')||'';$('#YA').value='';
   $('#site').value=h.get('a')||'';$('#toName').value='';
+  if(!TR.some(trOn)){$('#tr_paint').checked=true;$('#tr_ashi').checked=true}
   man={};store.set('ym_man',man);
   $('#from').hidden=false;$('#from').textContent='ヤネミルの概算で計測した値を入れました（外周 約'+h.get('p')+'m・軒の高さ 約'+h.get('h')+'m）。地図のデータなので、別の建物が混ざっていることがあります。現場で測った外周と軒の高さに直してください。';
   history.replaceState(null,'',location.pathname)}}
 for(const [id,k] of [['#coName','name'],['#coRep','rep'],['#coAddr','addr'],['#coTel','tel'],['#coInv','inv']]){$(id).value=store.get('ym_co',{})[k]||''}
 if(!$('#date').value)$('#date').value=new Date().toISOString().slice(0,10);
 if(!$('#P').value)$('#P').value=30;
-if(!$('#H').value)$('#H').value=(+$('#F').value*2.8+0.3).toFixed(1);
+const hDef=()=>(+$('#F').value*2.8+0.3).toFixed(1);
+if(!$('#H').value){$('#H').value=hDef();$('#oGeya').checked=+$('#F').value>=2}
 
 // ===== 数量の自動計算 =====
 function auto(){
-  const P=num('#P'),H=num('#H'),t=$('#T').value,k=num('#K')/10,eave=num('#E'),open=num('#O')/100;
-  const S=num('#S')||P/4.8; // 空欄なら、縦横比1:1.4の長方形として短辺を推定
-  const th=Math.atan(k);
-  const rise=t==='gable'?S/2*k:t==='shed'?S*k:0;           // 妻壁の三角の高さ
+  const P=num('#P'),H=num('#H'),t=$('#T').value,k=num('#K')/10,e=num('#E'),open=num('#O')/100,F=+$('#F').value;
+  const S=num('#S')||P/4.8;                 // 空欄なら、縦横比1:1.4の長方形として短辺を推定
+  const L=Math.max(P/2-S,S*0.3);            // 長い辺
+  const th=Math.atan(k),c=Math.cos(th);
+  const rise=t==='gable'?S/2*k:t==='shed'?S*k:0;
   const gableA=(t==='gable'||t==='shed')?S*rise:0;           // 妻壁の三角（両側の合計）
   const wallG=P*H+gableA;                                    // 外壁（窓込み）
-  const sofit=t==='flat'?0:P*eave;                           // 軒天
-  const wash=wallG+sofit, openA=wallG*open, coat=wash-openA;
-  const ashiba=(P+num('#AP'))*(H+num('#AH'));                // 実際の現場（数量表あり）で合わせた式
-  const longSide=Math.max(0,P/2-S);
-  const nokiToi=t==='hip'||t==='flat'?P:t==='gable'?2*longSide:longSide;
-  const hafu=t==='hip'?P:t==='gable'?2*longSide+2*S/Math.cos(th):t==='shed'?longSide+2*S/Math.cos(th)+S:0;
-  // 屋根：入力がなければ、外周から出した建坪×軒の出×勾配で推定
-  const roofA=num('#RA')||((P/4.8+2*eave)*(P/4.8*1.4+2*eave)/Math.cos(th));
-  const fl=+$('#F').value,netW=wallG-openA;
-  return{S,rise,gableA,wallG,sofit,roofA,
-    q:{ashiba,mesh:ashiba,wash,yojo:openA,shita:1,c1:coat,c2:coat,c3:coat,
-       rwash:roofA,r1:roofA,r2:roofA,r3:roofA,
-       joint:netW*1.0,win:netW*0.5,        // サイディングの目地は外壁1㎡あたり約1m、窓まわりは約0.5m
-       tate:num('#D')*H,noki:nokiToi,nokiten:1,hafu,tetsu:1,
-       kiso:P,mizu:P,maku:fl>=2?P:0,hisa:Math.max(1,Math.round(coat/20)),duct:1}};
+  const sofit=t==='flat'?0:P*e;                              // 軒天
+  const wash=wallG+sofit,openA=wallG*open,coat=wash-openA,netW=wallG-openA;
+  const ashiba=(P+num('#AP'))*(H+num('#AH'));                // 足場：（外周＋8m）×高さ（業界の標準式）
+  const foot=L*S;                                            // 建築面積
+  const yuka=num('#YA')||foot*(F===1?1:F===2?1.8:2.6);        // 延床（2階は1階より小さい家が多い）
+  const tsubo=yuka/3.3058;
+  const roofA=t==='flat'?0:(num('#RA')||(L+2*e)*(S+2*e)/c);
+  // 屋根の線の長さ（棟・軒先・ケラバ）
+  const run=S/2+e,hip=run*Math.sqrt(2+k*k);
+  const ridge=t==='gable'?L+2*e:t==='hip'?Math.max(0,L-S)+4*hip:t==='shed'?L+2*e:0;
+  const eaveL0=t==='gable'?2*(L+2*e):t==='hip'?2*(L+2*e)+2*(S+2*e):t==='shed'?L+2*e:0;
+  const rake=t==='gable'?4*run/c:t==='shed'?2*(S+2*e)/c:0;
+  // 下屋：2階建ての1階まわりの小さな屋根。実際の数量表では軒樋・破風が外周の約1/4ぶん増えていた
+  const geya=$('#oGeya').checked&&F>=2&&t!=='flat'?P*0.25:0;
+  const nokiToi=(t==='hip'||t==='flat'?P:t==='gable'?2*L:L)+geya;
+  const hafu=(t==='hip'?P:t==='gable'?2*L+2*S/c:t==='shed'?L+2*S/c+S:0)+geya;
+  // 防水：屋上は空欄なら陸屋根の建物の面積、ベランダは奥行き約1.2mとして立上りを出す
+  const roofTop=num('#BR')||(t==='flat'?foot:0),ver=num('#BV'),bw=$('#BW').value;
+  const vPer=ver?2*(ver/1.2+1.2):0;
+  const bArea=roofTop+ver,bTachi=(roofTop?P*0.3:0)+vPer*0.2;
+  const bDakki=roofTop>0?Math.max(1,Math.round(roofTop/70)):0;
+  const bDrain=roofTop>0?Math.max(1,Math.round(roofTop/60)):0;
+  const eaveL=eaveL0+geya;
+  return{P,H,t,k,F,S,L,geya,gableA,wallG,sofit,wash,openA,coat,netW,ashiba,foot,yuka,tsubo,roofA,ridge,eaveL,rake,nokiToi,hafu,
+    tateL:num('#D')*H,bArea,bTachi,bDakki,bDrain,bw,rw:$('#RW').value,st:$('#ST').value};
 }
-const r1=v=>Math.round(v*10)/10;
-const on=r=>!r.op||(Array.isArray(r.op)?r.op.some(o=>$('#'+o).checked):$('#'+r.op).checked);
+const vis=(r,A)=>trOn(r.t)&&(!r.op||(typeof r.op==='function'?r.op(A):$('#'+r.op).checked));
+function visibleRows(A){
+  const out=[];let pend=null;
+  for(const r of ROWS){if(!vis(r,A))continue;
+    if(r.sec){pend={...r,sec:typeof r.sec==='function'?r.sec(A):r.sec};continue}
+    if(pend){out.push(pend);pend=null}out.push(r)}
+  return out}
+const autoQ=(r,A)=>r1(r.q(A));
+const qOf=(r,A)=>man[r.k]!=null?man[r.k]:autoQ(r,A);
 
 function build(){
   const A=auto(),tb=$('#rows');tb.innerHTML='';
-  const vis=ROWS.filter(on);
-  const all=[...vis,...(extra.length?[{sec:'追加'}]:[]),...extra.map((x,i)=>({...x,k:'x'+i,extra:i}))];
+  document.querySelectorAll('[data-for]').forEach(el=>el.hidden=!trOn(el.dataset.for));
+  const all=[...visibleRows(A),...(extra.length?[{sec:'追加'}]:[]),...extra.map((x,i)=>({...x,k:'x'+i,extra:i}))];
   for(const r of all){
     const tr=document.createElement('tr');
     if(r.sec){tr.className='sec';tr.innerHTML=`<td colspan="5">${esc(r.sec)}</td>`;tb.append(tr);continue}
-    const isX=r.extra!=null,autoQ=isX?null:(r.u==='式'?1:r1(A.q[r.k]));
-    const q=isX?r.q:(man[r.k]!=null?man[r.k]:autoQ),p=isX?r.p:(price[r.k]??0);
-    tr.innerHTML=`<td class="n">${isX?`<input class="nm" data-x="${r.extra}" data-f="n" value="${esc(r.n)}" aria-label="項目名">`:esc(r.n)}${!isX&&man[r.k]!=null?` <button type="button" class="rs" data-r="${r.k}">自動（${autoQ}）に戻す</button>`:''}</td>
+    const isX=r.extra!=null,aq=isX?null:autoQ(r,A);
+    const q=isX?r.q:qOf(r,A),p=isX?r.p:(price[r.k]??0);
+    if(!isX&&!q)tr.className='zero';
+    tr.innerHTML=`<td class="n">${isX?`<input class="nm" data-x="${r.extra}" data-f="n" value="${esc(r.n)}" aria-label="項目名">`:esc(r.n)}${!isX&&man[r.k]!=null?` <button type="button" class="rs" data-r="${r.k}">自動（${aq}）に戻す</button>`:''}</td>
       <td data-l="数量（${esc(r.u)}）"><input type="number" inputmode="decimal" step="0.1" value="${q}" ${isX?`data-x="${r.extra}" data-f="q"`:`data-q="${r.k}"`} class="${!isX&&man[r.k]!=null?'man':''}" aria-label="${esc(r.n)}の数量"></td>
       <td class="u">${isX?`<input class="nm" data-x="${r.extra}" data-f="u" value="${esc(r.u)}" aria-label="単位" style="width:3em">`:esc(r.u)}</td>
       <td data-l="単価（円）"><input type="number" inputmode="numeric" step="10" value="${p}" ${isX?`data-x="${r.extra}" data-f="p"`:`data-p="${r.k}"`} aria-label="${esc(r.n)}の単価"></td>
       <td class="a" data-l="金額" data-a="${r.k}"></td>`;
     tb.append(tr)}
-  $('#roofAL').hidden=!$('#oRoof').checked;
-  $('#tpl').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tplNow)));
-  $('#geoNote').textContent=`計算に使った値：短い辺 約${r1(A.S)}m・妻壁の三角 約${r1(A.gableA)}㎡・外壁（窓込み） 約${r1(A.wallG)}㎡・軒天 約${r1(A.sofit)}㎡${$('#oRoof').checked?`・屋根 約${r1(A.roofA)}㎡${num('#RA')?'':'（推定）'}`:''}。足場は（外周＋${num('#AP')}m）×（軒の高さ＋${num('#AH')}m）で計算しています。`;
+  // ひな形のボタン（選んだ業種だけ）
+  $('#tplWrap').innerHTML=TR.filter(trOn).map(tr=>`<div class="tplh">${TRN[tr]}の単価のひな形</div><div class="tpl">${Object.entries(TPL[tr]).map(([id,T])=>`<button type="button" data-tr="${tr}" data-t="${id}" aria-pressed="${tplNow[tr]===id}"><b>${esc(T.n)}</b><small>${esc(T.d)}</small></button>`).join('')}</div>`).join('');
+  if(workAuto)$('#work').value=workName();
+  const any=TR.some(trOn);
+  $('#geoNote').textContent=!any?'工事の種類を選んでください。':`計算に使った値：建物の面積 約${r1(A.foot)}㎡・延床 約${r1(A.yuka)}㎡（約${r1(A.tsubo)}坪）・外壁（窓込み）約${r1(A.wallG)}㎡・屋根 約${r1(A.roofA)}㎡${num('#RA')||A.t==='flat'?'':'（推定）'}・足場 約${r1(A.ashiba)}㎡（（外周＋${num('#AP')}m）×（軒の高さ＋${num('#AH')}m））。`+(trOn('roof')&&A.t==='flat'?' 陸屋根の屋根工事は「防水」を選んでください。':'')+(trOn('bosui')&&!A.bArea?' 防水する面積（屋上・ベランダ）を入れてください。':'');
   calc();
 }
+function workName(){
+  const n={paint:'外壁塗装工事',ashi:'足場工事',roof:$('#RW').value==='cover'?'屋根カバー工事':'屋根葺き替え工事',bosui:'防水工事',kai:'解体工事'};
+  const on=TR.filter(trOn),main=on.filter(t=>t!=='ashi');
+  return(main.length?main:on).map(t=>n[t]).join('・')}
 function lines(){
   const A=auto(),L=[];let cur=null;
-  for(const r of ROWS.filter(on)){if(r.sec){cur={sec:r.sec,items:[]};L.push(cur);continue}
-    const q=man[r.k]!=null?man[r.k]:(r.u==='式'?1:r1(A.q[r.k])),p=price[r.k]??0;
-    cur.items.push({k:r.k,n:r.n,u:r.u,q,p,a:Math.round(q*p)})}
-  if(extra.length){cur={sec:'追加',items:[]};L.push(cur);extra.forEach((x,i)=>cur.items.push({k:'x'+i,n:x.n,u:x.u,q:+x.q||0,p:+x.p||0,a:Math.round((+x.q||0)*(+x.p||0))}))}
+  for(const r of visibleRows(A)){if(r.sec){cur={sec:r.sec,t:r.t,items:[]};L.push(cur);continue}
+    const q=qOf(r,A),p=price[r.k]??0;cur.items.push({k:r.k,n:r.n,u:r.u,q,p,a:Math.round(q*p)})}
+  if(extra.length){cur={sec:'追加',t:'',items:[]};L.push(cur);extra.forEach((x,i)=>cur.items.push({k:'x'+i,n:x.n,u:x.u,q:+x.q||0,p:+x.p||0,a:Math.round((+x.q||0)*(+x.p||0))}))}
   return L}
 function totals(L){const sub=L.reduce((a,s)=>a+s.items.reduce((b,i)=>b+i.a,0),0),kei=Math.round(sub*num('#KH')/100),fk=Math.round(sub*num('#FK')/100),nb=num('#NB'),pre=sub+kei+fk-nb,tax=Math.round(pre*0.1);return{sub,kei,fk,nb,pre,tax,tot:pre+tax}}
-function snapshot(){const d={};for(const id of FIELDS)d[id]=$(id).value;for(const o of OPTS)d[o]=$('#'+o).checked;return d}
+function byTrade(L){const m={};for(const s of L){const a=s.items.reduce((b,i)=>b+i.a,0);m[s.t]=(m[s.t]||0)+a}return m}
 function calc(){
   const L=lines();for(const s of L)for(const i of s.items){const c=document.querySelector(`[data-a="${i.k}"]`);if(c)c.textContent='¥'+yen(i.a)}
   const t=totals(L);
   $('#tot').innerHTML=`<span>小計 ¥${yen(t.sub)}</span>${t.kei?`<span>諸経費・一般管理費 ¥${yen(t.kei)}</span>`:''}${t.fk?`<span>法定福利費 ¥${yen(t.fk)}</span>`:''}${t.nb?`<span>値引き −¥${yen(t.nb)}</span>`:''}<span>消費税（10%） ¥${yen(t.tax)}</span><span>合計（税込） <b>¥${yen(t.tot)}</b></span>`;
-  store.set('ym_geo',snapshot());
+  const bt=byTrade(L),keys=Object.keys(bt).filter(k=>bt[k]);
+  $('#bytr').textContent=keys.length>1?'業種ごとの小計：'+keys.map(k=>(TRN[k]||'追加')+' ¥'+yen(bt[k])).join('／'):'';
+  store.set('ym_geo3',snapshot());
 }
-// 入力の変化
-document.querySelectorAll('#geoBox input, #geoBox select').forEach(e=>e.addEventListener('input',build));
-$('#F').addEventListener('change',()=>{$('#H').value=(+$('#F').value*2.8+0.3).toFixed(1);build()});
+
+// ===== 入力の変化 =====
+document.querySelectorAll('#geoBox input, #geoBox select, #tradeBox input, #tradeBox select').forEach(e=>e.addEventListener(e.type==='checkbox'||e.tagName==='SELECT'?'change':'input',build));
+['paint','roof'].forEach(t=>$('#tr_'+t).addEventListener('change',e=>{if(e.target.checked&&!$('#tr_ashi').checked){$('#tr_ashi').checked=true;build()}}));
+$('#F').addEventListener('change',()=>{$('#H').value=hDef();$('#oGeya').checked=+$('#F').value>=2;build()});
+$('#G').addEventListener('change',()=>{if(tplNow.paint&&GRADE[tplNow.paint]){const gr=GRADE[tplNow.paint][$('#G').value];['c1','c2','c3','r1','r2','r3'].forEach((k,i)=>price[k]=gr[i]);store.set('ym_price',price)}build()});
 ['#KH','#FK','#NB'].forEach(id=>$(id).addEventListener('input',calc));
-['#toName','#site','#work','#date','#valid','#memo'].forEach(id=>$(id).addEventListener('input',()=>store.set('ym_geo',snapshot())));
+$('#work').addEventListener('input',()=>{workAuto=!$('#work').value;store.set('ym_geo3',snapshot())});
+['#toName','#site','#date','#valid','#memo'].forEach(id=>$(id).addEventListener('input',()=>store.set('ym_geo3',snapshot())));
 $('#rows').addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.q){const v=parseFloat(t.value);if(isFinite(v)){man[t.dataset.q]=v;t.classList.add('man');store.set('ym_man',man);calc();
+  if(t.dataset.q){const v=parseFloat(t.value);if(isFinite(v)){man[t.dataset.q]=v;t.classList.add('man');t.closest('tr').classList.toggle('zero',!v);store.set('ym_man',man);calc();
     const nc=t.closest('tr').querySelector('td.n');if(!nc.querySelector('.rs'))nc.insertAdjacentHTML('beforeend',` <button type="button" class="rs" data-r="${t.dataset.q}">自動に戻す</button>`)}}
-  else if(t.dataset.p){const v=parseFloat(t.value);if(isFinite(v)){price[t.dataset.p]=v;tplNow='';store.set('ym_price',price);store.set('ym_tpl',tplNow);calc()}}
+  else if(t.dataset.p){const v=parseFloat(t.value);if(isFinite(v)){price[t.dataset.p]=v;const tr=ROWT[t.dataset.p];if(tr){tplNow[tr]='';store.set('ym_tpl',tplNow);$('#tplWrap').querySelectorAll(`[data-tr="${tr}"]`).forEach(b=>b.setAttribute('aria-pressed','false'))}store.set('ym_price',price);calc()}}
   else if(t.dataset.x!=null){const x=extra[+t.dataset.x];x[t.dataset.f]=t.dataset.f==='n'||t.dataset.f==='u'?t.value:parseFloat(t.value)||0;store.set('ym_extra',extra);calc()}});
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;delete man[b.dataset.r];store.set('ym_man',man);build()});
 $('#addRow').addEventListener('click',()=>{extra.push({n:'',u:'式',q:1,p:0});store.set('ym_extra',extra);build();const ins=document.querySelectorAll('[data-f="n"]');ins[ins.length-1]?.focus()});
 $('#reset').addEventListener('click',()=>{man={};store.set('ym_man',man);build()});
-function applyTpl(t){price=tplPrices(t,$('#G').value);tplNow=t;$('#KH').value=TPL[t].kh;$('#FK').value=TPL[t].fk;store.set('ym_price',price);store.set('ym_tpl',tplNow);build()}
-$('#tpl').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;
-  if(tplNow!==b.dataset.t&&!confirm('「'+b.querySelector('b').textContent+'」の単価に置きかえます。自分で直した単価は消えます。よろしいですか？'))return;applyTpl(b.dataset.t)});
-$('#G').addEventListener('change',()=>{if(tplNow&&GRADE[tplNow]){const gr=GRADE[tplNow][$('#G').value];['c1','c2','c3','r1','r2','r3'].forEach((k,i)=>price[k]=gr[i]);store.set('ym_price',price);build()}});
+function applyTpl(tr,t){Object.assign(price,tplPrices(tr,t,$('#G').value));tplNow[tr]=t;if(tr==='paint'){$('#KH').value=TPL.paint[t].kh;$('#FK').value=TPL.paint[t].fk}store.set('ym_price',price);store.set('ym_tpl',tplNow);build()}
+$('#tplWrap').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const tr=b.dataset.tr,t=b.dataset.t;
+  if(tplNow[tr]!==t&&!confirm('「'+TPL[tr][t].n+'」の単価に置きかえます。'+TRN[tr]+'の行で自分で直した単価は消えます。よろしいですか？'))return;applyTpl(tr,t)});
 const coSave=()=>store.set('ym_co',{name:$('#coName').value,rep:$('#coRep').value,addr:$('#coAddr').value,tel:$('#coTel').value,inv:$('#coInv').value});
 ['#coName','#coRep','#coAddr','#coTel','#coInv'].forEach(id=>$(id).addEventListener('input',coSave));
 
@@ -351,26 +513,31 @@ const coSave=()=>store.set('ym_co',{name:$('#coName').value,rep:$('#coRep').valu
 function drawSaved(){const S=store.get('ym_saved',[]);
   $('#saved').innerHTML=S.length?S.map((s,i)=>`<li><span><b>${esc(s.name)}</b><br>${esc(s.when)}・合計 ¥${yen(s.tot)}</span><div><button type="button" data-open="${i}">開く</button><button type="button" data-del="${i}">削除</button></div></li>`).join(''):'<li><span>まだありません</span></li>'}
 $('#saveEst').addEventListener('click',()=>{const S=store.get('ym_saved',[]),t=totals(lines());
-  const name=($('#toName').value?$('#toName').value+' 様':'')+($('#site').value?' '+$('#site').value:'')||'名前なしの見積もり';
-  S.unshift({name,when:new Date().toLocaleString('ja-JP',{dateStyle:'short',timeStyle:'short'}),tot:t.tot,d:snapshot(),man,price,extra,tplNow});store.set('ym_saved',S.slice(0,50));drawSaved()});
+  const name=(($('#toName').value?$('#toName').value+' 様':'')+($('#site').value?' '+$('#site').value:'')||'名前なしの見積もり')+'（'+workName()+'）';
+  S.unshift({v:3,name,when:new Date().toLocaleString('ja-JP',{dateStyle:'short',timeStyle:'short'}),tot:t.tot,d:snapshot(),man,price,extra,tplNow});store.set('ym_saved',S.slice(0,50));drawSaved()});
 $('#saved').addEventListener('click',e=>{const S=store.get('ym_saved',[]);const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
-  if(o){const s=S[+o.dataset.open];for(const id of FIELDS)if(s.d[id]!=null)$(id).value=s.d[id];for(const op of OPTS)$('#'+op).checked=!!s.d[op];
-    man={...s.man};price={...s.price};extra=JSON.parse(JSON.stringify(s.extra||[]));tplNow=s.tplNow||'';
+  if(o){const s=S[+o.dataset.open];
+    if(s.v===3){for(const el of SF())if(s.d[el.id]!=null)setV(el,s.d[el.id]);workAuto=s.d.workAuto!==false}
+    else{for(const id in s.d){const el=id.startsWith('#')?$(id):document.getElementById(id);if(el&&!/^#?(AP|AH)$/.test(id))setV(el,s.d[id])}   // 前の版の保存（塗装だけ）
+      TR.forEach(t=>$('#tr_'+t).checked=t==='paint'||t==='ashi');workAuto=false}
+    man={...s.man};price={...DEF,...s.price};extra=JSON.parse(JSON.stringify(s.extra||[]));tplNow=typeof s.tplNow==='string'?{paint:s.tplNow,ashi:'std',roof:'std',bosui:'std',kai:'std'}:{...s.tplNow};
     store.set('ym_man',man);store.set('ym_price',price);store.set('ym_extra',extra);store.set('ym_tpl',tplNow);build();window.scrollTo({top:0,behavior:'smooth'})}
   if(d&&confirm('この見積もりを削除しますか？')){S.splice(+d.dataset.del,1);store.set('ym_saved',S);drawSaved()}});
 $('#newEst').addEventListener('click',()=>{if(!confirm('入力中の見積もりを消して、新しく始めますか？（保存したものと単価は残ります）'))return;
-  ['#toName','#site','#memo','#S','#RA'].forEach(id=>$(id).value='');$('#NB').value=0;$('#date').value=new Date().toISOString().slice(0,10);
-  man={};extra=[];store.set('ym_man',man);store.set('ym_extra',extra);build()});
+  ['#toName','#site','#memo','#S','#RA','#YA','#BR','#BV'].forEach(id=>$(id).value='');$('#NB').value=0;$('#date').value=new Date().toISOString().slice(0,10);
+  workAuto=true;man={};extra=[];store.set('ym_man',man);store.set('ym_extra',extra);build()});
 
 // ===== 印刷用の書類 =====
-const qf=(q,u)=>u==='式'?'1':(Math.round(q*10)/10).toLocaleString('ja-JP',{maximumFractionDigits:1});
+const qf=(q,u)=>(Math.round(q*10)/10).toLocaleString('ja-JP',{maximumFractionDigits:1});
 function doc(withPrice){
   const L=lines().map(s=>({...s,items:withPrice?s.items.filter(i=>i.a!==0):s.items.filter(i=>i.q!==0)})).filter(s=>s.items.length);
   const t=totals(lines()),d=$('#date').value?new Date($('#date').value+'T00:00:00'):new Date();
   const fmt=x=>`${x.getFullYear()}年${x.getMonth()+1}月${x.getDate()}日`,lim=new Date(d);lim.setDate(lim.getDate()+(num('#valid')||30));
   const co=[`<b>${esc($('#coName').value)}</b>`,$('#coRep').value&&'代表 '+esc($('#coRep').value),esc($('#coAddr').value),$('#coTel').value&&'TEL '+esc($('#coTel').value),$('#coInv').value&&'登録番号 '+esc($('#coInv').value)].filter(Boolean).join('\n');
+  const cols=withPrice?5:3;
   const head=`<tr><th>項目</th><th>数量</th><th>単位</th>${withPrice?'<th>単価</th><th>金額</th>':''}</tr>`;
-  const body=L.map(s=>`<tr class="s"><td colspan="${withPrice?5:3}">${esc(s.sec)}</td></tr>`+s.items.map(i=>`<tr><td>${esc(i.n)}</td><td class="r">${qf(i.q,i.u)}</td><td>${esc(i.u)}</td>${withPrice?`<td class="r">${yen(i.p)}</td><td class="r">${yen(i.a)}</td>`:''}</tr>`).join('')).join('');
+  const multi=new Set(L.map(s=>s.t)).size>1;
+  const body=L.map(s=>`<tr class="s"><td colspan="${cols}">${esc(s.sec)}</td></tr>`+s.items.map(i=>`<tr><td>${esc(i.n)}</td><td class="r">${qf(i.q,i.u)}</td><td>${esc(i.u)}</td>${withPrice?`<td class="r">${yen(i.p)}</td><td class="r">${yen(i.a)}</td>`:''}</tr>`).join('')+(withPrice&&multi?`<tr class="st"><td colspan="4" class="r">${esc(s.sec)} 計</td><td class="r">${yen(s.items.reduce((b,i)=>b+i.a,0))}</td></tr>`:'')).join('');
   const row=(l,v)=>`<tr class="sum"><td colspan="4" class="r">${l}</td><td class="r">${v}</td></tr>`;
   const sum=withPrice?row('小計',yen(t.sub))+(t.kei?row('諸経費・一般管理費',yen(t.kei)):'')+(t.fk?row('法定福利費',yen(t.fk)):'')+(t.nb?row('値引き','−'+yen(t.nb)):'')+row('消費税（10%）',yen(t.tax))+row('合計（税込）',yen(t.tot)):'';
   $('#doc').innerHTML=`<h1>${withPrice?'御見積書':'数量表'}</h1>
@@ -383,6 +550,7 @@ function doc(withPrice){
 $('#printEst').addEventListener('click',()=>{doc(true);window.print()});
 $('#printQty').addEventListener('click',()=>{doc(false);window.print()});
 window.addEventListener('beforeprint',()=>{if(!$('#doc').innerHTML)doc(true)});
+window.__ym={auto,lines,totals,build};   // テスト用
 build();drawSaved();
 }
 </script>
