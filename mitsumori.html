@@ -78,6 +78,22 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
 #tmState{font-size:13px;font-weight:800;padding:3px 12px;border-radius:999px;background:var(--bg);color:var(--sub)}
 #tmState.on{background:#eefaf4;color:#16704d}#tmState.ng{background:#fdecea;color:#c0392b}
 .saved li em{font-style:normal;font-size:12px;font-weight:800;color:#16704d;background:#eefaf4;border-radius:999px;padding:1px 8px;margin-left:6px}
+#pbBox textarea{width:100%;font:inherit;font-size:15px;padding:10px;border:1.5px solid var(--line);border-radius:8px;margin-top:6px}
+.pb details{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;background:#fff}
+.pb summary{cursor:pointer;padding:10px 12px;font-weight:800;color:var(--navy)}
+.pb summary small{font-weight:400;color:var(--sub);margin-left:6px}
+.pb table{width:100%;border-collapse:collapse;font-size:14px}
+.pb td{border-top:1px solid var(--line);padding:6px 10px;vertical-align:middle}
+.pb td.s{color:var(--sub);font-size:12px;white-space:nowrap;text-align:right}
+.pb input{font:inherit;font-size:16px;width:6.5em;padding:6px 8px;border:1.5px solid var(--line);border-radius:6px;text-align:right}
+.pb tr.ch td:first-child{font-weight:800;color:var(--or2)}
+.pm{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.pm tr{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
+.pm td{padding:0}
+.pm select{font:inherit;font-size:15px;width:calc(100% - 1.5em);padding:6px;border:1.5px solid var(--line);border-radius:6px}
+.pb td:first-child{min-width:8em}
+.pm tr.no td{color:var(--sub)}
+.msg{font-size:14px;margin:10px 0 0;min-height:1.2em}.msg.ok{color:#16704d}.msg.ng{color:#c0392b}
 /* 印刷用の書類 */
 #doc{display:none}
 @media print{
@@ -206,6 +222,7 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
   <div class="box">
     <h2>③ 数量と単価</h2>
     <p class="lead">単価は「ひな形」から始まります。1行ずつ自分の値段に変えると、この端末に保存されます。数量は②から自動で計算し、現場で違うときは直接書きかえてください（オレンジの枠になります）。</p>
+    <div class="btns" style="margin:0 0 12px"><button class="b" type="button" id="openPB">単価をまとめて登録・確認</button></div>
     <div id="tplWrap"></div>
     <div class="fg" style="margin-bottom:12px" data-for="paint">
       <label>塗料<select id="G" data-s><option value="si">シリコン</option><option value="fu" selected>フッ素</option><option value="mu">無機</option></select><small>塗装のひな形の単価に使います</small></label>
@@ -222,6 +239,20 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
     </div>
     <div class="tot" id="tot"></div>
     <div class="bytr" id="bytr"></div>
+  </div>
+
+  <div class="box" id="pbBox" hidden>
+    <h2>単価をまとめて登録</h2>
+    <p class="lead">5つの業種の単価を一覧で入れられます。空欄の項目は「標準」の値になります。共有中は、保存すると会社の全員に反映されます。</p>
+    <details class="more" id="pbPaste"><summary>エクセルや前の見積書から貼り付けて入れる</summary>
+      <p class="hint">エクセルや見積書のデータから「項目名」と「単価」の列をコピーして、下に貼り付けてください（数量や金額の列が混ざっていても、単価の数字を見分けて読みます）。似た名前の項目に自動で振り分けます。</p>
+      <textarea id="pbText" rows="6" placeholder="例）&#10;足場架設工事	㎡	900&#10;高圧洗浄	150&#10;シーリング打ち替え	¥850"></textarea>
+      <div class="btns" style="margin-top:8px"><button class="g" type="button" id="pbParse">振り分ける</button></div>
+      <div id="pbMatch"></div>
+    </details>
+    <div class="pb" id="pbList" style="margin-top:12px"></div>
+    <div class="btns"><button class="b" type="button" id="pbSave">この単価で保存</button><button class="g" type="button" id="pbClose">閉じる</button></div>
+    <p class="msg" id="pbMsg" role="status"></p>
   </div>
 
   <div class="box">
@@ -631,6 +662,74 @@ $('#newEst').addEventListener('click',()=>{if(!confirm('入力中の見積もり
   ['#toName','#site','#memo','#S','#RA','#YA','#BR','#BV'].forEach(id=>$(id).value='');$('#NB').value=0;$('#date').value=new Date().toISOString().slice(0,10);
   workAuto=true;man={};extra=[];store.set('ym_man',man);store.set('ym_extra',extra);
   const wasOpen=team.curId;team.curId=null;build();if(team.on){teamState('on');drawSaved();if(wasOpen)teamPull()}});
+
+// ===== 単価をまとめて登録（一覧・貼り付けで振り分け）=====
+const PB=TR.map(tr=>({tr,rows:ROWS.filter(r=>r.k&&r.t===tr)}));
+const pbStd=k=>DEF[k]??0;
+function pbDraw(){
+  $('#pbList').innerHTML=PB.map(g=>{const ch=g.rows.filter(r=>(price[r.k]??0)!==pbStd(r.k)).length;
+    return `<details ${trOn(g.tr)?'open':''}><summary>${TRN[g.tr]}<small>${g.rows.length}項目・標準から変えた項目 ${ch}</small></summary><table>${g.rows.map(r=>{const v=price[r.k]??0,c=v!==pbStd(r.k);
+      return `<tr class="${c?'ch':''}"><td>${esc(r.n)}</td><td><input type="number" inputmode="numeric" step="10" min="0" data-pb="${r.k}" value="${c?v:''}" placeholder="${pbStd(r.k)}" aria-label="${esc(r.n)}の単価"></td><td class="s">円/${esc(r.u)}<br>標準 ${yen(pbStd(r.k))}</td></tr>`}).join('')}</table></details>`}).join('');
+  $('#pbMsg').textContent=''}
+$('#openPB').addEventListener('click',()=>{pbDraw();$('#pbBox').hidden=false;$('#pbBox').scrollIntoView({behavior:'smooth'})});
+$('#pbClose').addEventListener('click',()=>{$('#pbBox').hidden=true;$('#openPB').scrollIntoView({block:'center'})});
+$('#pbList').addEventListener('input',e=>{const i=e.target.closest('[data-pb]');if(i)i.closest('tr').classList.toggle('ch',i.value!==''&&+i.value!==pbStd(i.dataset.pb))});
+$('#pbSave').addEventListener('click',()=>{
+  const keys=[],trs=new Set();
+  for(const i of $('#pbList').querySelectorAll('[data-pb]')){const k=i.dataset.pb,v=i.value===''?pbStd(k):Number(i.value);
+    if(!Number.isFinite(v)||v<0){$('#pbMsg').className='msg ng';$('#pbMsg').textContent='「'+ROWS.find(r=>r.k===k).n+'」は0以上の数字で入れてください。';i.focus();return}
+    if((price[k]??0)!==v){price[k]=v;keys.push(k);trs.add(ROWT[k])}}
+  if(!keys.length){$('#pbMsg').className='msg ok';$('#pbMsg').textContent='変わった単価はありません。';return}
+  for(const tr of trs)tplNow[tr]='';
+  store.set('ym_price',price);store.set('ym_tpl',tplNow);teamMark(keys,true);build();pbDraw();
+  $('#pbMsg').className='msg ok';$('#pbMsg').textContent=keys.length+'項目の単価を保存しました'+(team.on?'。会社の全員に反映されます。':'。')});
+// 貼り付け：名前の似ている項目を探す（文字の2つ組の重なりで比べる）
+const nrm=x=>String(x).normalize('NFKC').replace(/[\s()（）・,、。/\-ー【】\[\]「」:：]/g,'').replace(/工事$/,'').toLowerCase();
+const bi=x=>{const a=[];for(let i=0;i<x.length-1;i++)a.push(x.slice(i,i+2));return a.length?a:[x]};
+function sim(a,b){if(!a||!b)return 0;if(a===b)return 1;const A=bi(a),B=bi(b);let m=0;const u=[...B];for(const t of A){const j=u.indexOf(t);if(j>=0){m++;u.splice(j,1)}}
+  let d=2*m/(A.length+B.length);if(a.includes(b)||b.includes(a))d=Math.max(d,0.6+0.4*Math.min(a.length,b.length)/Math.max(a.length,b.length));return d}
+const ALLR=ROWS.filter(r=>r.k);
+// 現場でよく使う呼び方（見積書の書き方の違いを吸収する）
+const ALIAS={ashiba:'足場,架設,仮設足場,くさび,枠組',mesh:'メッシュ,飛散防止,ネット,養生シート',a3:'3階',yane:'屋根足場',doro:'道路使用,交通誘導,ガードマン,誘導員',unpan:'運搬',
+ wash:'高圧洗浄,洗浄,水洗い',yojo:'養生',shita:'下地調整,下地処理,クラック,補修,ケレン',c1:'下塗,シーラー,プライマー,フィラー',c2:'中塗',c3:'上塗',
+ rwash:'屋根洗浄,屋根高圧洗浄',r1:'屋根下塗,屋根シーラー',r2:'屋根中塗',r3:'屋根上塗',joint:'目地,打ち替え,打替,シーリング,コーキング',win:'増し打ち,増打,サッシ,窓まわり,窓廻り,シーリング',
+ tate:'縦樋,竪樋,たてどい',noki:'軒樋,のきどい',nokiten:'軒天,母屋',hafu:'破風,鼻隠',tetsu:'鉄部,霧除,通気口',kiso:'基礎',mizu:'水切',maku:'幕板',hisa:'出窓,小庇',duct:'ダクト,フード,換気',
+ r_tekkyo:'既存棟,棟撤去,貫板撤去',r_tek2:'既存屋根,屋根材撤去,瓦撤去,スレート撤去',r_noji:'野地,合板,コンパネ',r_roofing:'ルーフィング,防水シート,下葺',r_body:'カバー,ガルバ,屋根材,本体,横暖,立平,重ね葺',
+ r_mune:'棟板金,棟包,棟',r_noki:'軒先,唐草',r_kera:'ケラバ',r_misc:'役物,副資材',r_haiki:'廃材,発生材,産廃',toi_noki:'軒樋交換,軒樋取替',toi_tate:'竪樋交換,縦樋交換,竪樋取替',
+ b_wash:'防水洗浄,防水下地',b_dakki:'脱気',b_drain:'ドレン',
+ k_w:'木造解体,建物解体,家屋解体,本体解体,木造',k_s:'鉄骨解体,鉄骨',k_r:'rc解体,鉄筋コンクリート',k_yojo:'防音シート,防音,解体養生',k_road:'道路が狭',k_road2:'手壊し,手こわし',k_near:'隣家',
+ k_asb:'アスベスト,石綿',k_juki:'重機回送,回送',k_seichi:'整地',k_block:'ブロック塀,ブロック',k_doma:'土間,駐車場コンクリート',k_niwa:'庭木,植木,抜根',k_cp:'カーポート',k_mono:'物置',k_jo:'浄化槽',k_zan:'残置物,家財,不用品'};
+const BWA={mit:'ウレタン,密着',tsuki:'通気緩衝,絶縁,ウレタン',frp:'frp',sheet:'塩ビ,シート防水',tc:'トップコート'};
+for(const m in BWA){ALIAS['b_hira_'+m]=BWA[m];ALIAS['b_tachi_'+m]=BWA[m]+',立上,立ち上'}
+const ALN={};for(const k in ALIAS)ALN[k]=ALIAS[k].split(',').map(nrm);
+function pick(name){const n=nrm(name);let best=null,bs=0;
+  for(const r of ALLR){let sc=0;let mx=0;for(const a of ALN[r.k]||[])if(a&&n.includes(a)){sc+=a.length;mx=Math.max(mx,a.length)}sc+=mx/10;if(sc>bs){bs=sc;best=r}}   // 呼び方が多く当たった項目
+  if(best)return best.k;
+  for(const r of ALLR){const sc=sim(n,nrm(r.n));if(sc>bs){bs=sc;best=r}}   // 当たらなければ名前の似ている項目
+  return bs>=0.45?best.k:''}
+// 行の数字から単価を読む：数量×単価＝金額になっていれば単価、そうでなければ最後の数字
+function unitPrice(ns){if(ns.length>=3){const L=ns[ns.length-1];
+    for(let j=ns.length-2;j>=1;j--)for(let i=j-1;i>=0;i--)if(ns[i]>0&&Math.abs(ns[i]*ns[j]-L)<=Math.max(2,L*0.02))return ns[j];
+    if(ns[ns.length-2]<L)return ns[ns.length-2]}
+  return ns[ns.length-1]}
+let pbM=[];
+$('#pbParse').addEventListener('click',()=>{
+  pbM=[];
+  for(const line of $('#pbText').value.split(/\r?\n/)){
+    const t=line.normalize('NFKC').replace(/(^|[^a-z])m[23](?![0-9])/gi,'$1 ').trim();if(!t)continue;   // ㎡・㎥は「m2」になるので数字として読まない
+    const nums=[...t.matchAll(/[¥￥]?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)/g)];if(!nums.length)continue;
+    const ns=nums.map(m=>Number(m[1].replace(/,/g,''))),p=unitPrice(ns);
+    let name=t.slice(0,nums[0].index).replace(/[\t ]+$/,'').trim();
+    if(!name){const m=t.match(/^[\d,.\s¥￥]*(.+?)[\t ]/);name=m?m[1]:''}if(!name)continue;
+    pbM.push({name,p,k:pick(name)})}
+  if(!pbM.length){$('#pbMatch').innerHTML='<p class="hint">項目名と数字の並んだ行が見つかりませんでした。</p>';return}
+  const opts=k=>'<option value="">（使わない）</option>'+PB.map(g=>`<optgroup label="${TRN[g.tr]}">${g.rows.map(r=>`<option value="${r.k}" ${r.k===k?'selected':''}>${esc(r.n)}</option>`).join('')}</optgroup>`).join('');
+  $('#pbMatch').innerHTML=`<table class="pm">${pbM.map((m,i)=>`<tr class="${m.k?'':'no'}"><td>${esc(m.name)}<br><b>${yen(m.p)}円</b></td><td>→ <select data-pm="${i}" aria-label="${esc(m.name)}を当てはめる項目">${opts(m.k)}</select></td></tr>`).join('')}</table>
+    <p class="hint">${pbM.filter(m=>m.k).length}件を自動で振り分けました。違うものは、下の欄で選び直してください。</p><div class="btns" style="margin-top:8px"><button class="b" type="button" id="pbApply">この内容を一覧に入れる</button></div>`});
+$('#pbMatch').addEventListener('change',e=>{const s=e.target.closest('[data-pm]');if(s){pbM[+s.dataset.pm].k=s.value;s.closest('tr').classList.toggle('no',!s.value)}});
+$('#pbMatch').addEventListener('click',e=>{if(!e.target.closest('#pbApply'))return;let n=0;
+  for(const m of pbM){if(!m.k)continue;const i=$('#pbList').querySelector(`[data-pb="${m.k}"]`);if(!i)continue;i.value=m.p;i.closest('tr').classList.toggle('ch',m.p!==pbStd(m.k));i.closest('details').open=true;n++}
+  $('#pbMsg').className='msg ok';$('#pbMsg').textContent=n+'項目を一覧に入れました。確かめてから「この単価で保存」を押してください。'});
 
 // ===== 印刷用の書類 =====
 const qf=(q,u)=>(Math.round(q*10)/10).toLocaleString('ja-JP',{maximumFractionDigits:1});
