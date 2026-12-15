@@ -72,6 +72,12 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
 .saved li span{color:var(--sub);font-size:13px}
 .saved li div{display:flex;gap:8px}
 .saved button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;background:#fff;color:var(--navy);cursor:pointer}
+#teamBox{padding:14px 18px}
+.tm-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.tm-top b{color:var(--navy);font-size:16px}
+#tmState{font-size:13px;font-weight:800;padding:3px 12px;border-radius:999px;background:var(--bg);color:var(--sub)}
+#tmState.on{background:#eefaf4;color:#16704d}#tmState.ng{background:#fdecea;color:#c0392b}
+.saved li em{font-style:normal;font-size:12px;font-weight:800;color:#16704d;background:#eefaf4;border-radius:999px;padding:1px 8px;margin-left:6px}
 /* 印刷用の書類 */
 #doc{display:none}
 @media print{
@@ -113,6 +119,13 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
 <section class="gray" id="app"><div class="wrap">
 
   <div class="from" id="from" hidden></div>
+
+  <div class="box" id="teamBox">
+    <div class="tm-top"><b>会社で共有</b><span id="tmState">共有していません</span></div>
+    <p class="hint" id="tmNote" style="margin-top:6px"></p>
+    <div class="fg" id="tmMe" hidden style="margin-top:10px"><label>あなたの名前<small>保存した見積もりと単価の変更に「だれが」として出ます</small><input id="myName" type="text" maxlength="40" placeholder="例）ゆうが"></label></div>
+    <div class="btns" id="tmBtns" hidden style="margin-top:10px"><button class="g" type="button" id="tmSync">最新にする</button><button class="g" type="button" id="tmUp" hidden>この端末の見積もりを会社に送る</button><button class="g" type="button" id="tmLeave" hidden>この端末の共有をやめる</button></div>
+  </div>
 
   <div class="box" id="tradeBox">
     <h2>① 工事の種類</h2>
@@ -244,8 +257,8 @@ button.g{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radi
 
   <div class="box" style="margin-top:18px">
     <h2>⑥ 保存した見積もり</h2>
-    <p class="lead">現場ごとに保存して、あとで開き直せます。この端末の中にだけ保存されます。</p>
-    <div class="btns" style="margin-top:0"><button class="g" type="button" id="saveEst">この見積もりを保存</button><button class="g" type="button" id="newEst">新しい見積もりを始める</button></div>
+    <p class="lead" id="savedLead">現場ごとに保存して、あとで開き直せます。この端末の中にだけ保存されます。</p>
+    <div class="btns" style="margin-top:0"><button class="g" type="button" id="saveEst">この見積もりを保存</button><button class="g" type="button" id="saveAs" hidden>別の見積もりとして保存</button><button class="g" type="button" id="newEst">新しい見積もりを始める</button></div>
     <ul class="saved" id="saved"></ul>
   </div>
 </div></section>
@@ -380,6 +393,9 @@ const getV=e=>e.type==='checkbox'?e.checked:e.value, setV=(e,v)=>{if(e.type==='c
 function snapshot(){const d={};for(const e of SF())d[e.id]=getV(e);d.workAuto=workAuto;return d}
 let workAuto=true;
 
+// ===== 会社の共有リンクから来たとき（#join=鍵）=====
+{const m=location.hash.match(/^#join=([0-9a-f]{32,100})$/);if(m){store.set('ym_team',m[1]);history.replaceState(null,'',location.pathname)}}
+
 // ===== 入力の復元・ヤネミルの概算から来たとき =====
 {const g=store.get('ym_geo3',null);
  if(g){for(const e of SF())if(g[e.id]!=null&&!/^(toName|site|memo)$/.test(e.id))setV(e,g[e.id]);workAuto=g.workAuto!==false}
@@ -392,7 +408,8 @@ let workAuto=true;
   man={};store.set('ym_man',man);
   $('#from').hidden=false;$('#from').textContent='ヤネミルの概算で計測した値を入れました（外周 約'+h.get('p')+'m・軒の高さ 約'+h.get('h')+'m）。地図のデータなので、別の建物が混ざっていることがあります。現場で測った外周と軒の高さに直してください。';
   history.replaceState(null,'',location.pathname)}}
-for(const [id,k] of [['#coName','name'],['#coRep','rep'],['#coAddr','addr'],['#coTel','tel'],['#coInv','inv']]){$(id).value=store.get('ym_co',{})[k]||''}
+const CO=[['#coName','name'],['#coRep','rep'],['#coAddr','addr'],['#coTel','tel'],['#coInv','inv']];
+for(const [id,k] of CO){$(id).value=store.get('ym_co',{})[k]||''}
 if(!$('#date').value)$('#date').value=new Date().toISOString().slice(0,10);
 if(!$('#P').value)$('#P').value=30;
 const hDef=()=>(+$('#F').value*2.8+0.3).toFixed(1);
@@ -491,41 +508,129 @@ function calc(){
 document.querySelectorAll('#geoBox input, #geoBox select, #tradeBox input, #tradeBox select').forEach(e=>e.addEventListener(e.type==='checkbox'||e.tagName==='SELECT'?'change':'input',build));
 ['paint','roof'].forEach(t=>$('#tr_'+t).addEventListener('change',e=>{if(e.target.checked&&!$('#tr_ashi').checked){$('#tr_ashi').checked=true;build()}}));
 $('#F').addEventListener('change',()=>{$('#H').value=hDef();$('#oGeya').checked=+$('#F').value>=2;build()});
-$('#G').addEventListener('change',()=>{if(tplNow.paint&&GRADE[tplNow.paint]){const gr=GRADE[tplNow.paint][$('#G').value];['c1','c2','c3','r1','r2','r3'].forEach((k,i)=>price[k]=gr[i]);store.set('ym_price',price)}build()});
+$('#G').addEventListener('change',()=>{if(tplNow.paint&&GRADE[tplNow.paint]){const gr=GRADE[tplNow.paint][$('#G').value];['c1','c2','c3','r1','r2','r3'].forEach((k,i)=>price[k]=gr[i]);store.set('ym_price',price);teamMark(['c1','c2','c3','r1','r2','r3'],true)}build()});
 ['#KH','#FK','#NB'].forEach(id=>$(id).addEventListener('input',calc));
 $('#work').addEventListener('input',()=>{workAuto=!$('#work').value;store.set('ym_geo3',snapshot())});
 ['#toName','#site','#date','#valid','#memo'].forEach(id=>$(id).addEventListener('input',()=>store.set('ym_geo3',snapshot())));
 $('#rows').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.q){const v=parseFloat(t.value);if(isFinite(v)){man[t.dataset.q]=v;t.classList.add('man');t.closest('tr').classList.toggle('zero',!v);store.set('ym_man',man);calc();
     const nc=t.closest('tr').querySelector('td.n');if(!nc.querySelector('.rs'))nc.insertAdjacentHTML('beforeend',` <button type="button" class="rs" data-r="${t.dataset.q}">自動に戻す</button>`)}}
-  else if(t.dataset.p){const v=parseFloat(t.value);if(isFinite(v)){price[t.dataset.p]=v;const tr=ROWT[t.dataset.p];if(tr){tplNow[tr]='';store.set('ym_tpl',tplNow);$('#tplWrap').querySelectorAll(`[data-tr="${tr}"]`).forEach(b=>b.setAttribute('aria-pressed','false'))}store.set('ym_price',price);calc()}}
+  else if(t.dataset.p){const v=parseFloat(t.value);if(isFinite(v)){price[t.dataset.p]=v;const tr=ROWT[t.dataset.p];if(tr){tplNow[tr]='';store.set('ym_tpl',tplNow);$('#tplWrap').querySelectorAll(`[data-tr="${tr}"]`).forEach(b=>b.setAttribute('aria-pressed','false'))}store.set('ym_price',price);teamMark([t.dataset.p],!!tr);calc()}}
   else if(t.dataset.x!=null){const x=extra[+t.dataset.x];x[t.dataset.f]=t.dataset.f==='n'||t.dataset.f==='u'?t.value:parseFloat(t.value)||0;store.set('ym_extra',extra);calc()}});
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;delete man[b.dataset.r];store.set('ym_man',man);build()});
 $('#addRow').addEventListener('click',()=>{extra.push({n:'',u:'式',q:1,p:0});store.set('ym_extra',extra);build();const ins=document.querySelectorAll('[data-f="n"]');ins[ins.length-1]?.focus()});
 $('#reset').addEventListener('click',()=>{man={};store.set('ym_man',man);build()});
-function applyTpl(tr,t){Object.assign(price,tplPrices(tr,t,$('#G').value));tplNow[tr]=t;if(tr==='paint'){$('#KH').value=TPL.paint[t].kh;$('#FK').value=TPL.paint[t].fk}store.set('ym_price',price);store.set('ym_tpl',tplNow);build()}
+function applyTpl(tr,t){Object.assign(price,tplPrices(tr,t,$('#G').value));tplNow[tr]=t;if(tr==='paint'){$('#KH').value=TPL.paint[t].kh;$('#FK').value=TPL.paint[t].fk}store.set('ym_price',price);store.set('ym_tpl',tplNow);teamMark(Object.keys(TPL[tr][t].base).concat(tr==='paint'?['c1','c2','c3','r1','r2','r3']:[]),true);build()}
 $('#tplWrap').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const tr=b.dataset.tr,t=b.dataset.t;
   if(tplNow[tr]!==t&&!confirm('「'+TPL[tr][t].n+'」の単価に置きかえます。'+TRN[tr]+'の行で自分で直した単価は消えます。よろしいですか？'))return;applyTpl(tr,t)});
-const coSave=()=>store.set('ym_co',{name:$('#coName').value,rep:$('#coRep').value,addr:$('#coAddr').value,tel:$('#coTel').value,inv:$('#coInv').value});
+const coSave=()=>{store.set('ym_co',{name:$('#coName').value,rep:$('#coRep').value,addr:$('#coAddr').value,tel:$('#coTel').value,inv:$('#coInv').value});team.coDirty=true;teamSchedule()};
 ['#coName','#coRep','#coAddr','#coTel','#coInv'].forEach(id=>$(id).addEventListener('input',coSave));
 
-// ===== 見積もりの保存（この端末の中だけ）=====
-function drawSaved(){const S=store.get('ym_saved',[]);
+// ===== 会社で共有（サーバー：Supabase）=====
+// 社長は業者ログインのまま、職人さんは社長が作った共有リンクで入る。単価・ひな形・会社情報・保存した見積もりを共有する
+const SB_URL='https://neiozjuzublgftzqeyfo.supabase.co',SB_KEY='sb_publishable_lQ1WdX7rj0iD8qK3sZB3gg_hHtAi343',SK='sb-neiozjuzublgftzqeyfo-auth-token';
+const team={tok:store.get('ym_team',null),on:false,state:'off',company:'',est:[],at:null,by:'',dirty:{},tplDirty:false,coDirty:false,timer:null,busy:false,curId:null};
+$('#myName').value=store.get('ym_me','');
+$('#myName').addEventListener('input',()=>store.set('ym_me',$('#myName').value.trim()));
+const myName=()=>$('#myName').value.trim()||null;
+function hasSession(){try{const x=JSON.parse(localStorage.getItem(SK));return !!(x&&x.access_token)}catch(e){return false}}
+async function authHdr(){
+  const h={'Content-Type':'application/json',apikey:SB_KEY};
+  if(team.tok)return h;
+  let x=null;try{x=JSON.parse(localStorage.getItem(SK))}catch(e){}
+  if(!x||!x.access_token)return null;
+  if((x.expires_at||0)*1000<Date.now()+60000&&x.refresh_token){   // ログインの期限切れ：自分で更新する
+    const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({refresh_token:x.refresh_token})});
+    if(!r.ok)return null;
+    const n=await r.json();x={...x,...n,expires_at:n.expires_at||Math.floor(Date.now()/1000)+(n.expires_in||3600)};localStorage.setItem(SK,JSON.stringify(x))}
+  h.Authorization='Bearer '+x.access_token;return h}
+async function rpc(fn,args){const h=await authHdr();if(!h)throw new Error('noauth');
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify({p_token:team.tok,...args})});
+  if(!r.ok)throw new Error('http '+r.status);return r.json()}
+const when=t=>t?new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+function teamState(st){team.state=st;const S=$('#tmState'),N=$('#tmNote');
+  S.className=st==='on'?'on':st==='ng'||st==='dead'?'ng':'';
+  S.textContent={on:'共有中',ng:'通信できません',dead:'共有リンクが使えません',off:'共有していません',wait:'つないでいます…'}[st];
+  if(st==='on')N.textContent=`${team.company}の単価と保存した見積もりを、会社の人と共有しています。`+(team.at?`単価の最終更新：${when(team.at)}${team.by?'（'+team.by+'）':''}。`:'')+(team.curId?'今は保存した見積もりを開いています（保存したときの単価で表示）。':'');
+  else if(st==='ng')N.textContent='この端末に入力した内容は残っています。電波がつながったら自動で送ります。';
+  else if(st==='dead')N.textContent='共有リンクが作り直されたか、止められています。社長から新しいリンクをもらって開いてください。';
+  else if(st==='off')N.innerHTML='会社の人と、単価と保存した見積もりを共有できます。社長が<a href="gyosha.html">業者ログイン</a>の管理ページで「共有リンク」を作り、そのリンクをこのスマホで開いてください。';
+  else N.textContent='';
+  const live=st==='on'||st==='ng';$('#tmMe').hidden=!live;$('#tmBtns').hidden=!(live||st==='dead');
+  $('#tmLeave').hidden=!team.tok;$('#tmSync').hidden=st==='dead';$('#tmUp').hidden=!(st==='on'&&store.get('ym_saved',[]).length);
+  $('#savedLead').textContent=team.on?'現場ごとに保存して、あとで開き直せます。会社の全員の一覧に出ます。':'現場ごとに保存して、あとで開き直せます。この端末の中にだけ保存されます。';
+  $('#saveEst').textContent=team.curId?'上書き保存':'この見積もりを保存';$('#saveAs').hidden=!team.curId}
+function teamMark(keys,tpl){for(const k of keys)if(k in price)team.dirty[k]=price[k];if(tpl)team.tplDirty=true;teamSchedule()}
+function teamSchedule(){if(!team.on)return;clearTimeout(team.timer);team.timer=setTimeout(teamPush,1200)}
+async function teamPush(){
+  if(!team.on||team.busy)return;
+  const P=team.dirty,keys=Object.keys(P),sT=team.tplDirty,sC=team.coDirty;
+  if(!keys.length&&!sT&&!sC)return;
+  team.busy=true;team.dirty={};team.tplDirty=false;team.coDirty=false;
+  try{team.at=await rpc('shop_save',{p_prices:P,p_tpl:sT?tplNow:null,p_co:sC?store.get('ym_co',{}):null,p_by:myName()});team.by=myName()||'';teamState('on')}
+  catch(e){team.dirty={...P,...team.dirty};team.tplDirty=team.tplDirty||sT;team.coDirty=team.coDirty||sC;teamState('ng')}   // 失敗：次に画面へ戻ったときに送り直す
+  team.busy=false;
+  if(team.state==='on'&&(Object.keys(team.dirty).length||team.tplDirty||team.coDirty))teamSchedule()}
+async function teamPull(){
+  if(!team.tok&&!hasSession()){teamState('off');return}
+  if(!team.on)teamState('wait');
+  let g;try{g=await rpc('shop_get',{})}catch(e){teamState(team.on?'ng':(team.tok?'ng':'off'));return}
+  if(!g){team.on=false;teamState(team.tok?'dead':'off');drawSaved();return}
+  team.on=true;team.company=g.company;team.est=g.estimates||[];team.at=g.updated_at;team.by=g.updated_by||'';
+  const pending=Object.keys(team.dirty).length||team.tplDirty||team.coDirty;
+  if(!g.updated_at){   // この会社で最初の1人：この端末の単価を会社の単価にする
+    team.dirty={...price};team.tplDirty=true;team.coDirty=!!(store.get('ym_co',{}).name);teamState('on');await teamPush()}
+  else if(!pending&&!team.curId){
+    price={...DEF,...g.prices};if(g.tpl&&Object.keys(g.tpl).length)tplNow={...tplNow,...g.tpl};
+    store.set('ym_price',price);store.set('ym_tpl',tplNow);
+    const co=g.co||{};if(co.name!=null){store.set('ym_co',co);for(const [id,k] of CO)$(id).value=co[k]||''}
+    build()}
+  else if(pending)teamPush();
+  teamState('on');drawSaved()}
+const teamRefresh=()=>{if(document.visibilityState==='visible'&&(team.tok||hasSession()))teamPull()};
+document.addEventListener('visibilitychange',teamRefresh);window.addEventListener('online',teamRefresh);
+$('#tmSync').addEventListener('click',teamPull);
+$('#tmLeave').addEventListener('click',()=>{if(!confirm('この端末で会社との共有をやめますか？（会社の単価と見積もりは消えません。もう一度つなぐには、共有リンクを開き直してください）'))return;
+  localStorage.removeItem('ym_team');team.tok=null;team.on=false;team.curId=null;teamState(hasSession()?'wait':'off');drawSaved();if(hasSession())teamPull()});
+$('#tmUp').addEventListener('click',async()=>{const S=store.get('ym_saved',[]);if(!S.length)return;
+  if(!confirm('この端末だけに保存している見積もり'+S.length+'件を、会社の一覧に送ります。送ったものは、この端末だけの一覧からは消えます。よろしいですか？'))return;
+  const left=[];for(const x of S){try{await rpc('shop_save_est',{p_id:null,p_name:x.name,p_total:x.tot||0,p_data:x,p_by:myName()})}catch(e){left.push(x)}}
+  store.set('ym_saved',left);if(left.length)alert(left.length+'件は送れませんでした。電波のよいところで、もう一度お試しください。');teamPull()});
+
+// ===== 見積もりの保存（共有中は会社の一覧、そうでなければこの端末の中）=====
+function drawSaved(){
+  if(team.on){const E=team.est;
+    $('#saved').innerHTML=E.length?E.map(x=>`<li><span><b>${esc(x.name)}</b>${x.id===team.curId?'<em>開いています</em>':''}<br>${esc(when(x.at))}${x.by?'・'+esc(x.by):''}・合計 ¥${yen(x.total)}</span><div><button type="button" data-sopen="${x.id}">開く</button><button type="button" data-sdel="${x.id}">削除</button></div></li>`).join(''):'<li><span>まだありません</span></li>';return}
+  const S=store.get('ym_saved',[]);
   $('#saved').innerHTML=S.length?S.map((s,i)=>`<li><span><b>${esc(s.name)}</b><br>${esc(s.when)}・合計 ¥${yen(s.tot)}</span><div><button type="button" data-open="${i}">開く</button><button type="button" data-del="${i}">削除</button></div></li>`).join(''):'<li><span>まだありません</span></li>'}
-$('#saveEst').addEventListener('click',()=>{const S=store.get('ym_saved',[]),t=totals(lines());
-  const name=(($('#toName').value?$('#toName').value+' 様':'')+($('#site').value?' '+$('#site').value:'')||'名前なしの見積もり')+'（'+workName()+'）';
-  S.unshift({v:3,name,when:new Date().toLocaleString('ja-JP',{dateStyle:'short',timeStyle:'short'}),tot:t.tot,d:snapshot(),man,price,extra,tplNow});store.set('ym_saved',S.slice(0,50));drawSaved()});
-$('#saved').addEventListener('click',e=>{const S=store.get('ym_saved',[]);const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
-  if(o){const s=S[+o.dataset.open];
-    if(s.v===3){for(const el of SF())if(s.d[el.id]!=null)setV(el,s.d[el.id]);workAuto=s.d.workAuto!==false}
-    else{for(const id in s.d){const el=id.startsWith('#')?$(id):document.getElementById(id);if(el&&!/^#?(AP|AH)$/.test(id))setV(el,s.d[id])}   // 前の版の保存（塗装だけ）
-      TR.forEach(t=>$('#tr_'+t).checked=t==='paint'||t==='ashi');workAuto=false}
-    man={...s.man};price={...DEF,...s.price};extra=JSON.parse(JSON.stringify(s.extra||[]));tplNow=typeof s.tplNow==='string'?{paint:s.tplNow,ashi:'std',roof:'std',bosui:'std',kai:'std'}:{...s.tplNow};
-    store.set('ym_man',man);store.set('ym_price',price);store.set('ym_extra',extra);store.set('ym_tpl',tplNow);build();window.scrollTo({top:0,behavior:'smooth'})}
-  if(d&&confirm('この見積もりを削除しますか？')){S.splice(+d.dataset.del,1);store.set('ym_saved',S);drawSaved()}});
+const estName=()=>(($('#toName').value?$('#toName').value+' 様':'')+($('#site').value?' '+$('#site').value:'')||'名前なしの見積もり')+'（'+workName()+'）';
+async function saveEst(asNew){const t=totals(lines()),name=estName();
+  const rec={v:3,name,when:new Date().toLocaleString('ja-JP',{dateStyle:'short',timeStyle:'short'}),tot:t.tot,d:snapshot(),man,price,extra,tplNow};
+  if(team.on){
+    try{team.curId=await rpc('shop_save_est',{p_id:asNew?null:team.curId,p_name:name,p_total:t.tot,p_data:rec,p_by:myName()});await teamPull();return}
+    catch(e){if(!confirm('会社に保存できませんでした（電波が弱い可能性があります）。この端末の中にだけ保存しますか？'))return}}
+  const S=store.get('ym_saved',[]);S.unshift(rec);store.set('ym_saved',S.slice(0,50));drawSaved();teamState(team.state)}
+$('#saveEst').addEventListener('click',()=>saveEst(false));
+$('#saveAs').addEventListener('click',()=>saveEst(true));
+function openRec(s){
+  if(s.v===3){for(const el of SF())if(s.d[el.id]!=null)setV(el,s.d[el.id]);workAuto=s.d.workAuto!==false}
+  else{for(const id in s.d){const el=id.startsWith('#')?$(id):document.getElementById(id);if(el&&!/^#?(AP|AH)$/.test(id))setV(el,s.d[id])}   // 前の版の保存（塗装だけ）
+    TR.forEach(t=>$('#tr_'+t).checked=t==='paint'||t==='ashi');workAuto=false}
+  man={...s.man};price={...DEF,...s.price};extra=JSON.parse(JSON.stringify(s.extra||[]));tplNow=typeof s.tplNow==='string'?{paint:s.tplNow,ashi:'std',roof:'std',bosui:'std',kai:'std'}:{...s.tplNow};
+  store.set('ym_man',man);store.set('ym_price',price);store.set('ym_extra',extra);store.set('ym_tpl',tplNow);build();window.scrollTo({top:0,behavior:'smooth'})}
+$('#saved').addEventListener('click',async e=>{
+  const so=e.target.closest('[data-sopen]'),sd=e.target.closest('[data-sdel]');
+  if(so){try{const s=await rpc('shop_get_est',{p_id:so.dataset.sopen});if(!s){alert('この見積もりは削除されています。');teamPull();return}
+      team.curId=so.dataset.sopen;team.dirty={};openRec(s);teamState('on');drawSaved()}catch(x){alert('開けませんでした。電波のよいところで、もう一度お試しください。')}return}
+  if(sd){if(!confirm('この見積もりを削除しますか？会社の全員の一覧から消えます。'))return;
+    try{await rpc('shop_del_est',{p_id:sd.dataset.sdel});if(team.curId===sd.dataset.sdel)team.curId=null;teamPull()}catch(x){alert('削除できませんでした。もう一度お試しください。')}return}
+  const S=store.get('ym_saved',[]);const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+  if(o)openRec(S[+o.dataset.open]);
+  if(d&&confirm('この見積もりを削除しますか？')){S.splice(+d.dataset.del,1);store.set('ym_saved',S);drawSaved();teamState(team.state)}});
 $('#newEst').addEventListener('click',()=>{if(!confirm('入力中の見積もりを消して、新しく始めますか？（保存したものと単価は残ります）'))return;
   ['#toName','#site','#memo','#S','#RA','#YA','#BR','#BV'].forEach(id=>$(id).value='');$('#NB').value=0;$('#date').value=new Date().toISOString().slice(0,10);
-  workAuto=true;man={};extra=[];store.set('ym_man',man);store.set('ym_extra',extra);build()});
+  workAuto=true;man={};extra=[];store.set('ym_man',man);store.set('ym_extra',extra);
+  const wasOpen=team.curId;team.curId=null;build();if(team.on){teamState('on');drawSaved();if(wasOpen)teamPull()}});
 
 // ===== 印刷用の書類 =====
 const qf=(q,u)=>(Math.round(q*10)/10).toLocaleString('ja-JP',{maximumFractionDigits:1});
@@ -550,8 +655,8 @@ function doc(withPrice){
 $('#printEst').addEventListener('click',()=>{doc(true);window.print()});
 $('#printQty').addEventListener('click',()=>{doc(false);window.print()});
 window.addEventListener('beforeprint',()=>{if(!$('#doc').innerHTML)doc(true)});
-window.__ym={auto,lines,totals,build};   // テスト用
-build();drawSaved();
+window.__ym={auto,lines,totals,build,team};   // テスト用
+build();drawSaved();teamState('off');if(team.tok||hasSession())teamPull();
 }
 </script>
 </body>
