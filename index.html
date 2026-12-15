@@ -370,6 +370,7 @@ footer th{color:#9fb5ca}
       <div><h4>🏛 補助金のご案内</h4><p>市町村によっては、住宅リフォームや省エネ改修を対象とした補助制度を設けている場合がございます。内容や受付期間は年度ごとに異なりますので、お住まいの市町村窓口にてご確認ください。</p></div>
     </div>
     <div class="btns"><button class="ghost" data-go="2">← 条件を変更する</button></div>
+    <p class="note" style="text-align:right;margin-top:8px"><a id="toPro" href="mitsumori.html">施工業者の方：この建物で数量表・見積書をつくる →</a></p>
     <div class="ldbox" id="leadBox" hidden><h4 id="leadT"></h4><p>この概算の内容をそのまま送って、現地調査やご質問のご相談ができます。</p>
       <label>お名前<input id="ldName" autocomplete="name"></label><label>電話番号またはメールアドレス（必須）<input id="ldTel" autocomplete="tel" placeholder="例）090-1234-5678"></label><label>ご希望・ご質問（任意）<textarea id="ldMsg" rows="3"></textarea></label>
       <div class="ldb"><button class="cta" id="ldSend" type="button">この内容で相談を送る</button><a class="ghost" id="ldTelA" hidden>電話で相談する</a><button class="ghost" id="ldCopy" type="button">内容をコピーする</button><a class="ghost" id="ldLine" hidden target="_blank" rel="noopener" style="background:#06c755;border-color:#06c755;color:#fff">LINEで相談する（写真も送れます）</a></div>
@@ -1657,6 +1658,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
 {const _g=go;go=function(){const r=_g.apply(this,arguments);try{flSync()}catch(x){}return r}}
 {const _s=startTrace;startTrace=function(){flUser=false;flUnk=false;return _s.apply(this,arguments)}}
 {const _p=pickAt;pickAt=function(){flUser=false;flUnk=false;return _p.apply(this,arguments)}}
+// ===== 業者向け：この建物の寸法を持って、数量表・見積書のページへ =====
+$('#toPro').addEventListener('click',e=>{try{const r=compute(grade),G=r.G,fl=+$('#floors').value,t=$('#rType').value,flat=r.roofA<10&&r.flatA>0;
+  const h=new URLSearchParams({p:G.periW.toFixed(1),h:G.eaveH.toFixed(2),s:G.shortW.toFixed(1),k:G.pitch>0?(Math.tan(G.pitch*Math.PI/180)*10).toFixed(1):'4',f:String(Math.max(1,Math.min(3,fl))),t:flat?'flat':(t==='unk'?'gable':t),a:place||''});
+  e.currentTarget.href='mitsumori.html#'+h.toString()}catch(x){}});
 renderPrices();renderRegions();renderLeads();segs=DEMO.map(toSeg);
 }
 </script>
