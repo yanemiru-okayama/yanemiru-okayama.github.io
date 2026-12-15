@@ -1660,7 +1660,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
 {const _p=pickAt;pickAt=function(){flUser=false;flUnk=false;return _p.apply(this,arguments)}}
 // ===== 業者向け：この建物の寸法を持って、数量表・見積書のページへ =====
 $('#toPro').addEventListener('click',e=>{try{const r=compute(grade),G=r.G,fl=+$('#floors').value,t=$('#rType').value,flat=r.roofA<10&&r.flatA>0;
-  const h=new URLSearchParams({p:G.periW.toFixed(1),h:G.eaveH.toFixed(2),s:G.shortW.toFixed(1),k:G.pitch>0?(Math.tan(G.pitch*Math.PI/180)*10).toFixed(1):'4',f:String(Math.max(1,Math.min(3,fl))),t:flat?'flat':(t==='unk'?'gable':t),a:place||''});
+  const h=new URLSearchParams({p:G.periW.toFixed(1),h:G.eaveH.toFixed(2),s:G.shortW.toFixed(1),k:G.pitch>0?(Math.tan(G.pitch*Math.PI/180)*10).toFixed(1):'4',f:String(Math.max(1,Math.min(3,fl))),t:flat?'flat':(t==='unk'?'gable':t),r:r.roofA>0?r.roofA.toFixed(1):'',a:place||''});
   e.currentTarget.href='mitsumori.html#'+h.toString()}catch(x){}});
 renderPrices();renderRegions();renderLeads();segs=DEMO.map(toSeg);
 }
