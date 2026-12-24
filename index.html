@@ -3,10 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ヤネミル岡山｜住所を入れるだけ、屋根・外壁の概算が30秒でわかる</title>
+<title>ヤネミル岡山｜屋根・外壁の塗り替え、住所だけで金額の目安がわかる</title>
 <meta name="description" content="岡山県専用の屋根・外壁塗装の概算見積もり。ご住所を入力するだけで、航空写真と国の3D都市モデルから屋根・外壁を計測し、塗装・防水工事の概算金額を約30秒で表示します。無料・訪問不要。">
+<link rel="icon" href="mark-s.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#eef6fa">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ヤネミル岡山">
+<meta property="og:title" content="うちの屋根、塗り替えたらいくらかかる？｜ヤネミル岡山">
+<meta property="og:description" content="岡山県内の住所を入れると、屋根・外壁の塗り替えの目安の金額が30秒ほどで分かります。無料。家に人が来ることもありません。">
+<meta property="og:url" content="https://yanemiru-okayama.github.io/">
+<meta property="og:image" content="https://yanemiru-okayama.github.io/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-:root{--navy:#0f2a44;--navy2:#163a5c;--or:#f26b1d;--or2:#d95a10;--bg:#f5f7fa;--ink:#1d2733;--sub:#5b6775;--line:#dde3ea;--ok:#1f9d6b;--blue:#2f8fd8}
+@font-face{font-family:"Yane Maru";src:url(maru.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--navy:#2b2342;--navy2:#3b3157;--or:#d2352a;--or2:#ad2219;--bg:#eef6fa;--ink:#2b2833;--sub:#57535f;--line:#d9dce4;--ok:#1b7f55;--blue:#2f8fd8}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;color:var(--ink);background:#fff;line-height:1.6}
 a{color:inherit}
@@ -16,7 +28,7 @@ input,select{font:inherit}
 /* header */
 header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--navy);letter-spacing:.02em}
+a.logo{color:var(--navy)}.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--navy);letter-spacing:.02em}
 .logo svg{width:30px;height:30px}
 .logo small{font-size:12px;font-weight:700;color:var(--or);border:1.5px solid var(--or);border-radius:4px;padding:0 6px;margin-left:2px}
 .gnav{display:flex;align-items:center;gap:18px;font-size:14px;font-weight:700}.gnav a{text-decoration:none;color:var(--navy)}.gnav a:hover{color:var(--or)}
@@ -25,9 +37,9 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 /* hero */
 .hero{position:relative;color:#fff;overflow:hidden;background:#1b2a22}
 .hero .bgmap{position:absolute;inset:0;width:100%;height:100%}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,42,68,.82),rgba(15,42,68,.9))}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,35,66,.82),rgba(43,35,66,.9))}
 .hero .wrap{position:relative;z-index:1;padding:72px 20px 80px;text-align:center}
-.pill{display:inline-block;background:rgba(242,107,29,.18);border:1px solid rgba(242,107,29,.7);color:#ffd2b8;font-size:13px;font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:18px}
+.pill{display:inline-block;background:rgba(210,53,42,.18);border:1px solid rgba(210,53,42,.7);color:#ffd2b8;font-size:13px;font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:18px}
 .hero h1{font-size:clamp(28px,5.4vw,50px);line-height:1.25;margin:0 0 14px;font-weight:800;letter-spacing:.01em}
 .hero h1 em{font-style:normal;color:var(--or)}
 .hero p.lead{font-size:clamp(15px,2.2vw,19px);margin:0 auto 30px;max-width:640px;color:#dbe6f2}
@@ -42,7 +54,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .trust{background:var(--navy);color:#fff}
 .trust .wrap{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:22px 20px}
 .trust b{display:block;font-size:clamp(22px,3.4vw,32px);color:var(--or);line-height:1.2}
-.trust span{font-size:13px;color:#c8d6e4}
+.trust span{font-size:13px;color:#ddd8ea}
 /* sections */
 section.blk{padding:64px 0}
 section.gray{background:var(--bg)}
@@ -64,7 +76,7 @@ h2{font-size:clamp(22px,3.4vw,32px);text-align:center;margin:0 0 8px;color:var(-
 /* wizard */
 #wiz{display:none;padding:40px 0 70px;background:var(--bg);scroll-margin-top:60px}
 #wiz.on{display:block}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(15,42,68,.08);max-width:880px;margin:0 auto;overflow:hidden}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(43,35,66,.08);max-width:880px;margin:0 auto;overflow:hidden}
 .prog{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
 .prog div{padding:12px 6px;text-align:center;font-size:13px;color:#9aa6b2;font-weight:700;border-bottom:3px solid transparent}
 .prog div.cur{color:var(--navy);border-color:var(--or)}
@@ -76,7 +88,7 @@ h2{font-size:clamp(22px,3.4vw,32px);text-align:center;margin:0 0 8px;color:var(-
 .mapbox{position:relative;border-radius:12px;overflow:hidden;background:#3d4a3f;aspect-ratio:16/10}
 #map,#demo,#lmap{position:absolute;inset:0;width:100%;height:100%}
 #lmap{cursor:crosshair}
-.trace{background:#fff6f0;border:1px solid #ffc9a8;border-radius:12px;padding:12px 14px;margin-top:12px}
+.trace{background:#fff4f2;border:1px solid #f0bcb6;border-radius:12px;padding:12px 14px;margin-top:12px}
 .trace b.t{color:var(--or2)}
 .trace .row{margin:8px 0 0}
 .trace button.sm{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:700;font-size:14px}
@@ -87,24 +99,24 @@ h2{font-size:clamp(22px,3.4vw,32px);text-align:center;margin:0 0 8px;color:var(-
 .auto.info{background:#eef5fc;border:1px solid #c5dcf2;color:#1d4f80}
 .auto.warn{background:#fff8e6;border:1px solid #f3d48a;color:#7a5200}
 .auto b{font-weight:800}
-.ebox{border:1.5px solid #f3c9a8;background:#fff7f0;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.7}
-.ebox .eh{font-weight:800;color:#8a3c0b}.ebox .eh small{font-weight:600;color:#9a6a4a}
+.ebox{border:1.5px solid #f0bcb6;background:#fff4f2;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.7}
+.ebox .eh{font-weight:800;color:#8c1f17}.ebox .eh small{font-weight:600;color:#7d5a57}
 .ebox .eb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.ebox button{background:#fff;border:1.5px solid #e0a57c;border-radius:10px;padding:9px 14px;font-weight:800;font-size:15px;color:#7a3208;min-height:44px}
-.ebox button[aria-pressed=true]{background:#f26b1d;border-color:#f26b1d;color:#fff}
+.ebox button{background:#fff;border:1.5px solid #d99a92;border-radius:10px;padding:9px 14px;font-weight:800;font-size:15px;color:#7d2019;min-height:44px}
+.ebox button[aria-pressed=true]{background:#d2352a;border-color:#d2352a;color:#fff}
 .ebox button.go{background:#16704d;border-color:#16704d;color:#fff}
 .ebox p{margin:8px 0 0}
 #eHud{position:absolute;left:8px;right:58px;top:8px;z-index:4;background:rgba(255,255,255,.96);border:2px solid #d32f2f;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.55;color:#5a1d00;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 @media(max-width:700px){.mapbox.editing{aspect-ratio:auto;height:68vh}#eHud{font-size:12px;right:52px}}
 #eHud p{margin:0}#eHud .hb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-#eHud button{background:#fff;border:1.5px solid #e0a57c;border-radius:8px;padding:5px 10px;font-weight:800;font-size:13px;color:#7a3208;min-height:34px}#eHud button.go{background:#16704d;border-color:#16704d;color:#fff}
+#eHud button{background:#fff;border:1.5px solid #d99a92;border-radius:8px;padding:5px 10px;font-weight:800;font-size:13px;color:#7d2019;min-height:34px}#eHud button.go{background:#16704d;border-color:#16704d;color:#fff}
 .fln{font-size:12px;color:var(--sub);margin-left:6px}
 .areas span.auto2{border-color:#1f9d6b;color:#16704d;font-weight:700}
 .legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:0 0 16px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 #demo svg{width:100%;height:100%;display:block}
 .where{font-size:14px;margin:10px 0 0;color:var(--sub)}
-.tag{display:inline-block;font-size:11px;background:#fff3ea;color:var(--or2);border:1px solid #ffc9a8;border-radius:4px;padding:0 6px;margin-left:6px;font-weight:700}
+.tag{display:inline-block;font-size:11px;background:#fff4f2;color:var(--or2);border:1px solid #f0bcb6;border-radius:4px;padding:0 6px;margin-left:6px;font-weight:700}
 .minis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
 .minis>div{background:var(--bg);border-radius:10px;padding:10px 12px}
 .minis span{font-size:12px;color:var(--sub);display:block}
@@ -133,7 +145,7 @@ select,.f input[type=text],.f input[type=tel],.f input[type=email]{border:1.5px 
 .qs label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
 .qs select{font-size:16px;padding:9px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
 .works label{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
-.works label:has(input:checked){border-color:var(--or);background:#fff6f0}
+.works label:has(input:checked){border-color:var(--or);background:#fff4f2}
 .free{background:#eefaf4;border:1px solid #bfe8d4;color:#16704d;border-radius:10px;padding:10px 14px;font-size:14px;margin:16px 0 0}
 .note{font-size:12px;color:var(--sub)}
 .var{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:#fff3e0;color:#b45309;font-size:11px;font-weight:600;white-space:nowrap}
@@ -144,7 +156,7 @@ select,.f input[type=text],.f input[type=tel],.f input[type=email]{border:1.5px 
 .mat button{display:flex;flex-direction:column;align-items:stretch;gap:4px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:13px;font-weight:700;color:var(--ink);min-height:44px}
 .mat button svg{width:100%;height:34px;border-radius:6px;display:block}
 .mat button small{display:block;font-size:11px;font-weight:400;color:var(--sub)}
-.mat button[aria-checked=true]{border-color:var(--or);background:#fff7f2}
+.mat button[aria-checked=true]{border-color:var(--or);background:#fff4f2}
 .mat button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .soon{margin:18px 0;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.soon h4{margin:0 0 6px;color:var(--navy)}.soon p{margin:0;font-size:14px}.soon a{color:var(--or2);font-weight:700}
 /* result */
@@ -154,7 +166,7 @@ select,.f input[type=text],.f input[type=tel],.f input[type=email]{border:1.5px 
 .big .rng{color:var(--sub);font-size:14px}
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
 .tier{border:2px solid var(--line);border-radius:14px;padding:14px;text-align:left;background:#fff;position:relative}
-.tier.sel{border-color:var(--or);box-shadow:0 6px 18px rgba(242,107,29,.15)}
+.tier.sel{border-color:var(--or);box-shadow:0 6px 18px rgba(210,53,42,.15)}
 .tier h4{margin:0;font-size:16px;color:var(--navy)}
 .tier .p{font-size:22px;font-weight:800;margin:4px 0;color:var(--ink)}
 .tier .y{font-size:12px;color:var(--sub)}
@@ -185,17 +197,17 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
 #visitBox ol{margin:8px 0 0;padding-left:20px;font-size:14px}
 .shield{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--sub);margin-top:10px}
 /* footer admin */
-footer{background:var(--navy);color:#c8d6e4;padding:30px 0 40px;font-size:13px}
+footer{background:var(--navy);color:#ddd8ea;padding:30px 0 40px;font-size:13px}
 .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px}.flinks a{color:#fff;text-decoration:none;font-weight:700}.flinks a:hover{text-decoration:underline}
-footer details{background:var(--navy2);border-color:#2a4d70;color:#fff}
+footer details{background:var(--navy2);border-color:#564a78;color:#fff}
 footer summary{color:#fff}
 .prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
 .prices label{font-size:12px;display:flex;flex-direction:column;gap:3px}
-.prices input,footer input{border:1px solid #2a4d70;border-radius:8px;padding:7px 9px;background:#0c2236;color:#fff}
-footer button{background:#2a4d70;color:#fff;border:0;border-radius:8px;padding:7px 12px;margin-top:8px}
+.prices input,footer input{border:1px solid #564a78;border-radius:8px;padding:7px 9px;background:#1f1833;color:#fff}
+footer button{background:#564a78;color:#fff;border:0;border-radius:8px;padding:7px 12px;margin-top:8px}
 footer table{color:#fff}
-footer th,footer td{border-color:#2a4d70}
-footer th{color:#9fb5ca}
+footer th,footer td{border-color:#564a78}
+footer th{color:#c9c1de}
 @media (max-width:760px){
  .trust .wrap{grid-template-columns:repeat(2,1fr);gap:14px}
  .steps{grid-template-columns:1fr 1fr}
@@ -213,47 +225,97 @@ footer th{color:#9fb5ca}
  .hbtn{display:none}
  .hero p.lead br{display:none}
 }
-.cands{margin:8px 0;padding:10px 12px;border:1px solid #f2c29f;background:#fff7f0;border-radius:10px;font-size:14px}.cands p{margin:0 0 8px}.cbtns{display:flex;flex-wrap:wrap;gap:8px}.cbtns button{flex:1 1 140px;padding:8px 10px;border:2px solid #ddd;border-radius:8px;background:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}.cbtns button small{display:block;font-weight:400;color:#5b6775}.cbtns button[aria-pressed=true]{border-color:#f26b1d;background:#fff1e6}.ctbar{background:#fff1e6;border:1px solid #f2c29f;color:#8a3b08;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;margin:0 0 12px}.ldbox{margin:18px 0;padding:16px 18px;border:2px solid var(--or);border-radius:12px;background:#fff9f4}.ldbox h4{margin:0 0 6px;color:var(--navy)}.ldbox p{margin:0 0 10px;font-size:14px}.ldbox label{display:block;font-size:14px;font-weight:700;margin:8px 0}.ldbox input,.ldbox textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;font-weight:400}.ldb{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px;align-items:center}.ldb a{text-decoration:none}.ldb a:not([hidden]){display:inline-block}#map3d{position:absolute;inset:0;z-index:5;background:#1b2530}#m3wrap,#m3wrap gmp-map-3d{display:block;width:100%;height:100%}.m3b{position:absolute;left:8px;top:8px;z-index:6;display:flex;gap:6px;flex-wrap:wrap}.m3b button{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px}.ctatop{margin:16px 0 6px;text-align:center}.ctatop .cta{width:100%;max-width:520px;font-size:17px;padding:15px 20px}.ctatop p{margin:8px 0 0;font-size:13px;color:#5b6775}.ctabar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -2px 10px rgba(0,0,0,.12)}.ctabar .cta{width:100%;font-size:16px;padding:14px}@media(min-width:900px){.ctabar{display:none!important}}@media(max-width:899px){body.hasbar{padding-bottom:80px}}</style>
+.cands{margin:8px 0;padding:10px 12px;border:1px solid #f0bcb6;background:#fff4f2;border-radius:10px;font-size:14px}.cands p{margin:0 0 8px}.cbtns{display:flex;flex-wrap:wrap;gap:8px}.cbtns button{flex:1 1 140px;padding:8px 10px;border:2px solid #ddd;border-radius:8px;background:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}.cbtns button small{display:block;font-weight:400;color:#5b6775}.cbtns button[aria-pressed=true]{border-color:#d2352a;background:#fdeae7}.ctbar{background:#fdeae7;border:1px solid #f0bcb6;color:#8c1f17;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;margin:0 0 12px}.ldbox{margin:18px 0;padding:16px 18px;border:2px solid var(--or);border-radius:12px;background:#fff}.ldbox h4{margin:0 0 6px;color:var(--navy)}.ldbox p{margin:0 0 10px;font-size:14px}.ldbox label{display:block;font-size:14px;font-weight:700;margin:8px 0}.ldbox input,.ldbox textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;font-weight:400}.ldb{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px;align-items:center}.ldb a{text-decoration:none}.ldb a:not([hidden]){display:inline-block}#map3d{position:absolute;inset:0;z-index:5;background:#1b2530}#m3wrap,#m3wrap gmp-map-3d{display:block;width:100%;height:100%}.m3b{position:absolute;left:8px;top:8px;z-index:6;display:flex;gap:6px;flex-wrap:wrap}.m3b button{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px}.ctatop{margin:16px 0 6px;text-align:center}.ctatop .cta{width:100%;max-width:520px;font-size:17px;padding:15px 20px}.ctatop p{margin:8px 0 0;font-size:13px;color:#5b6775}.ctabar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -2px 10px rgba(0,0,0,.12)}.ctabar .cta{width:100%;font-size:16px;padding:14px}@media(min-width:900px){.ctabar{display:none!important}}@media(max-width:899px){body.hasbar{padding-bottom:80px}}
+/* ===== 2026年12月の新しい見た目 ===== */
+body{font-size:17px;line-height:1.85;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4,.logo,.big .yen,.cta,.hbtn,.search button{font-family:"Yane Maru","Hiragino Maru Gothic ProN","Hiragino Sans",Meiryo,sans-serif;font-weight:700}
+.logo{font-size:23px;gap:9px;text-decoration:none}.logo img{width:38px;height:38px}
+.logo small{border:0;padding:0;margin:0 0 0 1px;font-size:14px;color:var(--sub);font-weight:700}
+header{background:#fff}header .wrap{height:66px}
+.gnav{font-size:15px}.hbtn,.cta{border-radius:10px}
+.cta{font-size:17px;padding:14px 26px;min-height:52px}
+:focus-visible{outline:3px solid #2b7fc4;outline-offset:2px}
+footer{background:var(--navy);font-size:14px;line-height:1.8}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+.hero{background:var(--bg);color:var(--ink);overflow:hidden}.hero:after{display:none}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);min-height:600px}
+.hero .tx{padding:58px 48px 54px max(20px,calc((100vw - 1080px)/2 + 20px));align-self:center}
+.hero .mapart{position:relative;min-height:260px}.hero .mapart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pill{display:block;background:none;border:0;padding:0;margin:0 0 14px;color:var(--sub);font-size:16px;font-weight:700;border-radius:0}
+.hero h1{font-size:clamp(33px,4.3vw,54px);line-height:1.42;margin:0 0 18px;color:var(--navy);letter-spacing:0}
+.hero p.lead{font-size:18px;margin:0 0 24px;color:var(--ink);max-width:31em}
+.search{margin:0;max-width:none;border:2px solid var(--navy);border-radius:12px;padding:6px;box-shadow:none}
+.search:focus-within{outline:3px solid #2b7fc4;outline-offset:2px}.search input:focus-visible{outline:0}
+.search input{font-size:18px;padding:14px 12px}.search button{border-radius:8px;font-size:18px;padding:12px 22px}
+.msg{color:var(--or2);font-size:16px;margin-top:8px}
+.under{color:var(--ink);font-size:16px;margin-top:2px}.under button{color:var(--navy);font-size:16px;padding:8px 0;text-underline-offset:4px}
+@media(prefers-reduced-motion:no-preference){.frame{animation:fr 1.1s .25s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:center}@keyframes fr{from{transform:scale(1.7);opacity:0}to{transform:none;opacity:1}}}
+h1,h2,h3{text-wrap:balance;word-break:auto-phrase}.pill,.under{word-break:auto-phrase}p,li{text-wrap:pretty}
+section.blk{padding:76px 0}
+section.blk h2,.pane h2{text-align:left;font-size:clamp(25px,3vw,34px);line-height:1.45;margin:0 0 12px}
+.sub{text-align:left;font-size:17px;margin:0 0 28px;max-width:42em}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.do{list-style:none;margin:0;padding:0}.do li{padding:20px 0;border-top:1px solid var(--line)}.do li:last-child{border-bottom:1px solid var(--line)}
+.do h3{margin:0 0 4px;font-size:20px;color:var(--navy)}.do p{margin:0}
+.ex{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 26px}
+.ex p{margin:0}.ex .k{font-size:15px;color:var(--sub)}.ex .m{font-family:"Yane Maru","Hiragino Maru Gothic ProN",sans-serif;font-weight:700;font-size:46px;line-height:1.35;color:var(--navy)}
+.ex table{font-size:16px;margin:14px 0}.ex th,.ex td{padding:9px 0}.ex th{font-size:16px;font-weight:400;color:var(--ink)}
+.qa details{border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:0;background:none}.qa details:last-child{border-bottom:1px solid var(--line)}
+.qa summary{padding:18px 40px 18px 0;font-size:19px;line-height:1.6;list-style:none;position:relative;font-weight:700}.qa summary::-webkit-details-marker{display:none}
+.qa summary:after{content:"＋";position:absolute;right:6px;top:18px;color:var(--or);font-weight:700}.qa details[open] summary:after{content:"−"}
+.qa p{margin:0 0 20px;max-width:44em}
+.road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 56px;grid-auto-flow:column;grid-template-rows:repeat(3,auto)}
+.road li{padding:18px 0;border-top:1px solid var(--line)}.road h3{margin:0 0 4px;font-size:19px;color:var(--navy)}.road p{margin:0}
+.after{margin:26px 0 0;max-width:46em}
+.promise{margin:0;padding:0;list-style:none}.promise li{padding:16px 0;border-top:1px solid var(--line)}.promise b{display:block;font-size:18px;color:var(--navy)}
+.warn{margin:0;max-width:none;border-radius:12px;font-size:16px;padding:22px 24px}.warn h3{font-size:19px;color:#6b4500}.warn li{margin:6px 0}
+.maker{display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px;align-items:start}.maker img{width:200px;height:200px}
+.maker p{margin:0 0 16px;max-width:40em}.linebtn{display:inline-block;background:#fff;color:var(--navy);border:2px solid #06a847;border-radius:10px;padding:12px 24px;font-weight:700;text-decoration:none;font-size:17px}.linebtn:hover{background:#effaf3}
+.areas{justify-content:flex-start;margin:0;max-width:none}.areas span{border-radius:6px;font-size:16px;padding:5px 12px}.legend{justify-content:flex-start;font-size:15px}
+.note,.varnote,.varw,.fln,.desc,.tier .f,.tier .y,.tier .pp,.minis span,.shield,.bd .mq{font-size:14px}
+.card{border-radius:12px;box-shadow:none}.prog div{font-size:15px;color:#6d6978}.prog div.done{color:var(--ok)}
+.mat button{font-size:15px}.mat button small{font-size:13px}.row label,.matlbl,.qs label,.works label,.obs,.f label{font-size:16px}
+.free,.auto{font-size:16px}.tier .badge{border-radius:5px;font-size:13px}.local h4{font-size:17px}.local p,.ldbox p,.ldbox label,.ctatop p{font-size:16px}.ldbox p.note{font-size:14px}
+table{font-size:15px}th{font-size:14px}.ghost{min-height:48px;border-radius:10px}.trace button.sm,.trace select{min-height:44px}
+body.ct .own{display:none}
+.tier .f{display:block}.qa summary{word-break:auto-phrase}
+@media(max-width:860px){.hero .in{grid-template-columns:1fr;min-height:0}.hero .mapart{order:-1;min-height:0;height:190px}.hero .tx{padding:26px 20px 36px}.two,.maker{grid-template-columns:1fr;gap:28px}.road{display:block}section.blk{padding:52px 0}.hero h1{font-size:clamp(32px,9vw,42px)}.maker img{width:120px;height:120px}.prog div{font-size:12.5px;padding:12px 2px}.search button{padding:14px}.gnav a{display:block}.gnav{gap:14px;font-size:14px}}
+@media(max-width:420px){.gnav a:first-child{display:none}}
+</style>
 </head>
 <body><noscript><div style="background:#fff3cd;color:#5c4400;padding:14px 18px;font-size:15px;line-height:1.7;text-align:center;border-bottom:1px solid #e6d28a">このページを表示するには、ファイルをいったんパソコンに保存（ダウンロード）してから、Google Chrome・Microsoft Edge・Safari のいずれかで開いてください。メールソフトのプレビュー画面では動作しません。また、インターネットへの接続が必要です。</div></noscript>
 
 <header><div class="wrap">
-  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16 16 5l13 11" fill="none" stroke="#f26b1d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 14v13h18V14" fill="none" stroke="#0f2a44" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="19" r="3.2" fill="none" stroke="#0f2a44" stroke-width="2.4"/></svg>ヤネミル<small>岡山</small></div>
-  <nav class="gnav"><a href="for-business.html">業者の方へ</a><a href="about.html">運営者情報</a><button class="hbtn" onclick="document.getElementById('addr').focus()">無料で概算を確認する</button></nav>
+  <a class="logo" href="./"><img src="mark.svg" width="38" height="38" alt="">ヤネミル<small>岡山</small></a>
+  <nav class="gnav"><a href="for-business.html">業者の方へ</a><a href="about.html">運営者情報</a><button class="hbtn" onclick="document.getElementById('addr').focus()">金額を見てみる</button></nav>
 </div></header>
 
-<section class="hero">
-  <svg class="bgmap" id="bgmap" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-  <div class="wrap">
-    <div class="pill">岡山県専用 ・ 完全無料 ・ ご訪問なしでお見積もり</div>
-    <h1>ご自宅の屋根・外壁塗装、<br><em>費用の目安をすぐに。</em></h1>
-    <p class="lead">ご住所を入力いただくだけで、航空写真から屋根の面積を算出し、<br>約30秒で塗装・防水工事の概算金額をご確認いただけます。</p>
+<section class="hero"><div class="in">
+  <div class="tx">
+    <p class="pill">岡山県の家のための、屋根・外壁の見積もりサイト</p>
+    <h1>うちの屋根、<br>塗り替えたら<br>いくらかかる？</h1>
+    <p class="lead">住所を入れてください。空から撮った写真と地図で屋根の広さを測って、塗装や防水の目安の金額を30秒ほどでお見せします。</p>
     <div class="search">
-      <input id="addr" type="text" placeholder="例）岡山県倉敷市玉島中央町1-2-3" autocomplete="street-address" aria-label="住所">
-      <button id="go">概算を確認する →</button>
+      <input id="addr" type="text" placeholder="例）倉敷市玉島中央町1-2-3" autocomplete="street-address" aria-label="住所">
+      <button id="go">金額を見てみる</button>
     </div>
     <div class="msg" id="msg" role="status"></div>
-    <div class="under">岡山県内のご住所に対応しております ／ <button id="demoBtn">サンプル住宅でお試しいただけます</button><br><span style="font-size:12px;color:#9fb5ca">※ 岡山県内の全域で、地図上のご自宅をクリックすると建物の形を自動で読み込みます。国の3D都市モデルが整備された地域（岡山市・備前市・早島町と、倉敷市・津山市の中心部）では、建物の高さと階数も自動で推定します。</span></div>
+    <div class="under">無料です。お名前も電話番号もいりません。家に人が来ることもありません。<br><button id="demoBtn">先に、見本の家で試してみる</button></div>
   </div>
-</section>
-
-<div class="trust"><div class="wrap">
-  <div><b>約30秒</b><span>ご住所の入力から概算表示まで</span></div>
-  <div><b>0円</b><span>概算のご確認は無料</span></div>
-  <div><b>27市町村</b><span>岡山県内全域に対応</span></div>
-  <div><b>訪問不要</b><span>航空写真と3D都市データで算出</span></div>
-</div></div>
+  <div class="mapart"><svg viewBox="0 0 1000 820" preserveAspectRatio="xMidYMid slice" role="img"><title>空から見た町と、白い枠で囲んだ赤い屋根</title><rect width="1000" height="820" fill="#79cf8f"/><g transform="rotate(-11 513 416)"><rect x="-300" y="-300" width="1700" height="1500" fill="#fff"/><rect x="-90" y="-118" width="130" height="130" rx="5" fill="#c4dd6a"/><path d="M-84 -108h118M-84 -94h118M-84 -80h118M-84 -66h118M-84 -52h118M-84 -38h118M-84 -24h118M-84 -10h118M-84 4h118" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="-90" y="36" width="130" height="176" rx="5" fill="#c4dd6a"/><path d="M-84 46h118M-84 60h118M-84 74h118M-84 88h118M-84 102h118M-84 116h118M-84 130h118M-84 144h118M-84 158h118M-84 172h118M-84 186h118M-84 200h118" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="-90" y="224" width="130" height="150" rx="5" fill="#93d9a2"/><rect x="-84" y="255" width="54" height="29" fill="#2b6b45" opacity=".28"/><polygon points="-88.0,250.0 -34.0,250.0 -48.5,264.5 -73.5,264.5" fill="#9aa3a8"/><polygon points="-34.0,250.0 -34.0,279.0 -48.5,264.5" fill="#828c92"/><polygon points="-34.0,279.0 -88.0,279.0 -73.5,264.5 -48.5,264.5" fill="#69737a"/><polygon points="-88.0,279.0 -88.0,250.0 -73.5,264.5" fill="#828c92"/><rect x="-80" y="323" width="44" height="30" fill="#2b6b45" opacity=".28"/><polygon points="-84.0,318.0 -40.0,318.0 -55.0,333.0 -69.0,333.0" fill="#7f8ba6"/><polygon points="-40.0,318.0 -40.0,348.0 -55.0,333.0" fill="#66738f"/><polygon points="-40.0,348.0 -84.0,348.0 -69.0,333.0 -55.0,333.0" fill="#4f5b77"/><polygon points="-84.0,348.0 -84.0,318.0 -69.0,333.0" fill="#66738f"/><rect x="-17" y="255" width="52" height="30" fill="#2b6b45" opacity=".28"/><polygon points="-21.0,250.0 31.0,250.0 16.0,265.0 -6.0,265.0" fill="#7f8ba6"/><polygon points="31.0,250.0 31.0,280.0 16.0,265.0" fill="#66738f"/><polygon points="31.0,280.0 -21.0,280.0 -6.0,265.0 16.0,265.0" fill="#4f5b77"/><polygon points="-21.0,280.0 -21.0,250.0 -6.0,265.0" fill="#66738f"/><rect x="-6" y="330" width="46" height="29" fill="#2b6b45" opacity=".28"/><polygon points="-10.0,325.0 36.0,325.0 21.5,339.5 4.5,339.5" fill="#8b95a1"/><polygon points="36.0,325.0 36.0,354.0 21.5,339.5" fill="#727d8a"/><polygon points="36.0,354.0 -10.0,354.0 4.5,339.5 21.5,339.5" fill="#5a6571"/><polygon points="-10.0,354.0 -10.0,325.0 4.5,339.5" fill="#727d8a"/><rect x="-90" y="386" width="130" height="96" rx="5" fill="#93d9a2"/><rect x="-76" y="401" width="53" height="29" fill="#2b6b45" opacity=".28"/><polygon points="-80.0,396.0 -27.0,396.0 -41.5,410.5 -65.5,410.5" fill="#b98768"/><polygon points="-27.0,396.0 -27.0,425.0 -41.5,410.5" fill="#a06f52"/><polygon points="-27.0,425.0 -80.0,425.0 -65.5,410.5 -41.5,410.5" fill="#83573d"/><polygon points="-80.0,425.0 -80.0,396.0 -65.5,410.5" fill="#a06f52"/><rect x="-80" y="447" width="53" height="28" fill="#2b6b45" opacity=".28"/><polygon points="-84.0,442.0 -31.0,442.0 -45.0,456.0 -70.0,456.0" fill="#8b95a1"/><polygon points="-31.0,442.0 -31.0,470.0 -45.0,456.0" fill="#727d8a"/><polygon points="-31.0,470.0 -84.0,470.0 -70.0,456.0 -45.0,456.0" fill="#5a6571"/><polygon points="-84.0,470.0 -84.0,442.0 -70.0,456.0" fill="#727d8a"/><rect x="-8" y="398" width="50" height="32" fill="#2b6b45" opacity=".28"/><polygon points="-12.0,393.0 38.0,393.0 22.0,409.0 4.0,409.0" fill="#8b95a1"/><polygon points="38.0,393.0 38.0,425.0 22.0,409.0" fill="#727d8a"/><polygon points="38.0,425.0 -12.0,425.0 4.0,409.0 22.0,409.0" fill="#5a6571"/><polygon points="-12.0,425.0 -12.0,393.0 4.0,409.0" fill="#727d8a"/><rect x="-18" y="450" width="57" height="29" fill="#2b6b45" opacity=".28"/><polygon points="-22.0,445.0 35.0,445.0 20.5,459.5 -7.5,459.5" fill="#9aa3a8"/><polygon points="35.0,445.0 35.0,474.0 20.5,459.5" fill="#828c92"/><polygon points="35.0,474.0 -22.0,474.0 -7.5,459.5 20.5,459.5" fill="#69737a"/><polygon points="-22.0,474.0 -22.0,445.0 -7.5,459.5" fill="#828c92"/><rect x="-90" y="494" width="130" height="96" rx="5" fill="#93d9a2"/><rect x="-76" y="506" width="42" height="35" fill="#2b6b45" opacity=".28"/><polygon points="-80.0,501.0 -38.0,501.0 -55.5,518.5 -62.5,518.5" fill="#b98768"/><polygon points="-38.0,501.0 -38.0,536.0 -55.5,518.5" fill="#a06f52"/><polygon points="-38.0,536.0 -80.0,536.0 -62.5,518.5 -55.5,518.5" fill="#83573d"/><polygon points="-80.0,536.0 -80.0,501.0 -62.5,518.5" fill="#a06f52"/><circle cx="-77" cy="567" r="11" fill="#3fa565"/><circle cx="-63" cy="576" r="10" fill="#3fa565"/><circle cx="-49" cy="576" r="11" fill="#3fa565"/><circle cx="-9" cy="510" r="9" fill="#3fa565"/><circle cx="5" cy="520" r="13" fill="#3fa565"/><circle cx="19" cy="511" r="8" fill="#3fa565"/><rect x="-5" y="555" width="44" height="33" fill="#2b6b45" opacity=".28"/><polygon points="-9.0,550.0 35.0,550.0 18.5,566.5 7.5,566.5" fill="#9aa3a8"/><polygon points="35.0,550.0 35.0,583.0 18.5,566.5" fill="#828c92"/><polygon points="35.0,583.0 -9.0,583.0 7.5,566.5 18.5,566.5" fill="#69737a"/><polygon points="-9.0,583.0 -9.0,550.0 7.5,566.5" fill="#828c92"/><rect x="-90" y="606" width="130" height="150" rx="5" fill="#93d9a2"/><rect x="-85" y="637" width="54" height="31" fill="#2b6b45" opacity=".28"/><polygon points="-89.0,632.0 -35.0,632.0 -50.5,647.5 -73.5,647.5" fill="#6f9a92"/><polygon points="-35.0,632.0 -35.0,663.0 -50.5,647.5" fill="#57837b"/><polygon points="-35.0,663.0 -89.0,663.0 -73.5,647.5 -50.5,647.5" fill="#436b64"/><polygon points="-89.0,663.0 -89.0,632.0 -73.5,647.5" fill="#57837b"/><rect x="-69" y="709" width="42" height="32" fill="#2b6b45" opacity=".28"/><polygon points="-73.0,704.0 -31.0,704.0 -47.0,720.0 -57.0,720.0" fill="#9aa3a8"/><polygon points="-31.0,704.0 -31.0,736.0 -47.0,720.0" fill="#828c92"/><polygon points="-31.0,736.0 -73.0,736.0 -57.0,720.0 -47.0,720.0" fill="#69737a"/><polygon points="-73.0,736.0 -73.0,704.0 -57.0,720.0" fill="#828c92"/><rect x="-19" y="630" width="55" height="37" fill="#2b6b45" opacity=".28"/><polygon points="-23.0,625.0 32.0,625.0 13.5,643.5 -4.5,643.5" fill="#9aa3a8"/><polygon points="32.0,625.0 32.0,662.0 13.5,643.5" fill="#828c92"/><polygon points="32.0,662.0 -23.0,662.0 -4.5,643.5 13.5,643.5" fill="#69737a"/><polygon points="-23.0,662.0 -23.0,625.0 -4.5,643.5" fill="#828c92"/><rect x="-10" y="704" width="48" height="36" fill="#2b6b45" opacity=".28"/><polygon points="-14.0,699.0 34.0,699.0 16.0,717.0 4.0,717.0" fill="#6f9a92"/><polygon points="34.0,699.0 34.0,735.0 16.0,717.0" fill="#57837b"/><polygon points="34.0,735.0 -14.0,735.0 4.0,717.0 16.0,717.0" fill="#436b64"/><polygon points="-14.0,735.0 -14.0,699.0 4.0,717.0" fill="#57837b"/><rect x="-90" y="768" width="130" height="150" rx="5" fill="#93d9a2"/><rect x="-73" y="795" width="42" height="30" fill="#2b6b45" opacity=".28"/><polygon points="-77.0,790.0 -35.0,790.0 -50.0,805.0 -62.0,805.0" fill="#6f9a92"/><polygon points="-35.0,790.0 -35.0,820.0 -50.0,805.0" fill="#57837b"/><polygon points="-35.0,820.0 -77.0,820.0 -62.0,805.0 -50.0,805.0" fill="#436b64"/><polygon points="-77.0,820.0 -77.0,790.0 -62.0,805.0" fill="#57837b"/><rect x="-81" y="871" width="53" height="34" fill="#2b6b45" opacity=".28"/><polygon points="-85.0,866.0 -32.0,866.0 -49.0,883.0 -68.0,883.0" fill="#b98768"/><polygon points="-32.0,866.0 -32.0,900.0 -49.0,883.0" fill="#a06f52"/><polygon points="-32.0,900.0 -85.0,900.0 -68.0,883.0 -49.0,883.0" fill="#83573d"/><polygon points="-85.0,900.0 -85.0,866.0 -68.0,883.0" fill="#a06f52"/><rect x="-10" y="793" width="45" height="37" fill="#2b6b45" opacity=".28"/><polygon points="-14.0,788.0 31.0,788.0 12.5,806.5 4.5,806.5" fill="#b98768"/><polygon points="31.0,788.0 31.0,825.0 12.5,806.5" fill="#a06f52"/><polygon points="31.0,825.0 -14.0,825.0 4.5,806.5 12.5,806.5" fill="#83573d"/><polygon points="-14.0,825.0 -14.0,788.0 4.5,806.5" fill="#a06f52"/><circle cx="-5" cy="882" r="9" fill="#3fa565"/><circle cx="9" cy="884" r="10" fill="#3fa565"/><circle cx="23" cy="886" r="11" fill="#3fa565"/><rect x="66" y="-105" width="150" height="130" rx="5" fill="#93d9a2"/><rect x="81" y="-83" width="45" height="29" fill="#2b6b45" opacity=".28"/><polygon points="77.0,-88.0 122.0,-88.0 107.5,-73.5 91.5,-73.5" fill="#9aa3a8"/><polygon points="122.0,-88.0 122.0,-59.0 107.5,-73.5" fill="#828c92"/><polygon points="122.0,-59.0 77.0,-59.0 91.5,-73.5 107.5,-73.5" fill="#69737a"/><polygon points="77.0,-59.0 77.0,-88.0 91.5,-73.5" fill="#828c92"/><rect x="78" y="-16" width="52" height="32" fill="#2b6b45" opacity=".28"/><polygon points="74.0,-21.0 126.0,-21.0 110.0,-5.0 90.0,-5.0" fill="#b98768"/><polygon points="126.0,-21.0 126.0,11.0 110.0,-5.0" fill="#a06f52"/><polygon points="126.0,11.0 74.0,11.0 90.0,-5.0 110.0,-5.0" fill="#83573d"/><polygon points="74.0,11.0 74.0,-21.0 90.0,-5.0" fill="#a06f52"/><circle cx="167" cy="-77" r="11" fill="#3fa565"/><circle cx="181" cy="-81" r="11" fill="#3fa565"/><circle cx="195" cy="-74" r="8" fill="#3fa565"/><circle cx="164" cy="-16" r="10" fill="#3fa565"/><circle cx="178" cy="-15" r="9" fill="#3fa565"/><circle cx="192" cy="-17" r="10" fill="#3fa565"/><rect x="66" y="41" width="150" height="130" rx="5" fill="#93d9a2"/><rect x="81" y="65" width="56" height="28" fill="#2b6b45" opacity=".28"/><polygon points="77.0,60.0 133.0,60.0 119.0,74.0 91.0,74.0" fill="#b98768"/><polygon points="133.0,60.0 133.0,88.0 119.0,74.0" fill="#a06f52"/><polygon points="133.0,88.0 77.0,88.0 91.0,74.0 119.0,74.0" fill="#83573d"/><polygon points="77.0,88.0 77.0,60.0 91.0,74.0" fill="#a06f52"/><rect x="87" y="128" width="50" height="37" fill="#2b6b45" opacity=".28"/><polygon points="83.0,123.0 133.0,123.0 114.5,141.5 101.5,141.5" fill="#b98768"/><polygon points="133.0,123.0 133.0,160.0 114.5,141.5" fill="#a06f52"/><polygon points="133.0,160.0 83.0,160.0 101.5,141.5 114.5,141.5" fill="#83573d"/><polygon points="83.0,160.0 83.0,123.0 101.5,141.5" fill="#a06f52"/><rect x="152" y="61" width="50" height="37" fill="#2b6b45" opacity=".28"/><polygon points="148.0,56.0 198.0,56.0 179.5,74.5 166.5,74.5" fill="#9aa3a8"/><polygon points="198.0,56.0 198.0,93.0 179.5,74.5" fill="#828c92"/><polygon points="198.0,93.0 148.0,93.0 166.5,74.5 179.5,74.5" fill="#69737a"/><polygon points="148.0,93.0 148.0,56.0 166.5,74.5" fill="#828c92"/><rect x="157" y="129" width="48" height="29" fill="#2b6b45" opacity=".28"/><polygon points="153.0,124.0 201.0,124.0 186.5,138.5 167.5,138.5" fill="#9aa3a8"/><polygon points="201.0,124.0 201.0,153.0 186.5,138.5" fill="#828c92"/><polygon points="201.0,153.0 153.0,153.0 167.5,138.5 186.5,138.5" fill="#69737a"/><polygon points="153.0,153.0 153.0,124.0 167.5,138.5" fill="#828c92"/><rect x="66" y="195" width="150" height="150" rx="5" fill="#93d9a2"/><rect x="85" y="224" width="56" height="28" fill="#2b6b45" opacity=".28"/><polygon points="81.0,219.0 137.0,219.0 123.0,233.0 95.0,233.0" fill="#6f9a92"/><polygon points="137.0,219.0 137.0,247.0 123.0,233.0" fill="#57837b"/><polygon points="137.0,247.0 81.0,247.0 95.0,233.0 123.0,233.0" fill="#436b64"/><polygon points="81.0,247.0 81.0,219.0 95.0,233.0" fill="#57837b"/><rect x="85" y="296" width="56" height="33" fill="#2b6b45" opacity=".28"/><polygon points="81.0,291.0 137.0,291.0 120.5,307.5 97.5,307.5" fill="#7f8ba6"/><polygon points="137.0,291.0 137.0,324.0 120.5,307.5" fill="#66738f"/><polygon points="137.0,324.0 81.0,324.0 97.5,307.5 120.5,307.5" fill="#4f5b77"/><polygon points="81.0,324.0 81.0,291.0 97.5,307.5" fill="#66738f"/><rect x="159" y="219" width="47" height="36" fill="#2b6b45" opacity=".28"/><polygon points="155.0,214.0 202.0,214.0 184.0,232.0 173.0,232.0" fill="#6f9a92"/><polygon points="202.0,214.0 202.0,250.0 184.0,232.0" fill="#57837b"/><polygon points="202.0,250.0 155.0,250.0 173.0,232.0 184.0,232.0" fill="#436b64"/><polygon points="155.0,250.0 155.0,214.0 173.0,232.0" fill="#57837b"/><rect x="156" y="301" width="48" height="31" fill="#2b6b45" opacity=".28"/><polygon points="152.0,296.0 200.0,296.0 184.5,311.5 167.5,311.5" fill="#9aa3a8"/><polygon points="200.0,296.0 200.0,327.0 184.5,311.5" fill="#828c92"/><polygon points="200.0,327.0 152.0,327.0 167.5,311.5 184.5,311.5" fill="#69737a"/><polygon points="152.0,327.0 152.0,296.0 167.5,311.5" fill="#828c92"/><rect x="66" y="361" width="150" height="112" rx="5" fill="#93d9a2"/><rect x="75" y="375" width="57" height="30" fill="#2b6b45" opacity=".28"/><polygon points="71.0,370.0 128.0,370.0 113.0,385.0 86.0,385.0" fill="#7f8ba6"/><polygon points="128.0,370.0 128.0,400.0 113.0,385.0" fill="#66738f"/><polygon points="128.0,400.0 71.0,400.0 86.0,385.0 113.0,385.0" fill="#4f5b77"/><polygon points="71.0,400.0 71.0,370.0 86.0,385.0" fill="#66738f"/><rect x="89" y="428" width="45" height="36" fill="#2b6b45" opacity=".28"/><polygon points="85.0,423.0 130.0,423.0 112.0,441.0 103.0,441.0" fill="#7f8ba6"/><polygon points="130.0,423.0 130.0,459.0 112.0,441.0" fill="#66738f"/><polygon points="130.0,459.0 85.0,459.0 103.0,441.0 112.0,441.0" fill="#4f5b77"/><polygon points="85.0,459.0 85.0,423.0 103.0,441.0" fill="#66738f"/><rect x="160" y="381" width="45" height="33" fill="#2b6b45" opacity=".28"/><polygon points="156.0,376.0 201.0,376.0 184.5,392.5 172.5,392.5" fill="#6f9a92"/><polygon points="201.0,376.0 201.0,409.0 184.5,392.5" fill="#57837b"/><polygon points="201.0,409.0 156.0,409.0 172.5,392.5 184.5,392.5" fill="#436b64"/><polygon points="156.0,409.0 156.0,376.0 172.5,392.5" fill="#57837b"/><rect x="163" y="433" width="42" height="35" fill="#2b6b45" opacity=".28"/><polygon points="159.0,428.0 201.0,428.0 183.5,445.5 176.5,445.5" fill="#6f9a92"/><polygon points="201.0,428.0 201.0,463.0 183.5,445.5" fill="#57837b"/><polygon points="201.0,463.0 159.0,463.0 176.5,445.5 183.5,445.5" fill="#436b64"/><polygon points="159.0,463.0 159.0,428.0 176.5,445.5" fill="#57837b"/><rect x="66" y="497" width="150" height="150" rx="5" fill="#93d9a2"/><circle cx="91" cy="534" r="11" fill="#3fa565"/><circle cx="105" cy="541" r="9" fill="#3fa565"/><circle cx="119" cy="528" r="11" fill="#3fa565"/><rect x="88" y="595" width="43" height="32" fill="#2b6b45" opacity=".28"/><polygon points="84.0,590.0 127.0,590.0 111.0,606.0 100.0,606.0" fill="#6f9a92"/><polygon points="127.0,590.0 127.0,622.0 111.0,606.0" fill="#57837b"/><polygon points="127.0,622.0 84.0,622.0 100.0,606.0 111.0,606.0" fill="#436b64"/><polygon points="84.0,622.0 84.0,590.0 100.0,606.0" fill="#57837b"/><rect x="159" y="523" width="49" height="36" fill="#2b6b45" opacity=".28"/><polygon points="155.0,518.0 204.0,518.0 186.0,536.0 173.0,536.0" fill="#9aa3a8"/><polygon points="204.0,518.0 204.0,554.0 186.0,536.0" fill="#828c92"/><polygon points="204.0,554.0 155.0,554.0 173.0,536.0 186.0,536.0" fill="#69737a"/><polygon points="155.0,554.0 155.0,518.0 173.0,536.0" fill="#828c92"/><rect x="160" y="599" width="48" height="35" fill="#2b6b45" opacity=".28"/><polygon points="156.0,594.0 204.0,594.0 186.5,611.5 173.5,611.5" fill="#8b95a1"/><polygon points="204.0,594.0 204.0,629.0 186.5,611.5" fill="#727d8a"/><polygon points="204.0,629.0 156.0,629.0 173.5,611.5 186.5,611.5" fill="#5a6571"/><polygon points="156.0,629.0 156.0,594.0 173.5,611.5" fill="#727d8a"/><rect x="66" y="663" width="150" height="130" rx="5" fill="#93d9a2"/><rect x="78" y="684" width="56" height="29" fill="#2b6b45" opacity=".28"/><polygon points="74.0,679.0 130.0,679.0 115.5,693.5 88.5,693.5" fill="#6f9a92"/><polygon points="130.0,679.0 130.0,708.0 115.5,693.5" fill="#57837b"/><polygon points="130.0,708.0 74.0,708.0 88.5,693.5 115.5,693.5" fill="#436b64"/><polygon points="74.0,708.0 74.0,679.0 88.5,693.5" fill="#57837b"/><rect x="88" y="753" width="48" height="33" fill="#2b6b45" opacity=".28"/><polygon points="84.0,748.0 132.0,748.0 115.5,764.5 100.5,764.5" fill="#7f8ba6"/><polygon points="132.0,748.0 132.0,781.0 115.5,764.5" fill="#66738f"/><polygon points="132.0,781.0 84.0,781.0 100.5,764.5 115.5,764.5" fill="#4f5b77"/><polygon points="84.0,781.0 84.0,748.0 100.5,764.5" fill="#66738f"/><circle cx="162" cy="699" r="10" fill="#3fa565"/><circle cx="176" cy="691" r="8" fill="#3fa565"/><circle cx="190" cy="691" r="10" fill="#3fa565"/><rect x="151" y="748" width="55" height="29" fill="#2b6b45" opacity=".28"/><polygon points="147.0,743.0 202.0,743.0 187.5,757.5 161.5,757.5" fill="#b98768"/><polygon points="202.0,743.0 202.0,772.0 187.5,757.5" fill="#a06f52"/><polygon points="202.0,772.0 147.0,772.0 161.5,757.5 187.5,757.5" fill="#83573d"/><polygon points="147.0,772.0 147.0,743.0 161.5,757.5" fill="#a06f52"/><rect x="66" y="817" width="150" height="112" rx="5" fill="#93d9a2"/><rect x="80" y="833" width="54" height="29" fill="#2b6b45" opacity=".28"/><polygon points="76.0,828.0 130.0,828.0 115.5,842.5 90.5,842.5" fill="#6f9a92"/><polygon points="130.0,828.0 130.0,857.0 115.5,842.5" fill="#57837b"/><polygon points="130.0,857.0 76.0,857.0 90.5,842.5 115.5,842.5" fill="#436b64"/><polygon points="76.0,857.0 76.0,828.0 90.5,842.5" fill="#57837b"/><circle cx="85" cy="893" r="11" fill="#3fa565"/><circle cx="99" cy="904" r="12" fill="#3fa565"/><circle cx="113" cy="894" r="10" fill="#3fa565"/><rect x="152" y="835" width="57" height="31" fill="#2b6b45" opacity=".28"/><polygon points="148.0,830.0 205.0,830.0 189.5,845.5 163.5,845.5" fill="#b98768"/><polygon points="205.0,830.0 205.0,861.0 189.5,845.5" fill="#a06f52"/><polygon points="205.0,861.0 148.0,861.0 163.5,845.5 189.5,845.5" fill="#83573d"/><polygon points="148.0,861.0 148.0,830.0 163.5,845.5" fill="#a06f52"/><rect x="150" y="891" width="56" height="33" fill="#2b6b45" opacity=".28"/><polygon points="146.0,886.0 202.0,886.0 185.5,902.5 162.5,902.5" fill="#b98768"/><polygon points="202.0,886.0 202.0,919.0 185.5,902.5" fill="#a06f52"/><polygon points="202.0,919.0 146.0,919.0 162.5,902.5 185.5,902.5" fill="#83573d"/><polygon points="146.0,919.0 146.0,886.0 162.5,902.5" fill="#a06f52"/><rect x="242" y="-142" width="150" height="176" rx="5" fill="#f2d56b"/><path d="M248 -132h138M248 -118h138M248 -104h138M248 -90h138M248 -76h138M248 -62h138M248 -48h138M248 -34h138M248 -20h138M248 -6h138M248 8h138M248 22h138" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="242" y="46" width="150" height="130" rx="5" fill="#93d9a2"/><circle cx="261" cy="74" r="11" fill="#3fa565"/><circle cx="275" cy="76" r="12" fill="#3fa565"/><circle cx="289" cy="80" r="10" fill="#3fa565"/><rect x="267" y="130" width="41" height="29" fill="#2b6b45" opacity=".28"/><polygon points="263.0,125.0 304.0,125.0 289.5,139.5 277.5,139.5" fill="#7f8ba6"/><polygon points="304.0,125.0 304.0,154.0 289.5,139.5" fill="#66738f"/><polygon points="304.0,154.0 263.0,154.0 277.5,139.5 289.5,139.5" fill="#4f5b77"/><polygon points="263.0,154.0 263.0,125.0 277.5,139.5" fill="#66738f"/><rect x="337" y="65" width="49" height="30" fill="#2b6b45" opacity=".28"/><polygon points="333.0,60.0 382.0,60.0 367.0,75.0 348.0,75.0" fill="#9aa3a8"/><polygon points="382.0,60.0 382.0,90.0 367.0,75.0" fill="#828c92"/><polygon points="382.0,90.0 333.0,90.0 348.0,75.0 367.0,75.0" fill="#69737a"/><polygon points="333.0,90.0 333.0,60.0 348.0,75.0" fill="#828c92"/><rect x="331" y="131" width="51" height="31" fill="#2b6b45" opacity=".28"/><polygon points="327.0,126.0 378.0,126.0 362.5,141.5 342.5,141.5" fill="#7f8ba6"/><polygon points="378.0,126.0 378.0,157.0 362.5,141.5" fill="#66738f"/><polygon points="378.0,157.0 327.0,157.0 342.5,141.5 362.5,141.5" fill="#4f5b77"/><polygon points="327.0,157.0 327.0,126.0 342.5,141.5" fill="#66738f"/><rect x="242" y="192" width="150" height="176" rx="5" fill="#93d9a2"/><rect x="253" y="209" width="57" height="31" fill="#2b6b45" opacity=".28"/><polygon points="249.0,204.0 306.0,204.0 290.5,219.5 264.5,219.5" fill="#6f9a92"/><polygon points="306.0,204.0 306.0,235.0 290.5,219.5" fill="#57837b"/><polygon points="306.0,235.0 249.0,235.0 264.5,219.5 290.5,219.5" fill="#436b64"/><polygon points="249.0,235.0 249.0,204.0 264.5,219.5" fill="#57837b"/><circle cx="262" cy="270" r="9" fill="#3fa565"/><circle cx="276" cy="273" r="10" fill="#3fa565"/><circle cx="290" cy="284" r="11" fill="#3fa565"/><rect x="253" y="325" width="57" height="36" fill="#2b6b45" opacity=".28"/><polygon points="249.0,320.0 306.0,320.0 288.0,338.0 267.0,338.0" fill="#9aa3a8"/><polygon points="306.0,320.0 306.0,356.0 288.0,338.0" fill="#828c92"/><polygon points="306.0,356.0 249.0,356.0 267.0,338.0 288.0,338.0" fill="#69737a"/><polygon points="249.0,356.0 249.0,320.0 267.0,338.0" fill="#828c92"/><circle cx="336" cy="217" r="10" fill="#3fa565"/><circle cx="350" cy="225" r="9" fill="#3fa565"/><circle cx="364" cy="215" r="9" fill="#3fa565"/><rect x="330" y="269" width="49" height="28" fill="#2b6b45" opacity=".28"/><polygon points="326.0,264.0 375.0,264.0 361.0,278.0 340.0,278.0" fill="#b98768"/><polygon points="375.0,264.0 375.0,292.0 361.0,278.0" fill="#a06f52"/><polygon points="375.0,292.0 326.0,292.0 340.0,278.0 361.0,278.0" fill="#83573d"/><polygon points="326.0,292.0 326.0,264.0 340.0,278.0" fill="#a06f52"/><circle cx="338" cy="334" r="12" fill="#3fa565"/><circle cx="352" cy="330" r="12" fill="#3fa565"/><circle cx="366" cy="332" r="10" fill="#3fa565"/><rect x="242" y="380" width="150" height="112" rx="5" fill="#c4dd6a"/><path d="M248 390h138M248 404h138M248 418h138M248 432h138M248 446h138M248 460h138M248 474h138M248 488h138" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="242" y="508" width="150" height="150" rx="5" fill="#f2d56b"/><path d="M248 518h138M248 532h138M248 546h138M248 560h138M248 574h138M248 588h138M248 602h138M248 616h138M248 630h138M248 644h138" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="242" y="682" width="150" height="150" rx="5" fill="#93d9a2"/><rect x="259" y="708" width="53" height="34" fill="#2b6b45" opacity=".28"/><polygon points="255.0,703.0 308.0,703.0 291.0,720.0 272.0,720.0" fill="#b98768"/><polygon points="308.0,703.0 308.0,737.0 291.0,720.0" fill="#a06f52"/><polygon points="308.0,737.0 255.0,737.0 272.0,720.0 291.0,720.0" fill="#83573d"/><polygon points="255.0,737.0 255.0,703.0 272.0,720.0" fill="#a06f52"/><rect x="259" y="786" width="43" height="30" fill="#2b6b45" opacity=".28"/><polygon points="255.0,781.0 298.0,781.0 283.0,796.0 270.0,796.0" fill="#8b95a1"/><polygon points="298.0,781.0 298.0,811.0 283.0,796.0" fill="#727d8a"/><polygon points="298.0,811.0 255.0,811.0 270.0,796.0 283.0,796.0" fill="#5a6571"/><polygon points="255.0,811.0 255.0,781.0 270.0,796.0" fill="#727d8a"/><rect x="340" y="710" width="40" height="28" fill="#2b6b45" opacity=".28"/><polygon points="336.0,705.0 376.0,705.0 362.0,719.0 350.0,719.0" fill="#9aa3a8"/><polygon points="376.0,705.0 376.0,733.0 362.0,719.0" fill="#828c92"/><polygon points="376.0,733.0 336.0,733.0 350.0,719.0 362.0,719.0" fill="#69737a"/><polygon points="336.0,733.0 336.0,705.0 350.0,719.0" fill="#828c92"/><rect x="327" y="779" width="55" height="33" fill="#2b6b45" opacity=".28"/><polygon points="323.0,774.0 378.0,774.0 361.5,790.5 339.5,790.5" fill="#8b95a1"/><polygon points="378.0,774.0 378.0,807.0 361.5,790.5" fill="#727d8a"/><polygon points="378.0,807.0 323.0,807.0 339.5,790.5 361.5,790.5" fill="#5a6571"/><polygon points="323.0,807.0 323.0,774.0 339.5,790.5" fill="#727d8a"/><rect x="418" y="-130" width="190" height="130" rx="5" fill="#cfe08a"/><path d="M424 -120h178M424 -106h178M424 -92h178M424 -78h178M424 -64h178M424 -50h178M424 -36h178M424 -22h178M424 -8h178" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="418" y="20" width="190" height="122" rx="5" fill="#cfe08a"/><path d="M424 30h178M424 44h178M424 58h178M424 72h178M424 86h178M424 100h178M424 114h178M424 128h178" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="418" y="160" width="190" height="152" rx="5" fill="#c4dd6a"/><path d="M424 170h178M424 184h178M424 198h178M424 212h178M424 226h178M424 240h178M424 254h178M424 268h178M424 282h178M424 296h178M424 310h178" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="418" y="328" width="190" height="176" rx="5" fill="#9ddea9"/><rect x="418" y="522" width="190" height="96" rx="5" fill="#93d9a2"/><circle cx="451" cy="554" r="10" fill="#3fa565"/><circle cx="465" cy="551" r="12" fill="#3fa565"/><circle cx="479" cy="555" r="9" fill="#3fa565"/><rect x="450" y="582" width="44" height="36" fill="#2b6b45" opacity=".28"/><polygon points="446.0,577.0 490.0,577.0 472.0,595.0 464.0,595.0" fill="#8b95a1"/><polygon points="490.0,577.0 490.0,613.0 472.0,595.0" fill="#727d8a"/><polygon points="490.0,613.0 446.0,613.0 464.0,595.0 472.0,595.0" fill="#5a6571"/><polygon points="446.0,613.0 446.0,577.0 464.0,595.0" fill="#727d8a"/><rect x="537" y="539" width="55" height="30" fill="#2b6b45" opacity=".28"/><polygon points="533.0,534.0 588.0,534.0 573.0,549.0 548.0,549.0" fill="#6f9a92"/><polygon points="588.0,534.0 588.0,564.0 573.0,549.0" fill="#57837b"/><polygon points="588.0,564.0 533.0,564.0 548.0,549.0 573.0,549.0" fill="#436b64"/><polygon points="533.0,564.0 533.0,534.0 548.0,549.0" fill="#57837b"/><rect x="538" y="584" width="49" height="29" fill="#2b6b45" opacity=".28"/><polygon points="534.0,579.0 583.0,579.0 568.5,593.5 548.5,593.5" fill="#b98768"/><polygon points="583.0,579.0 583.0,608.0 568.5,593.5" fill="#a06f52"/><polygon points="583.0,608.0 534.0,608.0 548.5,593.5 568.5,593.5" fill="#83573d"/><polygon points="534.0,608.0 534.0,579.0 548.5,593.5" fill="#a06f52"/><rect x="418" y="640" width="190" height="130" rx="5" fill="#93d9a2"/><rect x="453" y="665" width="42" height="32" fill="#2b6b45" opacity=".28"/><polygon points="449.0,660.0 491.0,660.0 475.0,676.0 465.0,676.0" fill="#b98768"/><polygon points="491.0,660.0 491.0,692.0 475.0,676.0" fill="#a06f52"/><polygon points="491.0,692.0 449.0,692.0 465.0,676.0 475.0,676.0" fill="#83573d"/><polygon points="449.0,692.0 449.0,660.0 465.0,676.0" fill="#a06f52"/><circle cx="455" cy="729" r="9" fill="#3fa565"/><circle cx="469" cy="729" r="10" fill="#3fa565"/><circle cx="483" cy="737" r="9" fill="#3fa565"/><circle cx="541" cy="669" r="9" fill="#3fa565"/><circle cx="555" cy="672" r="8" fill="#3fa565"/><circle cx="569" cy="673" r="10" fill="#3fa565"/><rect x="542" y="725" width="52" height="35" fill="#2b6b45" opacity=".28"/><polygon points="538.0,720.0 590.0,720.0 572.5,737.5 555.5,737.5" fill="#9aa3a8"/><polygon points="590.0,720.0 590.0,755.0 572.5,737.5" fill="#828c92"/><polygon points="590.0,755.0 538.0,755.0 555.5,737.5 572.5,737.5" fill="#69737a"/><polygon points="538.0,755.0 538.0,720.0 555.5,737.5" fill="#828c92"/><rect x="634" y="-132" width="150" height="96" rx="5" fill="#cfe08a"/><path d="M640 -122h138M640 -108h138M640 -94h138M640 -80h138M640 -66h138M640 -52h138M640 -38h138" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="634" y="-12" width="150" height="96" rx="5" fill="#93d9a2"/><rect x="648" y="-1" width="50" height="28" fill="#2b6b45" opacity=".28"/><polygon points="644.0,-6.0 694.0,-6.0 680.0,8.0 658.0,8.0" fill="#7f8ba6"/><polygon points="694.0,-6.0 694.0,22.0 680.0,8.0" fill="#66738f"/><polygon points="694.0,22.0 644.0,22.0 658.0,8.0 680.0,8.0" fill="#4f5b77"/><polygon points="644.0,22.0 644.0,-6.0 658.0,8.0" fill="#66738f"/><rect x="651" y="50" width="57" height="28" fill="#2b6b45" opacity=".28"/><polygon points="647.0,45.0 704.0,45.0 690.0,59.0 661.0,59.0" fill="#7f8ba6"/><polygon points="704.0,45.0 704.0,73.0 690.0,59.0" fill="#66738f"/><polygon points="704.0,73.0 647.0,73.0 661.0,59.0 690.0,59.0" fill="#4f5b77"/><polygon points="647.0,73.0 647.0,45.0 661.0,59.0" fill="#66738f"/><circle cx="731" cy="12" r="12" fill="#3fa565"/><circle cx="745" cy="14" r="8" fill="#3fa565"/><circle cx="759" cy="11" r="9" fill="#3fa565"/><rect x="726" y="50" width="54" height="29" fill="#2b6b45" opacity=".28"/><polygon points="722.0,45.0 776.0,45.0 761.5,59.5 736.5,59.5" fill="#7f8ba6"/><polygon points="776.0,45.0 776.0,74.0 761.5,59.5" fill="#66738f"/><polygon points="776.0,74.0 722.0,74.0 736.5,59.5 761.5,59.5" fill="#4f5b77"/><polygon points="722.0,74.0 722.0,45.0 736.5,59.5" fill="#66738f"/><rect x="634" y="108" width="150" height="150" rx="5" fill="#93d9a2"/><rect x="646" y="134" width="57" height="33" fill="#2b6b45" opacity=".28"/><polygon points="642.0,129.0 699.0,129.0 682.5,145.5 658.5,145.5" fill="#6f9a92"/><polygon points="699.0,129.0 699.0,162.0 682.5,145.5" fill="#57837b"/><polygon points="699.0,162.0 642.0,162.0 658.5,145.5 682.5,145.5" fill="#436b64"/><polygon points="642.0,162.0 642.0,129.0 658.5,145.5" fill="#57837b"/><rect x="643" y="208" width="52" height="30" fill="#2b6b45" opacity=".28"/><polygon points="639.0,203.0 691.0,203.0 676.0,218.0 654.0,218.0" fill="#6f9a92"/><polygon points="691.0,203.0 691.0,233.0 676.0,218.0" fill="#57837b"/><polygon points="691.0,233.0 639.0,233.0 654.0,218.0 676.0,218.0" fill="#436b64"/><polygon points="639.0,233.0 639.0,203.0 654.0,218.0" fill="#57837b"/><rect x="723" y="137" width="48" height="30" fill="#2b6b45" opacity=".28"/><polygon points="719.0,132.0 767.0,132.0 752.0,147.0 734.0,147.0" fill="#b98768"/><polygon points="767.0,132.0 767.0,162.0 752.0,147.0" fill="#a06f52"/><polygon points="767.0,162.0 719.0,162.0 734.0,147.0 752.0,147.0" fill="#83573d"/><polygon points="719.0,162.0 719.0,132.0 734.0,147.0" fill="#a06f52"/><rect x="729" y="209" width="44" height="31" fill="#2b6b45" opacity=".28"/><polygon points="725.0,204.0 769.0,204.0 753.5,219.5 740.5,219.5" fill="#8b95a1"/><polygon points="769.0,204.0 769.0,235.0 753.5,219.5" fill="#727d8a"/><polygon points="769.0,235.0 725.0,235.0 740.5,219.5 753.5,219.5" fill="#5a6571"/><polygon points="725.0,235.0 725.0,204.0 740.5,219.5" fill="#727d8a"/><rect x="634" y="274" width="150" height="96" rx="5" fill="#93d9a2"/><rect x="650" y="286" width="49" height="28" fill="#2b6b45" opacity=".28"/><polygon points="646.0,281.0 695.0,281.0 681.0,295.0 660.0,295.0" fill="#8b95a1"/><polygon points="695.0,281.0 695.0,309.0 681.0,295.0" fill="#727d8a"/><polygon points="695.0,309.0 646.0,309.0 660.0,295.0 681.0,295.0" fill="#5a6571"/><polygon points="646.0,309.0 646.0,281.0 660.0,295.0" fill="#727d8a"/><rect x="651" y="332" width="54" height="35" fill="#2b6b45" opacity=".28"/><polygon points="647.0,327.0 701.0,327.0 683.5,344.5 664.5,344.5" fill="#9aa3a8"/><polygon points="701.0,327.0 701.0,362.0 683.5,344.5" fill="#828c92"/><polygon points="701.0,362.0 647.0,362.0 664.5,344.5 683.5,344.5" fill="#69737a"/><polygon points="647.0,362.0 647.0,327.0 664.5,344.5" fill="#828c92"/><rect x="732" y="290" width="47" height="28" fill="#2b6b45" opacity=".28"/><polygon points="728.0,285.0 775.0,285.0 761.0,299.0 742.0,299.0" fill="#6f9a92"/><polygon points="775.0,285.0 775.0,313.0 761.0,299.0" fill="#57837b"/><polygon points="775.0,313.0 728.0,313.0 742.0,299.0 761.0,299.0" fill="#436b64"/><polygon points="728.0,313.0 728.0,285.0 742.0,299.0" fill="#57837b"/><circle cx="734" cy="351" r="11" fill="#3fa565"/><circle cx="748" cy="349" r="11" fill="#3fa565"/><circle cx="762" cy="349" r="11" fill="#3fa565"/><rect x="634" y="386" width="150" height="176" rx="5" fill="#93d9a2"/><rect x="654" y="407" width="50" height="29" fill="#2b6b45" opacity=".28"/><polygon points="650.0,402.0 700.0,402.0 685.5,416.5 664.5,416.5" fill="#9aa3a8"/><polygon points="700.0,402.0 700.0,431.0 685.5,416.5" fill="#828c92"/><polygon points="700.0,431.0 650.0,431.0 664.5,416.5 685.5,416.5" fill="#69737a"/><polygon points="650.0,431.0 650.0,402.0 664.5,416.5" fill="#828c92"/><rect x="649" y="465" width="49" height="30" fill="#2b6b45" opacity=".28"/><polygon points="645.0,460.0 694.0,460.0 679.0,475.0 660.0,475.0" fill="#8b95a1"/><polygon points="694.0,460.0 694.0,490.0 679.0,475.0" fill="#727d8a"/><polygon points="694.0,490.0 645.0,490.0 660.0,475.0 679.0,475.0" fill="#5a6571"/><polygon points="645.0,490.0 645.0,460.0 660.0,475.0" fill="#727d8a"/><rect x="650" y="523" width="57" height="32" fill="#2b6b45" opacity=".28"/><polygon points="646.0,518.0 703.0,518.0 687.0,534.0 662.0,534.0" fill="#8b95a1"/><polygon points="703.0,518.0 703.0,550.0 687.0,534.0" fill="#727d8a"/><polygon points="703.0,550.0 646.0,550.0 662.0,534.0 687.0,534.0" fill="#5a6571"/><polygon points="646.0,550.0 646.0,518.0 662.0,534.0" fill="#727d8a"/><circle cx="730" cy="421" r="11" fill="#3fa565"/><circle cx="744" cy="424" r="12" fill="#3fa565"/><circle cx="758" cy="420" r="12" fill="#3fa565"/><rect x="729" y="462" width="49" height="36" fill="#2b6b45" opacity=".28"/><polygon points="725.0,457.0 774.0,457.0 756.0,475.0 743.0,475.0" fill="#6f9a92"/><polygon points="774.0,457.0 774.0,493.0 756.0,475.0" fill="#57837b"/><polygon points="774.0,493.0 725.0,493.0 743.0,475.0 756.0,475.0" fill="#436b64"/><polygon points="725.0,493.0 725.0,457.0 743.0,475.0" fill="#57837b"/><rect x="726" y="524" width="47" height="35" fill="#2b6b45" opacity=".28"/><polygon points="722.0,519.0 769.0,519.0 751.5,536.5 739.5,536.5" fill="#7f8ba6"/><polygon points="769.0,519.0 769.0,554.0 751.5,536.5" fill="#66738f"/><polygon points="769.0,554.0 722.0,554.0 739.5,536.5 751.5,536.5" fill="#4f5b77"/><polygon points="722.0,554.0 722.0,519.0 739.5,536.5" fill="#66738f"/><rect x="634" y="574" width="150" height="130" rx="5" fill="#93d9a2"/><circle cx="659" cy="609" r="11" fill="#3fa565"/><circle cx="673" cy="609" r="10" fill="#3fa565"/><circle cx="687" cy="612" r="9" fill="#3fa565"/><rect x="645" y="660" width="56" height="29" fill="#2b6b45" opacity=".28"/><polygon points="641.0,655.0 697.0,655.0 682.5,669.5 655.5,669.5" fill="#7f8ba6"/><polygon points="697.0,655.0 697.0,684.0 682.5,669.5" fill="#66738f"/><polygon points="697.0,684.0 641.0,684.0 655.5,669.5 682.5,669.5" fill="#4f5b77"/><polygon points="641.0,684.0 641.0,655.0 655.5,669.5" fill="#66738f"/><rect x="720" y="590" width="55" height="36" fill="#2b6b45" opacity=".28"/><polygon points="716.0,585.0 771.0,585.0 753.0,603.0 734.0,603.0" fill="#9aa3a8"/><polygon points="771.0,585.0 771.0,621.0 753.0,603.0" fill="#828c92"/><polygon points="771.0,621.0 716.0,621.0 734.0,603.0 753.0,603.0" fill="#69737a"/><polygon points="716.0,621.0 716.0,585.0 734.0,603.0" fill="#828c92"/><rect x="725" y="661" width="44" height="32" fill="#2b6b45" opacity=".28"/><polygon points="721.0,656.0 765.0,656.0 749.0,672.0 737.0,672.0" fill="#b98768"/><polygon points="765.0,656.0 765.0,688.0 749.0,672.0" fill="#a06f52"/><polygon points="765.0,688.0 721.0,688.0 737.0,672.0 749.0,672.0" fill="#83573d"/><polygon points="721.0,688.0 721.0,656.0 737.0,672.0" fill="#a06f52"/><rect x="634" y="716" width="150" height="130" rx="5" fill="#f2d56b"/><path d="M640 726h138M640 740h138M640 754h138M640 768h138M640 782h138M640 796h138M640 810h138M640 824h138M640 838h138" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="810" y="-131" width="150" height="96" rx="5" fill="#93d9a2"/><circle cx="836" cy="-105" r="12" fill="#3fa565"/><circle cx="850" cy="-98" r="10" fill="#3fa565"/><circle cx="864" cy="-100" r="11" fill="#3fa565"/><rect x="829" y="-72" width="55" height="32" fill="#2b6b45" opacity=".28"/><polygon points="825.0,-77.0 880.0,-77.0 864.0,-61.0 841.0,-61.0" fill="#7f8ba6"/><polygon points="880.0,-77.0 880.0,-45.0 864.0,-61.0" fill="#66738f"/><polygon points="880.0,-45.0 825.0,-45.0 841.0,-61.0 864.0,-61.0" fill="#4f5b77"/><polygon points="825.0,-45.0 825.0,-77.0 841.0,-61.0" fill="#66738f"/><rect x="905" y="-123" width="47" height="35" fill="#2b6b45" opacity=".28"/><polygon points="901.0,-128.0 948.0,-128.0 930.5,-110.5 918.5,-110.5" fill="#9aa3a8"/><polygon points="948.0,-128.0 948.0,-93.0 930.5,-110.5" fill="#828c92"/><polygon points="948.0,-93.0 901.0,-93.0 918.5,-110.5 930.5,-110.5" fill="#69737a"/><polygon points="901.0,-93.0 901.0,-128.0 918.5,-110.5" fill="#828c92"/><rect x="903" y="-70" width="53" height="36" fill="#2b6b45" opacity=".28"/><polygon points="899.0,-75.0 952.0,-75.0 934.0,-57.0 917.0,-57.0" fill="#8b95a1"/><polygon points="952.0,-75.0 952.0,-39.0 934.0,-57.0" fill="#727d8a"/><polygon points="952.0,-39.0 899.0,-39.0 917.0,-57.0 934.0,-57.0" fill="#5a6571"/><polygon points="899.0,-39.0 899.0,-75.0 917.0,-57.0" fill="#727d8a"/><rect x="810" y="-19" width="150" height="176" rx="5" fill="#93d9a2"/><rect x="834" y="-5" width="43" height="36" fill="#2b6b45" opacity=".28"/><polygon points="830.0,-10.0 873.0,-10.0 855.0,8.0 848.0,8.0" fill="#8b95a1"/><polygon points="873.0,-10.0 873.0,26.0 855.0,8.0" fill="#727d8a"/><polygon points="873.0,26.0 830.0,26.0 848.0,8.0 855.0,8.0" fill="#5a6571"/><polygon points="830.0,26.0 830.0,-10.0 848.0,8.0" fill="#727d8a"/><rect x="828" y="59" width="40" height="37" fill="#2b6b45" opacity=".28"/><polygon points="824.0,54.0 864.0,54.0 845.5,72.5 842.5,72.5" fill="#7f8ba6"/><polygon points="864.0,54.0 864.0,91.0 845.5,72.5" fill="#66738f"/><polygon points="864.0,91.0 824.0,91.0 842.5,72.5 845.5,72.5" fill="#4f5b77"/><polygon points="824.0,91.0 824.0,54.0 842.5,72.5" fill="#66738f"/><rect x="825" y="118" width="57" height="29" fill="#2b6b45" opacity=".28"/><polygon points="821.0,113.0 878.0,113.0 863.5,127.5 835.5,127.5" fill="#b98768"/><polygon points="878.0,113.0 878.0,142.0 863.5,127.5" fill="#a06f52"/><polygon points="878.0,142.0 821.0,142.0 835.5,127.5 863.5,127.5" fill="#83573d"/><polygon points="821.0,142.0 821.0,113.0 835.5,127.5" fill="#a06f52"/><rect x="894" y="3" width="54" height="30" fill="#2b6b45" opacity=".28"/><polygon points="890.0,-2.0 944.0,-2.0 929.0,13.0 905.0,13.0" fill="#7f8ba6"/><polygon points="944.0,-2.0 944.0,28.0 929.0,13.0" fill="#66738f"/><polygon points="944.0,28.0 890.0,28.0 905.0,13.0 929.0,13.0" fill="#4f5b77"/><polygon points="890.0,28.0 890.0,-2.0 905.0,13.0" fill="#66738f"/><rect x="897" y="57" width="54" height="33" fill="#2b6b45" opacity=".28"/><polygon points="893.0,52.0 947.0,52.0 930.5,68.5 909.5,68.5" fill="#b98768"/><polygon points="947.0,52.0 947.0,85.0 930.5,68.5" fill="#a06f52"/><polygon points="947.0,85.0 893.0,85.0 909.5,68.5 930.5,68.5" fill="#83573d"/><polygon points="893.0,85.0 893.0,52.0 909.5,68.5" fill="#a06f52"/><rect x="910" y="111" width="44" height="37" fill="#2b6b45" opacity=".28"/><polygon points="906.0,106.0 950.0,106.0 931.5,124.5 924.5,124.5" fill="#8b95a1"/><polygon points="950.0,106.0 950.0,143.0 931.5,124.5" fill="#727d8a"/><polygon points="950.0,143.0 906.0,143.0 924.5,124.5 931.5,124.5" fill="#5a6571"/><polygon points="906.0,143.0 906.0,106.0 924.5,124.5" fill="#727d8a"/><rect x="810" y="181" width="150" height="176" rx="5" fill="#f2d56b"/><path d="M816 191h138M816 205h138M816 219h138M816 233h138M816 247h138M816 261h138M816 275h138M816 289h138M816 303h138M816 317h138M816 331h138M816 345h138" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="810" y="381" width="150" height="112" rx="5" fill="#93d9a2"/><rect x="823" y="396" width="55" height="30" fill="#2b6b45" opacity=".28"/><polygon points="819.0,391.0 874.0,391.0 859.0,406.0 834.0,406.0" fill="#7f8ba6"/><polygon points="874.0,391.0 874.0,421.0 859.0,406.0" fill="#66738f"/><polygon points="874.0,421.0 819.0,421.0 834.0,406.0 859.0,406.0" fill="#4f5b77"/><polygon points="819.0,421.0 819.0,391.0 834.0,406.0" fill="#66738f"/><rect x="832" y="452" width="46" height="28" fill="#2b6b45" opacity=".28"/><polygon points="828.0,447.0 874.0,447.0 860.0,461.0 842.0,461.0" fill="#9aa3a8"/><polygon points="874.0,447.0 874.0,475.0 860.0,461.0" fill="#828c92"/><polygon points="874.0,475.0 828.0,475.0 842.0,461.0 860.0,461.0" fill="#69737a"/><polygon points="828.0,475.0 828.0,447.0 842.0,461.0" fill="#828c92"/><circle cx="914" cy="419" r="9" fill="#3fa565"/><circle cx="928" cy="417" r="8" fill="#3fa565"/><circle cx="942" cy="412" r="13" fill="#3fa565"/><rect x="908" y="458" width="40" height="29" fill="#2b6b45" opacity=".28"/><polygon points="904.0,453.0 944.0,453.0 929.5,467.5 918.5,467.5" fill="#6f9a92"/><polygon points="944.0,453.0 944.0,482.0 929.5,467.5" fill="#57837b"/><polygon points="944.0,482.0 904.0,482.0 918.5,467.5 929.5,467.5" fill="#436b64"/><polygon points="904.0,482.0 904.0,453.0 918.5,467.5" fill="#57837b"/><rect x="810" y="509" width="150" height="112" rx="5" fill="#93d9a2"/><rect x="827" y="531" width="51" height="28" fill="#2b6b45" opacity=".28"/><polygon points="823.0,526.0 874.0,526.0 860.0,540.0 837.0,540.0" fill="#9aa3a8"/><polygon points="874.0,526.0 874.0,554.0 860.0,540.0" fill="#828c92"/><polygon points="874.0,554.0 823.0,554.0 837.0,540.0 860.0,540.0" fill="#69737a"/><polygon points="823.0,554.0 823.0,526.0 837.0,540.0" fill="#828c92"/><rect x="827" y="587" width="56" height="28" fill="#2b6b45" opacity=".28"/><polygon points="823.0,582.0 879.0,582.0 865.0,596.0 837.0,596.0" fill="#7f8ba6"/><polygon points="879.0,582.0 879.0,610.0 865.0,596.0" fill="#66738f"/><polygon points="879.0,610.0 823.0,610.0 837.0,596.0 865.0,596.0" fill="#4f5b77"/><polygon points="823.0,610.0 823.0,582.0 837.0,596.0" fill="#66738f"/><rect x="907" y="521" width="48" height="37" fill="#2b6b45" opacity=".28"/><polygon points="903.0,516.0 951.0,516.0 932.5,534.5 921.5,534.5" fill="#7f8ba6"/><polygon points="951.0,516.0 951.0,553.0 932.5,534.5" fill="#66738f"/><polygon points="951.0,553.0 903.0,553.0 921.5,534.5 932.5,534.5" fill="#4f5b77"/><polygon points="903.0,553.0 903.0,516.0 921.5,534.5" fill="#66738f"/><circle cx="907" cy="588" r="8" fill="#3fa565"/><circle cx="921" cy="593" r="12" fill="#3fa565"/><circle cx="935" cy="595" r="8" fill="#3fa565"/><rect x="810" y="637" width="150" height="176" rx="5" fill="#93d9a2"/><circle cx="828" cy="668" r="12" fill="#3fa565"/><circle cx="842" cy="666" r="10" fill="#3fa565"/><circle cx="856" cy="665" r="10" fill="#3fa565"/><rect x="826" y="711" width="40" height="35" fill="#2b6b45" opacity=".28"/><polygon points="822.0,706.0 862.0,706.0 844.5,723.5 839.5,723.5" fill="#7f8ba6"/><polygon points="862.0,706.0 862.0,741.0 844.5,723.5" fill="#66738f"/><polygon points="862.0,741.0 822.0,741.0 839.5,723.5 844.5,723.5" fill="#4f5b77"/><polygon points="822.0,741.0 822.0,706.0 839.5,723.5" fill="#66738f"/><rect x="833" y="771" width="43" height="33" fill="#2b6b45" opacity=".28"/><polygon points="829.0,766.0 872.0,766.0 855.5,782.5 845.5,782.5" fill="#6f9a92"/><polygon points="872.0,766.0 872.0,799.0 855.5,782.5" fill="#57837b"/><polygon points="872.0,799.0 829.0,799.0 845.5,782.5 855.5,782.5" fill="#436b64"/><polygon points="829.0,799.0 829.0,766.0 845.5,782.5" fill="#57837b"/><rect x="898" y="653" width="47" height="31" fill="#2b6b45" opacity=".28"/><polygon points="894.0,648.0 941.0,648.0 925.5,663.5 909.5,663.5" fill="#6f9a92"/><polygon points="941.0,648.0 941.0,679.0 925.5,663.5" fill="#57837b"/><polygon points="941.0,679.0 894.0,679.0 909.5,663.5 925.5,663.5" fill="#436b64"/><polygon points="894.0,679.0 894.0,648.0 909.5,663.5" fill="#57837b"/><rect x="905" y="719" width="42" height="28" fill="#2b6b45" opacity=".28"/><polygon points="901.0,714.0 943.0,714.0 929.0,728.0 915.0,728.0" fill="#9aa3a8"/><polygon points="943.0,714.0 943.0,742.0 929.0,728.0" fill="#828c92"/><polygon points="943.0,742.0 901.0,742.0 915.0,728.0 929.0,728.0" fill="#69737a"/><polygon points="901.0,742.0 901.0,714.0 915.0,728.0" fill="#828c92"/><rect x="902" y="771" width="40" height="35" fill="#2b6b45" opacity=".28"/><polygon points="898.0,766.0 938.0,766.0 920.5,783.5 915.5,783.5" fill="#6f9a92"/><polygon points="938.0,766.0 938.0,801.0 920.5,783.5" fill="#57837b"/><polygon points="938.0,801.0 898.0,801.0 915.5,783.5 920.5,783.5" fill="#436b64"/><polygon points="898.0,801.0 898.0,766.0 915.5,783.5" fill="#57837b"/><rect x="986" y="-120" width="160" height="130" rx="5" fill="#93d9a2"/><rect x="1009" y="-102" width="53" height="37" fill="#2b6b45" opacity=".28"/><polygon points="1005.0,-107.0 1058.0,-107.0 1039.5,-88.5 1023.5,-88.5" fill="#9aa3a8"/><polygon points="1058.0,-107.0 1058.0,-70.0 1039.5,-88.5" fill="#828c92"/><polygon points="1058.0,-70.0 1005.0,-70.0 1023.5,-88.5 1039.5,-88.5" fill="#69737a"/><polygon points="1005.0,-70.0 1005.0,-107.0 1023.5,-88.5" fill="#828c92"/><rect x="1007" y="-36" width="41" height="32" fill="#2b6b45" opacity=".28"/><polygon points="1003.0,-41.0 1044.0,-41.0 1028.0,-25.0 1019.0,-25.0" fill="#6f9a92"/><polygon points="1044.0,-41.0 1044.0,-9.0 1028.0,-25.0" fill="#57837b"/><polygon points="1044.0,-9.0 1003.0,-9.0 1019.0,-25.0 1028.0,-25.0" fill="#436b64"/><polygon points="1003.0,-9.0 1003.0,-41.0 1019.0,-25.0" fill="#57837b"/><rect x="1084" y="-101" width="55" height="31" fill="#2b6b45" opacity=".28"/><polygon points="1080.0,-106.0 1135.0,-106.0 1119.5,-90.5 1095.5,-90.5" fill="#9aa3a8"/><polygon points="1135.0,-106.0 1135.0,-75.0 1119.5,-90.5" fill="#828c92"/><polygon points="1135.0,-75.0 1080.0,-75.0 1095.5,-90.5 1119.5,-90.5" fill="#69737a"/><polygon points="1080.0,-75.0 1080.0,-106.0 1095.5,-90.5" fill="#828c92"/><rect x="1086" y="-34" width="44" height="32" fill="#2b6b45" opacity=".28"/><polygon points="1082.0,-39.0 1126.0,-39.0 1110.0,-23.0 1098.0,-23.0" fill="#8b95a1"/><polygon points="1126.0,-39.0 1126.0,-7.0 1110.0,-23.0" fill="#727d8a"/><polygon points="1126.0,-7.0 1082.0,-7.0 1098.0,-23.0 1110.0,-23.0" fill="#5a6571"/><polygon points="1082.0,-7.0 1082.0,-39.0 1098.0,-23.0" fill="#727d8a"/><rect x="986" y="22" width="160" height="176" rx="5" fill="#c4dd6a"/><path d="M992 32h148M992 46h148M992 60h148M992 74h148M992 88h148M992 102h148M992 116h148M992 130h148M992 144h148M992 158h148M992 172h148M992 186h148" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="986" y="210" width="160" height="96" rx="5" fill="#93d9a2"/><rect x="1007" y="227" width="43" height="29" fill="#2b6b45" opacity=".28"/><polygon points="1003.0,222.0 1046.0,222.0 1031.5,236.5 1017.5,236.5" fill="#8b95a1"/><polygon points="1046.0,222.0 1046.0,251.0 1031.5,236.5" fill="#727d8a"/><polygon points="1046.0,251.0 1003.0,251.0 1017.5,236.5 1031.5,236.5" fill="#5a6571"/><polygon points="1003.0,251.0 1003.0,222.0 1017.5,236.5" fill="#727d8a"/><rect x="1009" y="271" width="44" height="30" fill="#2b6b45" opacity=".28"/><polygon points="1005.0,266.0 1049.0,266.0 1034.0,281.0 1020.0,281.0" fill="#9aa3a8"/><polygon points="1049.0,266.0 1049.0,296.0 1034.0,281.0" fill="#828c92"/><polygon points="1049.0,296.0 1005.0,296.0 1020.0,281.0 1034.0,281.0" fill="#69737a"/><polygon points="1005.0,296.0 1005.0,266.0 1020.0,281.0" fill="#828c92"/><rect x="1090" y="224" width="50" height="36" fill="#2b6b45" opacity=".28"/><polygon points="1086.0,219.0 1136.0,219.0 1118.0,237.0 1104.0,237.0" fill="#8b95a1"/><polygon points="1136.0,219.0 1136.0,255.0 1118.0,237.0" fill="#727d8a"/><polygon points="1136.0,255.0 1086.0,255.0 1104.0,237.0 1118.0,237.0" fill="#5a6571"/><polygon points="1086.0,255.0 1086.0,219.0 1104.0,237.0" fill="#727d8a"/><rect x="1080" y="265" width="49" height="36" fill="#2b6b45" opacity=".28"/><polygon points="1076.0,260.0 1125.0,260.0 1107.0,278.0 1094.0,278.0" fill="#6f9a92"/><polygon points="1125.0,260.0 1125.0,296.0 1107.0,278.0" fill="#57837b"/><polygon points="1125.0,296.0 1076.0,296.0 1094.0,278.0 1107.0,278.0" fill="#436b64"/><polygon points="1076.0,296.0 1076.0,260.0 1094.0,278.0" fill="#57837b"/><rect x="986" y="330" width="160" height="150" rx="5" fill="#93d9a2"/><rect x="1004" y="356" width="50" height="33" fill="#2b6b45" opacity=".28"/><polygon points="1000.0,351.0 1050.0,351.0 1033.5,367.5 1016.5,367.5" fill="#8b95a1"/><polygon points="1050.0,351.0 1050.0,384.0 1033.5,367.5" fill="#727d8a"/><polygon points="1050.0,384.0 1000.0,384.0 1016.5,367.5 1033.5,367.5" fill="#5a6571"/><polygon points="1000.0,384.0 1000.0,351.0 1016.5,367.5" fill="#727d8a"/><circle cx="1015" cy="447" r="10" fill="#3fa565"/><circle cx="1029" cy="444" r="11" fill="#3fa565"/><circle cx="1043" cy="449" r="13" fill="#3fa565"/><rect x="1089" y="355" width="46" height="32" fill="#2b6b45" opacity=".28"/><polygon points="1085.0,350.0 1131.0,350.0 1115.0,366.0 1101.0,366.0" fill="#b98768"/><polygon points="1131.0,350.0 1131.0,382.0 1115.0,366.0" fill="#a06f52"/><polygon points="1131.0,382.0 1085.0,382.0 1101.0,366.0 1115.0,366.0" fill="#83573d"/><polygon points="1085.0,382.0 1085.0,350.0 1101.0,366.0" fill="#a06f52"/><rect x="1089" y="436" width="43" height="30" fill="#2b6b45" opacity=".28"/><polygon points="1085.0,431.0 1128.0,431.0 1113.0,446.0 1100.0,446.0" fill="#6f9a92"/><polygon points="1128.0,431.0 1128.0,461.0 1113.0,446.0" fill="#57837b"/><polygon points="1128.0,461.0 1085.0,461.0 1100.0,446.0 1113.0,446.0" fill="#436b64"/><polygon points="1085.0,461.0 1085.0,431.0 1100.0,446.0" fill="#57837b"/><rect x="986" y="496" width="160" height="96" rx="5" fill="#f2d56b"/><path d="M992 506h148M992 520h148M992 534h148M992 548h148M992 562h148M992 576h148M992 590h148" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="986" y="616" width="160" height="130" rx="5" fill="#f2d56b"/><path d="M992 626h148M992 640h148M992 654h148M992 668h148M992 682h148M992 696h148M992 710h148M992 724h148M992 738h148" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="986" y="762" width="160" height="150" rx="5" fill="#93d9a2"/><rect x="1008" y="787" width="44" height="36" fill="#2b6b45" opacity=".28"/><polygon points="1004.0,782.0 1048.0,782.0 1030.0,800.0 1022.0,800.0" fill="#6f9a92"/><polygon points="1048.0,782.0 1048.0,818.0 1030.0,800.0" fill="#57837b"/><polygon points="1048.0,818.0 1004.0,818.0 1022.0,800.0 1030.0,800.0" fill="#436b64"/><polygon points="1004.0,818.0 1004.0,782.0 1022.0,800.0" fill="#57837b"/><rect x="1008" y="865" width="43" height="30" fill="#2b6b45" opacity=".28"/><polygon points="1004.0,860.0 1047.0,860.0 1032.0,875.0 1019.0,875.0" fill="#6f9a92"/><polygon points="1047.0,860.0 1047.0,890.0 1032.0,875.0" fill="#57837b"/><polygon points="1047.0,890.0 1004.0,890.0 1019.0,875.0 1032.0,875.0" fill="#436b64"/><polygon points="1004.0,890.0 1004.0,860.0 1019.0,875.0" fill="#57837b"/><rect x="1094" y="786" width="43" height="33" fill="#2b6b45" opacity=".28"/><polygon points="1090.0,781.0 1133.0,781.0 1116.5,797.5 1106.5,797.5" fill="#b98768"/><polygon points="1133.0,781.0 1133.0,814.0 1116.5,797.5" fill="#a06f52"/><polygon points="1133.0,814.0 1090.0,814.0 1106.5,797.5 1116.5,797.5" fill="#83573d"/><polygon points="1090.0,814.0 1090.0,781.0 1106.5,797.5" fill="#a06f52"/><rect x="1084" y="858" width="46" height="36" fill="#2b6b45" opacity=".28"/><polygon points="1080.0,853.0 1126.0,853.0 1108.0,871.0 1098.0,871.0" fill="#8b95a1"/><polygon points="1126.0,853.0 1126.0,889.0 1108.0,871.0" fill="#727d8a"/><polygon points="1126.0,889.0 1080.0,889.0 1098.0,871.0 1108.0,871.0" fill="#5a6571"/><polygon points="1080.0,889.0 1080.0,853.0 1098.0,871.0" fill="#727d8a"/><path d="M282 -260C300 -40 230 160 262 330S196 640 250 1000" fill="none" stroke="#e9f7e4" stroke-width="66"/><path d="M282 -260C300 -40 230 160 262 330S196 640 250 1000" fill="none" stroke="#2fb9d6" stroke-width="44"/><path d="M214 150h70v20h-70zM214 560h70v20h-70z" fill="#fff"/><rect x="457" y="386" width="122" height="78" fill="#2b6b45" opacity=".3"/><polygon points="452.0,376.0 574.0,376.0 534.0,416.0 492.0,416.0" fill="#ff6a5a"/><polygon points="574.0,376.0 574.0,456.0 534.0,416.0" fill="#f0402f"/><polygon points="574.0,456.0 452.0,456.0 492.0,416.0 534.0,416.0" fill="#c22a23"/><polygon points="452.0,456.0 452.0,376.0 492.0,416.0" fill="#f0402f"/><g class="frame"><path d="M429 380V354H455" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M597 380V354H571" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M597 452V478H571" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M429 452V478H455" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/></g></g><path d="M-20 700Q120 630 250 700Q400 770 560 724Q760 660 1020 760V840H-20Z" fill="#2fb9d6"/><path d="M-20 700Q120 630 250 700Q400 770 560 724Q760 660 1020 760" fill="none" stroke="#fff0c2" stroke-width="16"/><g transform="translate(150 670) rotate(-8)"><path d="M-9 0h18v220h-18z" fill="#fff"/><path d="M-16 50h32M-16 110h32" stroke="#e2582f" stroke-width="7"/></g><path d="M420 786h40l-8 12h-24zM700 750h40l-8 12h-24z" fill="#fff"/></svg></div>
+</div></section>
 
 <!-- ===== 見積もりウィザード ===== -->
 <section id="wiz"><div class="wrap">
  <div class="card">
   <div class="ctbar" id="ctBar" hidden></div>
-  <div class="prog" id="prog"><div>1 住所</div><div>2 屋根の確認</div><div>3 お客様情報</div><div>4 概算</div></div>
+  <div class="prog" id="prog"><div>1 住所</div><div>2 屋根の確認</div><div>3 工事の内容</div><div>4 金額</div></div>
 
   <!-- step 2 -->
   <div class="pane" id="p2">
-    <h2>こちらの屋根でお間違いないでしょうか</h2>
-    <p class="sub" id="p2sub">航空写真から該当する屋根を特定しました。色付きの部分が計測対象の屋根です（<span style="color:var(--or)">■</span>傾斜屋根 <span style="color:var(--blue)">■</span>陸屋根・ベランダ）。</p>
+    <h2>この屋根で合っていますか？</h2>
+    <p class="sub" id="p2sub">空から撮った写真に、測る屋根を色で重ねています（<span style="color:var(--or)">■</span>傾斜屋根 <span style="color:var(--blue)">■</span>陸屋根・ベランダ）。</p>
     <div class="mapbox"><div id="eHud" hidden><p id="eHudMsg"></p><div class="hb"><button type="button" class="go" id="eOk2" hidden>この範囲を除く</button><button type="button" id="eBack2" hidden>最後の点を消す</button><button type="button" id="eEnd2">調整を終える</button></div></div><div id="map" hidden></div><div id="lmap" hidden></div><div id="demo"></div><div id="map3d" hidden><div id="m3wrap"></div><div class="m3b"><button type="button" id="m3L">◀ 回す</button><button type="button" id="m3R">回す ▶</button><button type="button" id="m3X">写真に戻る</button></div></div></div>
     <div class="auto" id="autoBox" hidden></div>
     <div class="ebox" id="eBox" hidden><div class="eh">屋根の範囲を調整する <small>（工場・倉庫などで、隣の棟や別の屋根まで入っているとき）</small></div><div class="eb"><button type="button" id="eSplit" aria-pressed="false">✂ 線で切り分ける</button><button type="button" id="eCut" aria-pressed="false">▭ 一部を除く</button><button type="button" id="eUndo" hidden>↶ 1つ前の形に戻す</button></div><p id="eMsg"></p><div class="eb" id="eAct" hidden><button type="button" class="go" id="eOk" hidden>この範囲を除く</button><button type="button" id="eBack" hidden>最後の点を消す</button><button type="button" id="eEnd">調整を終える</button></div></div>
@@ -314,19 +376,19 @@ footer th{color:#9fb5ca}
     <div class="matbox"><div class="matlbl">家のまわりにあるもの（足場の組み方が変わります）</div>
       <div class="obs"><label><input type="checkbox" id="oCar"> カーポート</label><label><input type="checkbox" id="oShed"> 物置・倉庫</label><label><input type="checkbox" id="oNear"> 隣の家や塀が近い（1m以内）</label><label><input type="checkbox" id="oSolar"> 屋根に太陽光パネルがある</label></div>
       <p class="note" id="obsNote"></p></div>
-    <div class="btns"><button class="ghost" data-go="1">← ご住所を変更する</button><button class="cta" data-go="3">はい、この建物です →</button></div>
+    <div class="btns"><button class="ghost" data-go="1">住所を入れ直す</button><button class="cta" data-go="3">はい、この屋根です</button></div>
   </div>
 
   <!-- step 3 -->
   <div class="pane" id="p3">
-    <h2>ご検討中の工事内容をお選びください</h2>
-    <p class="sub">該当する工事をお選びください。</p>
+    <h2>どの工事の金額を見ますか？</h2>
+    <p class="sub">見たいものにチェックを入れてください。</p>
     <div class="works">
       <label><input type="checkbox" id="cWall" checked> 外壁塗装</label>
       <label><input type="checkbox" id="cRoof" checked> 屋根塗装</label>
       <label><input type="checkbox" id="cFlat" checked> 屋上・ベランダ防水</label>
     </div>
-    <p class="sub" style="margin:18px 0 8px">あわせて気になることがあれば、お選びください（任意）。現地調査で確認し、お見積もりに含めます。</p>
+    <p class="sub" style="margin:18px 0 8px">ほかに気になるところがあれば、選んでください（選ばなくても進めます）。現地調査のときに確認して、見積もりに入れます。</p>
     <div class="works" id="extras">
       <label><input type="checkbox" value="雨樋の破損・ゆがみ"> 雨樋の破損・ゆがみ</label>
       <label><input type="checkbox" value="屋根の板金（棟板金）の浮き・さび"> 屋根の板金の浮き・さび</label>
@@ -340,10 +402,10 @@ footer th{color:#9fb5ca}
       <label id="qBalL">ベランダ・屋上の床の状態<select id="qBal"><option value="tc">目立った傷みはない（表面の塗り直し）</option><option value="full">ひび割れ・はがれ・雨漏りがある（防水のやり直し）</option><option value="unk" selected>わからない</option></select></label>
     </div>
     <p class="note" id="qNote"></p>
-    <div class="free">✓ 概算の確認だけなら、お名前やご連絡先のご入力は不要です。</div>
-    <div class="shield">🔒 <span>概算の表示では、ご住所は位置の検索（当サイト内の住所データ・国土地理院）と地図の表示にのみ使用し、保存いたしません。保存するのは、概算画面から「相談を送る」を選ばれた場合だけです。</span></div>
+    <div class="free">金額を見るだけなら、お名前や連絡先はいりません。</div>
+    <div class="shield"><span>概算の表示では、ご住所は位置の検索（当サイト内の住所データ・国土地理院）と地図の表示にのみ使用し、保存いたしません。保存するのは、概算画面から「相談を送る」を選ばれた場合だけです。</span></div>
     <p class="note" id="err3" style="color:#c0392b;font-weight:700"></p>
-    <div class="btns"><button class="ghost" data-go="2">← 戻る</button><button class="cta" id="toResult">概算を確認する →</button></div>
+    <div class="btns"><button class="ghost" data-go="2">戻る</button><button class="cta" id="toResult">金額を見る</button></div>
   </div>
 
   <!-- step 4 -->
@@ -354,9 +416,9 @@ footer th{color:#9fb5ca}
       <div class="rng" id="range"></div>
       <p class="varnote" id="scaleNote" hidden></p>
     </div>
-    <h3 style="margin:22px 0 0;color:var(--navy);font-size:17px">塗料のグレードをお選びいただけます</h3>
+    <h3 style="margin:22px 0 0;color:var(--navy);font-size:17px">塗料は3種類から選べます</h3>
     <div class="tiers" id="tiers"></div>
-    <div class="ctatop" id="ctaTop" hidden><button class="cta" type="button" data-tolead>この金額で無料相談する</button><p>現地調査・正式なお見積もりまで無料です。ご契約を求めることはございません。</p></div>
+    <div class="ctatop" id="ctaTop" hidden><button class="cta" type="button" data-tolead>この金額で相談してみる</button><p>現地調査・正式なお見積もりまで無料です。ご契約を求めることはございません。</p></div>
     <details open><summary>内訳を表示する</summary>
       <table class="bd"><thead><tr><th>項目</th><th class="num">数量</th><th class="num">単価</th><th class="num">金額</th></tr></thead><tbody id="lines"></tbody></table>
       <p class="varnote" id="varNote" hidden>〔現地で確定〕の項目は、業者の現地調査で金額が決まります。調査のときは、この内訳を見せて「この項目はどうですか」と聞くとスムーズです。</p>
@@ -366,12 +428,12 @@ footer th{color:#9fb5ca}
       <table><thead><tr><th>面</th><th class="num">勾配</th><th>向き</th><th class="num">水平投影面積</th><th class="num">実面積（勾配考慮）</th></tr></thead><tbody id="segs"></tbody></table>
     </details>
     <div class="local">
-      <div><h4>☀ 「晴れの国おかやま」の住宅について</h4><p>岡山県は晴天の日が多く、屋根や外壁が日差しを受ける時間も長くなります。塗り替えの周期を延ばしたい場合は、耐候性の高いフッ素・無機塗料もあわせてご検討ください。</p></div>
-      <div><h4>🏛 補助金のご案内</h4><p>市町村によっては、住宅リフォームや省エネ改修を対象とした補助制度を設けている場合がございます。内容や受付期間は年度ごとに異なりますので、お住まいの市町村窓口にてご確認ください。</p></div>
+      <div><h4>日当たりのいい岡山の家には</h4><p>岡山県は晴天の日が多く、屋根や外壁が日差しを受ける時間も長くなります。塗り替えの周期を延ばしたい場合は、耐候性の高いフッ素・無機塗料もあわせてご検討ください。</p></div>
+      <div><h4>補助金があるかもしれません</h4><p>市町村によっては、住宅リフォームや省エネ改修を対象とした補助制度を設けている場合がございます。内容や受付期間は年度ごとに異なりますので、お住まいの市町村窓口にてご確認ください。</p></div>
     </div>
-    <div class="btns"><button class="ghost" data-go="2">← 条件を変更する</button></div>
+    <div class="btns"><button class="ghost" data-go="2">条件を変える</button></div>
     <p class="note" style="text-align:right;margin-top:8px"><a id="toPro" href="mitsumori.html">施工業者の方：この建物で数量表・見積書をつくる →</a></p>
-    <div class="ldbox" id="leadBox" hidden><h4 id="leadT"></h4><p>この概算の内容をそのまま送って、現地調査やご質問のご相談ができます。</p>
+    <div class="ldbox" id="leadBox" hidden><h4 id="leadT"></h4><p>いま見ている金額と内訳を、そのまま送れます。質問だけでもかまいません。</p>
       <label>お名前<input id="ldName" autocomplete="name"></label><label>電話番号またはメールアドレス（必須）<input id="ldTel" autocomplete="tel" placeholder="例）090-1234-5678"></label><label>ご希望・ご質問（任意）<textarea id="ldMsg" rows="3"></textarea></label>
       <div class="ldb"><button class="cta" id="ldSend" type="button">この内容で相談を送る</button><a class="ghost" id="ldTelA" hidden>電話で相談する</a><button class="ghost" id="ldCopy" type="button">内容をコピーする</button><a class="ghost" id="ldLine" hidden target="_blank" rel="noopener" style="background:#06c755;border-color:#06c755;color:#fff">LINEで相談する（写真も送れます）</a></div>
       <p class="note" id="ldNote"></p></div>
@@ -381,78 +443,96 @@ footer th{color:#9fb5ca}
  </div>
 </div></section>
 
-<section class="blk gray" id="how"><div class="wrap">
-  <h2>ご利用の流れ</h2>
-  <p class="sub">業者に依頼する前に、費用の目安をご自身でご確認いただけます。</p>
-  <div class="steps">
-    <div class="step"><div class="n">1</div><h3>ご住所の入力</h3><p>岡山県内のご住所をご入力ください。</p></div>
-    <div class="step"><div class="n">2</div><h3>屋根のご確認</h3><p>航空写真でご自宅の屋根をご確認いただきます。</p></div>
-    <div class="step"><div class="n">3</div><h3>工事内容の選択</h3><p>外壁・屋根・防水の中からお選びください。</p></div>
-    <div class="step"><div class="n">4</div><h3>概算のご提示</h3><p>グレード別の金額と内訳を表示いたします。</p></div>
+<section class="blk" id="how"><div class="wrap two">
+  <div>
+    <h2>住所を入れて、屋根を選ぶだけ。</h2>
+    <p class="sub">業者さんに声をかける前に、だいたいの金額を知っておけます。</p>
+    <ol class="do">
+      <li><h3>住所を入れる</h3><p>岡山県内の27市町村、どこでも大丈夫です。</p></li>
+      <li><h3>自分の家の屋根を確かめる</h3><p>空から撮った写真に、測る屋根が色つきで出ます。</p></li>
+      <li><h3>見たい工事を選ぶ</h3><p>外壁、屋根、ベランダの防水から選びます。分からない項目は「わからない」のままで進めます。</p></li>
+    </ol>
+  </div>
+  <div class="ex">
+    <p class="k">見本の家（2階建て・屋根 約69㎡）の場合</p>
+    <p class="m">約160万円</p>
+    <p class="k">外壁・屋根の塗装とベランダ防水、税込</p>
+    <table><tr><th>安めの業者</th><td class="num">104万円くらい</td></tr><tr><th>高めの専門店</th><td class="num">208万円くらい</td></tr></table>
+    <p>同じ広さの家でも、業者によって2倍近い差があります。だから、先に目安を知っておくと安心です。足場や洗浄まで含めた内訳も、その場で見られます。</p>
+  </div>
+</div></section>
+
+<section class="blk gray" id="qa"><div class="wrap">
+  <h2>こんなこと、気になりませんか</h2>
+  <div class="qa">
+    <details open><summary>家に人が来たり、電話がかかってきたりしませんか？</summary><p>しません。金額を見るだけなら、お名前も電話番号も聞きません。ご連絡するのは、ご自分で「相談を送る」を押した方だけです。</p></details>
+    <details><summary>入れた住所は残りますか？</summary><p>金額を見るだけなら、住所は保存しません。保存するのは、「相談を送る」を押したときだけです。</p></details>
+    <details><summary>この金額で、本当に工事できますか？</summary><p>ここで出るのは目安です。壁のひび割れや傷み具合は、実際に見ないと分かりません。正式な金額は、現地を調べたあとに書面でお出しします。</p></details>
+    <details><summary>相談したら、断りにくくなりませんか？</summary><p>相談も、現地調査も、見積もりも無料です。見積もりを見てから断っていただいてもかまいません。「すぐに工事しないと危ない」と急がせることもしません。</p></details>
+    <details><summary>スマホやパソコンが苦手です。</summary><p>ご家族が代わりに住所を入れても大丈夫です。迷ったところは「わからない」を選べば、そのまま金額が出ます。</p></details>
   </div>
 </div></section>
 
 <section class="blk" id="flow"><div class="wrap">
-  <h2>ご相談から工事までの流れ</h2>
-  <p class="sub">概算をご覧になったあと、ご希望の方だけ、無料でご相談いただけます。</p>
-  <div class="steps">
-    <div class="step"><div class="n">1</div><h3>ご相談</h3><p>概算画面から、ご連絡先を添えてご相談ください。</p></div>
-    <div class="step"><div class="n">2</div><h3>お打合せ</h3><p>運営者からご連絡し、お電話・ビデオ通話などで、ご希望とご予算を伺います。お写真があると、より正確にご案内できます。</p></div>
-    <div class="step"><div class="n">3</div><h3>現地調査</h3><p>ご予約の日時に、建物の外部だけを調査します。室内には入りません。</p></div>
-    <div class="step"><div class="n">4</div><h3>お見積もり</h3><p>塗料のグレード別に、書面でお見積もりをお出しします。どのグレードにするかは、お客様がお選びください。</p></div>
-    <div class="step"><div class="n">5</div><h3>ご契約・工事</h3><p>内容にご納得いただけた場合のみ、書面でご契約のうえ着工します。</p></div>
-    <div class="step"><div class="n">6</div><h3>完了確認</h3><p>工事前後の写真で仕上がりをご報告し、ご一緒に確認します。</p></div>
-  </div>
-  <div class="why" style="margin-top:22px">
-    <div><h3>保証について</h3><p>工事の保証の内容と期間は、ご契約前に、お見積書とあわせて書面でお示しします。</p></div>
-    <div><h3>お見積もり後のお断りも自由です</h3><p>ご相談・現地調査・お見積もりは無料です。お見積もりをご覧になってから、お断りいただいてもかまいません。</p></div>
-    <div><h3>窓口はひとつ</h3><p>お打合せからお引き渡しまで、ヤネミル岡山の運営者が窓口になります。施工は、岡山県内の施工業者が担当します。</p></div>
-  </div>
+  <h2>相談してから、工事が終わるまで</h2>
+  <p class="sub">金額を見て、もう少し話を聞いてみたいと思った方だけで大丈夫です。</p>
+  <ol class="road">
+    <li><h3>1. 相談する</h3><p>金額の画面から、ご連絡先を添えて送ってください。LINEでも相談できます。</p></li>
+    <li><h3>2. 話を聞く</h3><p>電話やビデオ通話などで、ご希望とご予算をうかがいます。写真があると、より正確にご案内できます。</p></li>
+    <li><h3>3. 家の外を調べる</h3><p>約束した日時にうかがい、建物の外だけを見ます。家の中には入りません。</p></li>
+    <li><h3>4. 見積もりを見る</h3><p>塗料の種類ごとに、書面でお出しします。どれにするかはお客様が選べます。</p></li>
+    <li><h3>5. 契約して、工事</h3><p>納得いただけたときだけ、書面で契約して工事を始めます。保証の内容と期間も、契約の前に書面でお見せします。</p></li>
+    <li><h3>6. 仕上がりを確かめる</h3><p>工事の前と後の写真を見ながら、一緒に確認します。</p></li>
+  </ol>
+  <p class="after">打ち合わせから引き渡しまで、窓口はヤネミル岡山の運営者です。工事は、岡山県内の施工業者が担当します。</p>
 </div></section>
 
-<section class="blk"><div class="wrap">
-  <h2>ヤネミル岡山の特長</h2>
-  <p class="sub">「まずは費用の目安を知りたい」というご要望に、最短でお応えします。</p>
-  <div class="why">
-    <div><h3>業者と会わずに費用の目安を確認</h3><p>お見積もりのために業者がご自宅へ伺う必要はございません。まずは費用の目安を把握していただけます。</p></div>
-    <div><h3>屋根・外壁・防水を一括でお見積もり</h3><p>足場・高圧洗浄・付帯部まで含めた、国内の塗装工事の実態に即した内訳をご提示します。</p></div>
-    <div><h3>岡山県専用の設計</h3><p>県内27市町村に対応し、国の3D都市モデルが整備された地域では、屋根の形や建物の高さを自動で読み込みます。</p></div>
-  </div>
-</div></section>
-
-<section class="blk" id="safety"><div class="wrap">
-  <h2>防犯への取り組み</h2>
-  <p class="sub">近年、リフォーム業者を装った「強盗の下見」が社会問題となっております。ヤネミル岡山は、ご自宅に人を招き入れることなく費用の目安をご確認いただける仕組みです。</p>
-  <div class="safe">
-    <div><div class="ic">🛰</div><h3>概算は航空写真のみで算出</h3><p>屋根の面積は航空写真をもとに計測いたします。概算のためにご自宅へお伺いすることはございません。</p></div>
-    <div><div class="ic">🚪</div><h3>予告のない訪問・お電話はいたしません</h3><p>ヤネミル岡山から予告なくご自宅を訪問したり、お電話を差し上げたりすることはございません。突然「ヤネミル」を名乗って訪れる者は、当サイトとは無関係です。</p></div>
-    <div><div class="ic">🔑</div><h3>確認コードによる本人確認</h3><p>現地調査をお申し込みのお客様にのみ確認コードを発行いたします。担当者がコードをお伝えできない場合は、ドアを開けないでください。</p></div>
-    <div><div class="ic">📇</div><h3>担当者の事前通知</h3><p>担当者の氏名・顔写真・会社名・使用車両を、ご訪問前にメールでお知らせいたします。</p></div>
-    <div><div class="ic">🏠</div><h3>室内への立ち入りはいたしません</h3><p>塗装・防水の調査は建物の外部のみで行います。室内の様子、ご家族構成、ご在宅の時間帯を伺うことはございません。</p></div>
-    <div><div class="ic">🤝</div><h3>その場でのご契約は求めません</h3><p>「すぐに工事しないと危険」などと不安をあおり、ご契約を迫ることは一切いたしません。</p></div>
-  </div>
-  <p class="note" style="text-align:center;margin:-8px 0 22px">※ 確認コードの発行と担当者の事前通知は、提携業者による現地調査の受付開始後に運用いたします。</p>
-  <div class="warn">
-    <h3>⚠ 次のような業者にご注意ください</h3>
-    <ul>
-      <li>事前の連絡なく訪問し、「無料で屋根を点検します」と申し出る</li>
-      <li>「このままでは雨漏りする」「本日ご契約いただければ値引きする」などと契約を急がせる</li>
-      <li>ご家族構成、ご不在の時間帯、金品の保管場所などを尋ねる</li>
+<section class="blk gray" id="safety"><div class="wrap two">
+  <div>
+    <h2>知らない人を、家に入れなくていいように。</h2>
+    <p class="sub">リフォーム業者のふりをした「強盗の下見」が問題になっています。ヤネミルは、次のことを守ります。</p>
+    <ul class="promise">
+      <li><b>予告なしに訪ねたり、電話したりしません</b>突然「ヤネミルです」と訪ねてくる人は、このサイトとは関係ありません。</li>
+      <li><b>うかがう人を、先にお知らせします</b>名前、顔写真、会社名、車を、訪問の前にメールでお知らせします。</li>
+      <li><b>確認コードで本人か確かめられます</b>現地調査を申し込んだ方だけにコードをお渡しします。コードを言えない人には、ドアを開けないでください。</li>
+      <li><b>家族のことや留守の時間は聞きません</b>塗装や防水の調査は、建物の外だけで終わります。</li>
     </ul>
-    <div style="margin-top:8px">不審に感じた場合は、ドアを開けずにインターホン越しにお断りください。立ち去らない場合は <b>110番</b>、ご相談は警察相談専用電話 <b>#9110</b>、契約に関するトラブルは消費者ホットライン <b>188</b> へご連絡ください。</div>
+    <p class="note">※ 訪問する人のお知らせと確認コードは、提携業者による現地調査の受付を始めてから行います。</p>
+  </div>
+  <div class="warn">
+    <h3>こんな業者には気をつけてください</h3>
+    <ul>
+      <li>約束もなく来て、「無料で屋根を点検します」と言う</li>
+      <li>「このままだと雨漏りする」「今日契約すれば安くする」と急がせる</li>
+      <li>家族の人数や留守の時間、お金の置き場所を聞いてくる</li>
+    </ul>
+    <p style="margin:14px 0 0">おかしいと思ったら、ドアを開けずにインターホンで断ってください。</p>
+    <p style="margin:10px 0 0">帰らないとき　<b>110番</b><br>警察に相談したいとき　<b>#9110</b><br>契約で困ったとき　<b>188</b>（消費者ホットライン）</p>
+  </div>
+</div></section>
+
+<section class="blk own" id="maker"><div class="wrap maker">
+  <img src="mark.svg" width="200" height="200" alt="ヤネミルのマーク。地図のピンの中に、空から見た赤い屋根">
+  <div>
+    <h2>倉敷の出身者がつくっています。</h2>
+    <p>はじめまして。ヤネミル岡山の直島 翼です。</p>
+    <p>家の塗り替えは、いくらかかるのか分かりにくいものです。かといって、金額を聞くためだけに業者さんを家に呼ぶのも、少し気が重いと思います。</p>
+    <p>アメリカには、住所を入れるだけで屋根工事の見積もりが見られるサービスがあります。地元の岡山でも同じことができるようにしたくて、個人でつくり始めました。</p>
+    <p>まだ試作版です。使いにくいところや分からないところがあれば、LINEで教えてください。金額を出す前の質問でもかまいません。</p>
+    <p><a class="linebtn" href="https://line.me/R/ti/p/@960iipzq" target="_blank" rel="noopener">LINEで聞いてみる</a></p>
   </div>
 </div></section>
 
 <section class="blk gray"><div class="wrap">
-  <h2>対応エリア</h2>
-  <p class="sub">岡山県内全27市町村に対応しております。</p>
+  <h2>岡山県内なら、どこでも。</h2>
+  <p class="sub">27市町村すべてに対応しています。緑の地域では、建物の高さと階数も自動で測ります。</p>
   <div class="legend"><span><i style="background:#1f9d6b"></i>建物の形・高さ・階数を自動計測</span><span><i style="background:#dde3ea"></i>建物の形を自動計測（階数はお客様が選択）</span></div>
   <div class="areas" id="areas"></div>
-  <p class="note" style="text-align:center;margin-top:14px">建物の形は国土地理院の地図データ、建物の高さは国土交通省「Project PLATEAU」の3D都市モデルを使用しています。3D都市モデルの整備地域の拡大に合わせて、対象を広げてまいります。</p>
+  <p class="note" style="margin-top:14px">建物の形は国土地理院の地図データ、建物の高さは国土交通省「Project PLATEAU」の3D都市モデルを使用しています。3D都市モデルの整備地域の拡大に合わせて、対象を広げてまいります。</p>
 </div></section>
 
 <footer><div class="wrap">
-  <p class="flinks"><a href="for-business.html">業者の方へ</a><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a></p>
+  <p class="flinks"><a class="own" href="https://line.me/R/ti/p/@960iipzq" target="_blank" rel="noopener">LINEで相談</a><a href="for-business.html">業者の方へ</a><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a></p>
   <p>© ヤネミル岡山（試作版）　表示金額はすべて概算です。<br>出典：国土地理院（航空写真・住所検索・建物の形）、デジタル庁「アドレス・ベース・レジストリ」をもとにした Geolonia「住所データ v2」（CC BY 4.0。地番の位置は法務省「登記所備付地図データ」による）、国土交通省 Project PLATEAU 3D都市モデル（CC BY 4.0）を加工して作成。地域の相場の調整：総務省・経済産業省「令和3年経済センサス‐活動調査」を加工して作成</p>
   <details id="admin" hidden><summary>業者向け設定（単価・APIキー）</summary>
     <p style="margin:10px 0 4px">単価（円/㎡）。変更はこの端末に保存されます。</p>
@@ -469,7 +549,7 @@ footer th{color:#9fb5ca}
     <button id="csv">CSVでダウンロード</button> <button id="clearLeads">全部消す</button>
   </details>
 </div></footer>
-<div class="ctabar" id="ctaBar" hidden><button class="cta" type="button" data-tolead>この金額で無料相談する</button></div>
+<div class="ctabar" id="ctaBar" hidden><button class="cta" type="button" data-tolead>この金額で相談してみる</button></div>
 
 <script src="config.js"></script>
 <script>
@@ -487,17 +567,6 @@ const CITIES=['岡山市','倉敷市','津山市','玉野市','笠岡市','井�
 const AUTO_C=['岡山市','倉敷市','津山市','備前市','早島町'];
 const PART_C=['倉敷市','津山市'];
 $('#areas').innerHTML=CITIES.map(c=>`<span class="${AUTO_C.includes(c)?'auto2':''}">${c}${PART_C.includes(c)?'（中心部）':''}</span>`).join('');
-
-// ヒーロー背景：上から見た住宅街っぽい模様
-(function(){let s='',seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
- const cols=['#7a4a3a','#5d6670','#8a8f94','#6b3f33','#4c5a66','#9a9da0'];
- for(let y=0;y<9;y++)for(let x=0;x<16;x++){const X=x*70+(y%2?18:0),Y=y*62;
-  s+=`<rect x="${X}" y="${Y}" width="70" height="62" fill="#2c3b2e"/>`;
-  if(r()>.12){const w=34+r()*20,h=26+r()*16,c=cols[Math.floor(r()*cols.length)];
-   s+=`<rect x="${X+8}" y="${Y+8}" width="${w}" height="${h}" fill="${c}"/><line x1="${X+8}" y1="${Y+8+h/2}" x2="${X+8+w}" y2="${Y+8+h/2}" stroke="rgba(255,255,255,.25)"/>`}
-  if(r()>.6)s+=`<circle cx="${X+58}" cy="${Y+50}" r="${5+r()*5}" fill="#3e5a37"/>`;}
- for(let y=0;y<9;y++)s+=`<rect x="0" y="${y*62+58}" width="1200" height="6" fill="#55595c"/>`;
- $('#bgmap').setAttribute('viewBox','0 0 1120 560');$('#bgmap').innerHTML=s;})();
 
 // ===== 単価 =====
 // 2026年12月：倉敷市の実際の見積もり（光輝塗装・フッ素プラン）を基準に調整
@@ -711,7 +780,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
 // ===== デモ =====
 function drawDemo(){
   $('#demo').innerHTML=`<svg viewBox="0 0 100 62.5" preserveAspectRatio="xMidYMid slice" role="img" aria-label="屋根を真上から見た図（サンプル）"><rect width="100" height="62.5" fill="#3d4a3f"/><rect x="0" y="54" width="100" height="9" fill="#6b6f73"/><circle cx="92" cy="12" r="6" fill="#4d6a43"/><circle cx="6" cy="18" r="5" fill="#4d6a43"/>`+
-  DEMO.map((d,i)=>{const y=d.y*0.62-4,h=d.h*0.62;return `<rect x="${d.x}" y="${y}" width="${d.w}" height="${h}" fill="${d.pitch<5?'#2f8fd8':'#f26b1d'}" fill-opacity=".85" stroke="#fff" stroke-width=".5"/><text x="${d.x+d.w/2}" y="${y+h/2+1.6}" font-size="4" text-anchor="middle" fill="#fff" font-weight="700">${i+1}</text>`}).join('')+`</svg>`;
+  DEMO.map((d,i)=>{const y=d.y*0.62-4,h=d.h*0.62;return `<rect x="${d.x}" y="${y}" width="${d.w}" height="${h}" fill="${d.pitch<5?'#2f8fd8':'#d2352a'}" fill-opacity=".85" stroke="#fff" stroke-width=".5"/><text x="${d.x+d.w/2}" y="${y+h/2+1.6}" font-size="4" text-anchor="middle" fill="#fff" font-weight="700">${i+1}</text>`}).join('')+`</svg>`;
 }
 function showDemo(){
   track('demo');
@@ -742,7 +811,7 @@ async function solar(lat,lng,key){
 }
 function drawRects(){
   rects.forEach(r=>r.setMap(null));rects=[];
-  segs.forEach(s=>{if(!s.bb)return;rects.push(new google.maps.Rectangle({map,bounds:{south:s.bb.sw.latitude,west:s.bb.sw.longitude,north:s.bb.ne.latitude,east:s.bb.ne.longitude},strokeColor:'#fff',strokeWeight:1,fillColor:s.flat?'#2f8fd8':'#f26b1d',fillOpacity:.35,clickable:false}))});
+  segs.forEach(s=>{if(!s.bb)return;rects.push(new google.maps.Rectangle({map,bounds:{south:s.bb.sw.latitude,west:s.bb.sw.longitude,north:s.bb.ne.latitude,east:s.bb.ne.longitude},strokeColor:'#fff',strokeWeight:1,fillColor:s.flat?'#2f8fd8':'#d2352a',fillOpacity:.35,clickable:false}))});
 }
 async function measure(lat,lng,label){
   const out=$('#wiz').classList.contains('on')?$('#where'):$('#msg');
@@ -882,7 +951,7 @@ let gSync=false,gDrag=false;
 function gReadPath(){return gPoly.getPath().getArray().map(q=>({lat:q.lat(),lng:q.lng()}))}
 function drawG(){ // Googleの航空写真の上に、屋根の枠・角・ピンを描く
   if(!gm)return;
-  if(!gPoly){gPoly=new google.maps.Polygon({map:gm,strokeColor:'#ffffff',strokeWeight:2,fillColor:'#f26b1d',fillOpacity:.4,zIndex:2});
+  if(!gPoly){gPoly=new google.maps.Polygon({map:gm,strokeColor:'#ffffff',strokeWeight:2,fillColor:'#d2352a',fillOpacity:.4,zIndex:2});
     // 写真と建物データのずれを直せるように、枠ごとドラッグ（形はそのまま）と、角の移動（形を変える）に対応
     gPoly.addListener('dragstart',()=>{gDrag=true});
     gPoly.addListener('dragend',()=>{gDrag=false;pts=gReadPath();gMoved=true;drawTrace()});
@@ -896,7 +965,7 @@ function drawG(){ // Googleの航空写真の上に、屋根の枠・角・ピ�
   ['set_at','insert_at','remove_at'].forEach(ev=>google.maps.event.addListener(path,ev,onEdit));
   gDots.forEach(d=>d.setMap(null));
   gEditDraw();
-  gDots=(done?[]:pts).map(p=>new google.maps.Marker({map:gm,position:p,clickable:false,icon:{path:google.maps.SymbolPath.CIRCLE,scale:6,fillColor:'#ffffff',fillOpacity:1,strokeColor:'#f26b1d',strokeWeight:3}}));
+  gDots=(done?[]:pts).map(p=>new google.maps.Marker({map:gm,position:p,clickable:false,icon:{path:google.maps.SymbolPath.CIRCLE,scale:6,fillColor:'#ffffff',fillOpacity:1,strokeColor:'#d2352a',strokeWeight:3}}));
   if(pin){if(!gPin)gPin=new google.maps.Marker({map:gm,clickable:false});gPin.setPosition(pin)}
 }
 $('#gEditBtn').addEventListener('click',()=>{gEdit=!gEdit;drawG()});
@@ -916,10 +985,10 @@ function drawMap(){
   for(const k in tiles)if(!used[k]){tiles[k].remove();delete tiles[k]}
   const P=ll=>{const q=proj(ll.lat,ll.lng,V.z);return[q.x-ox,q.y-oy]};
   let svg='';
-  if(pts.length>=2)svg+=`<path d="${[pts,...(pts.length>=3?holes:[])].map(r=>'M'+r.map(p=>P(p).join(',')).join('L')+'Z').join('')}" fill-rule="evenodd" fill="#f26b1d" fill-opacity=".4" stroke="#fff" stroke-width="2"/>`;
+  if(pts.length>=2)svg+=`<path d="${[pts,...(pts.length>=3?holes:[])].map(r=>'M'+r.map(p=>P(p).join(',')).join('L')+'Z').join('')}" fill-rule="evenodd" fill="#d2352a" fill-opacity=".4" stroke="#fff" stroke-width="2"/>`;
   svg+=svgEdit(P,W,H);
-  pts.forEach(p=>{const[x,y]=P(p);svg+=`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#f26b1d" stroke-width="3"/>`});
-  if(pin){const[x,y]=P(pin);svg+=`<circle cx="${x}" cy="${y}" r="8" fill="#f26b1d" stroke="#fff" stroke-width="2.5"/>`}
+  pts.forEach(p=>{const[x,y]=P(p);svg+=`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#d2352a" stroke-width="3"/>`});
+  if(pin){const[x,y]=P(pin);svg+=`<circle cx="${x}" cy="${y}" r="8" fill="#d2352a" stroke="#fff" stroke-width="2.5"/>`}
   el.querySelector('.ov').innerHTML=svg;
 }
 let approxPin=false;
@@ -1591,6 +1660,7 @@ function leadText(){
   for(const l of q.lines)t.push(l[0]+'　'+ctQty(l)+(q.show_breakdown?' × '+yen(l[3])+' = '+yen(l[4]):''));
   return t.join('\n')}
 function applyCT(){
+  document.body.classList.add('ct');
   $('#ctBar').hidden=false;$('#ctBar').textContent=CT.name+' の単価で概算を表示しています';
   const pill=document.querySelector('.pill');if(pill)pill.textContent=CT.name+' ・ 無料 ・ ご訪問なしで概算';
   $('#leadBox').hidden=false;$('#soonBox').hidden=true;$('#leadT').textContent=CT.name+' に相談する';
